@@ -47,7 +47,6 @@ const AdminDestinos = () => {
             <MapPin size={22} className="text-blue-600" />
             Administrar Destinos
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">Gestión de ubicaciones para órdenes de salida de activos.</p>
         </div>
         <button
           onClick={() => abrirModal()}

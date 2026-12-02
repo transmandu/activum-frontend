@@ -1149,7 +1149,7 @@ export default function Tareas() {
           </div>
           <h2 className="text-xs font-bold text-slate-400 tracking-widest uppercase">Transmandu, C.A.</h2>
           <h1 className="text-xl font-extrabold text-slate-800 mt-1.5">REGISTRO DE CONTROL DE TAREAS</h1>
-          <p className="text-sm font-semibold text-slate-500 mt-0.5 tracking-tight">JEFATURA DE SOPORTE TÉCNICO - CONTROL OPERATIVO SEMANAL</p>
+          <p className="text-sm font-semibold text-slate-500 mt-0.5 tracking-tight">Soporte Técnico</p>
         </div>
 
         {/* Selector de Pestañas */}

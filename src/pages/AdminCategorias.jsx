@@ -206,7 +206,6 @@ const AdminCategorias = () => {
           <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
             <Tag size={22} className="text-blue-600" /> Administrar Categorías
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">Gestión de categorías para activos tecnológicos y tipos de consumibles.</p>
         </div>
       </div>
 

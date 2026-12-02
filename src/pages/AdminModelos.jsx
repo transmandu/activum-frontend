@@ -57,7 +57,6 @@ const AdminModelos = () => {
             <Tag size={22} className="text-blue-600" />
             Administrar Modelos
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">Gestión de modelos de equipos tecnológicos asociados a marcas.</p>
         </div>
         <button
           onClick={() => abrirModal()}

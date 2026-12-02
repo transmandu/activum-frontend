@@ -410,10 +410,9 @@ const Activos = () => {
             <Package size={21} />
           </div>
           <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Operaciones · Control patrimonial</p>
             <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Inventario de activos</h1>
             <p className="mb-0 mt-1.5 max-w-2xl text-xs leading-5 text-slate-500 sm:text-sm">
-              Consulta hardware, software, custodias y especificaciones técnicas institucionales.
+              Hardware, software y custodias.
             </p>
           </div>
         </div>

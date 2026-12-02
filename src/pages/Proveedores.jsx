@@ -84,7 +84,6 @@ const Proveedores = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h3 className="text-xl font-bold text-slate-800 m-0">Directorio de Proveedores</h3>
-          <p className="text-xs text-slate-400 m-0 mt-0.5">Gestión de aliados comerciales, empresas de soporte externo y suministros de hardware</p>
         </div>
         {/* ✅ BOTÓN "Nuevo Proveedor" - solo si tiene permiso */}
         {puedeCrear && (

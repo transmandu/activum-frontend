@@ -641,9 +641,8 @@ const Inventario = () => {
             <Package size={21} />
           </div>
           <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Operaciones · Suministros</p>
             <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Inventario de consumibles</h1>
-            <p className="mb-0 mt-1.5 text-xs leading-5 text-slate-500 sm:text-sm">Controla existencias, ingresos, salidas y trazabilidad de suministros de I.T.</p>
+            <p className="mb-0 mt-1.5 text-xs leading-5 text-slate-500 sm:text-sm">Ingresos y salidas de suministros.</p>
           </div>
         </div>
 

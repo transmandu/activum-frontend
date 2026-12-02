@@ -18,16 +18,16 @@ const extraerNombre = (valor) => {
 };
 
 const CONTEXTO_RUTAS = {
-  '/dashboard': ['Visión general', 'Resumen operativo'],
+  '/dashboard': ['Inicio', 'Dashboard'],
   '/activos': ['Operaciones', 'Inventario de activos'],
   '/inventario': ['Operaciones', 'Consumibles'],
   '/asignaciones': ['Operaciones', 'Asignaciones'],
   '/desincorporaciones': ['Operaciones', 'Desincorporaciones'],
   '/salidas': ['Operaciones', 'Órdenes de salida'],
   '/cronogramas': ['Planificación', 'Cronogramas'],
-  '/tareas': ['Planificación', 'Bitácora de tareas'],
+  '/tareas': ['Planificación', 'Tareas'],
   '/proveedores': ['Gestión', 'Proveedores'],
-  '/reportes': ['Gestión', 'Análisis y reportes'],
+  '/reportes': ['Gestión', 'Reportes'],
   '/configuracion': ['Sistema', 'Parámetros generales'],
   '/perfil': ['Cuenta', 'Mi perfil'],
   '/admin/usuarios': ['Sistema', 'Usuarios'],
@@ -38,7 +38,7 @@ const CONTEXTO_RUTAS = {
   '/admin/departamentos': ['Catálogos', 'Departamentos'],
   '/admin/personal': ['Catálogos', 'Personal'],
   '/admin/ubicaciones': ['Catálogos', 'Ubicaciones'],
-  '/admin/plataformas-test': ['Catálogos', 'Plataformas de prueba'],
+  '/admin/plataformas-test': ['Catálogos', 'Pruebas de velocidad'],
   '/admin/destinos': ['Catálogos', 'Destinos'],
   '/admin/licencias': ['Catálogos', 'Licencias'],
   '/admin/dominios': ['Catálogos', 'Dominios'],

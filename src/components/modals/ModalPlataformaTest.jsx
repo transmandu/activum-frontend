@@ -76,9 +76,8 @@ const ModalPlataformaTest = ({ isOpen, onClose, plataformaAEditar = null }) => {
             </div>
             <div>
               <h2 className="text-lg font-bold text-slate-800 tracking-tight">
-                {plataformaAEditar ? 'Editar Plataforma' : 'Nueva Plataforma de Test'}
+                {plataformaAEditar ? 'Editar plataforma' : 'Nueva plataforma'}
               </h2>
-              <p className="text-xs text-slate-500">Plataformas para pruebas de velocidad de internet</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-full hover:bg-slate-200 transition-colors">

@@ -104,7 +104,6 @@ const ModalDepartamento = ({ isOpen, onClose, departamentoAEditar = null, depart
               <h2 className="text-lg font-bold text-slate-800 tracking-tight">
                 {departamentoAEditar ? 'Editar Unidad' : 'Nueva Unidad Organizativa'}
               </h2>
-              <p className="text-xs text-slate-500 font-medium">Gestión de jerarquía empresarial</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-full hover:bg-slate-200 transition-colors">

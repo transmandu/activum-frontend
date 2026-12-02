@@ -145,7 +145,6 @@ const AdminDepartamentos = () => {
             <Building2 size={22} className="text-blue-600" />
             Estructura Organizacional
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">Gestión de jerarquías y departamentos de la empresa.</p>
         </div>
         <button
           onClick={() => abrirModal(null, null)}

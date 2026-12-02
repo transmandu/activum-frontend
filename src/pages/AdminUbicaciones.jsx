@@ -70,7 +70,6 @@ const AdminUbicaciones = () => {
             <MapPin size={22} className="text-blue-600" />
             Administrar Ubicaciones
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">Gestión de ubicaciones físicas (oficinas, almacenes, zonas) para los activos.</p>
         </div>
         <button
           onClick={() => abrirModal()}

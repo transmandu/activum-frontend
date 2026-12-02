@@ -107,7 +107,7 @@ const ModalTarea = ({ isOpen, onClose, tareaAEditar = null, onGuardar, soloRutin
                 {tareaAEditar?.seccionId ? 'Editar Sección Rutinaria' : tareaAEditar ? 'Modificar Actividad' : 'Nueva Sección Rutinaria'}
               </h2>
               <p className="text-xs font-medium text-slate-500 mt-0.5">
-                {soloRutinaria ? 'Registro de tarea rutinaria' : 'Programación y asignación de tareas operativas'}
+                {soloRutinaria ? 'Tarea rutinaria' : 'Asignación de tareas'}
               </p>
             </div>
           </div>

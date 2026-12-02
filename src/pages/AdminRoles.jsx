@@ -280,7 +280,6 @@ const AdminRoles = () => {
             <Shield size={22} className="text-blue-600" />
             Administrar Roles y Permisos
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">Gestión de roles del sistema y asignación de permisos.</p>
         </div>
         <button
           onClick={abrirNuevo}

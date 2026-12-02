@@ -47,7 +47,6 @@ const AdminDominios = () => {
             <Globe size={22} className="text-blue-600" />
             Administrar Dominios
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">Gestión de dominios de red para activos tecnológicos.</p>
         </div>
         <button
           onClick={() => abrirModal()}

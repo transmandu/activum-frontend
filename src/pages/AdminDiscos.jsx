@@ -123,7 +123,6 @@ const AdminDiscos = () => {
             <HardDrive size={22} className="text-blue-600" />
             Administrar Catálogos de Discos
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">Gestión de tipos, interfaces y tamaños de discos.</p>
         </div>
       </div>
 

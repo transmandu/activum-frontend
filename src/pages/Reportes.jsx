@@ -308,10 +308,9 @@ const Reportes = () => {
             <Database size={20} />
           </div>
           <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Gestión · Analítica institucional</p>
-            <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Reportes y exportaciones</h1>
+            <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Reportes</h1>
             <p className="mb-0 mt-1.5 max-w-2xl text-xs leading-5 text-slate-500 sm:text-sm">
-              Consulta indicadores y descarga información operativa en formatos Excel y PDF.
+              Descarga informes en Excel o PDF.
             </p>
           </div>
         </div>
@@ -321,22 +320,22 @@ const Reportes = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border-l-4 border-l-blue-500 border border-slate-200 p-6 flex items-center justify-between">
           <div>
-            <span className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-1"><Database size={12} /> Volumen Total de Activos</span>
-            <h3 className="text-3xl font-black text-slate-800 mt-1">{totalActivos} <span className="text-sm font-semibold text-slate-400">Equipos</span></h3>
+            <span className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-1"><Database size={12} /> Activos registrados</span>
+            <h3 className="text-3xl font-black text-slate-800 mt-1">{totalActivos}</h3>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform"><Layers size={24} /></div>
         </div>
         <div className="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border-l-4 border-l-emerald-500 border border-slate-200 p-6 flex items-center justify-between">
           <div>
-            <span className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-1"><Activity size={12} /> Disponibilidad Operativa</span>
+            <span className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-1"><Activity size={12} /> Disponibilidad</span>
             <h3 className="text-3xl font-black text-emerald-600 mt-1">{saludActivos}%</h3>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform"><ShieldCheck size={24} /></div>
         </div>
         <div className="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border-l-4 border-l-rose-500 border border-slate-200 p-6 flex items-center justify-between">
           <div>
-            <span className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-1"><Trash2 size={12} /> Bajas de Equipamiento</span>
-            <h3 className="text-3xl font-black text-rose-600 mt-1">{desincorporaciones.length} <span className="text-sm font-semibold text-slate-400">Unidades</span></h3>
+            <span className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-1"><Trash2 size={12} /> Bajas</span>
+            <h3 className="text-3xl font-black text-rose-600 mt-1">{desincorporaciones.length}</h3>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center group-hover:scale-110 transition-transform"><Trash2 size={24} /></div>
         </div>
@@ -346,7 +345,7 @@ const Reportes = () => {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-            <Download size={14} /> Centro de Descargas por Apartado
+            <Download size={14} /> Descargas
           </h3>
           <span className="h-px bg-slate-200 flex-1 ml-4"></span>
         </div>

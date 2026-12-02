@@ -2,8 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { 
-  Shield, Building, Save, AlertCircle, Mail, Globe, Clock, 
-  CheckCircle2, Server, Cpu, Lock, User, Sparkles, Activity,
+  Building, Save, AlertCircle, Mail, Globe, Clock,
+  CheckCircle2, Server, Activity,
   Tag, Layers, Users, MapPin, Database, Plus, Edit2, Trash2,
   X, Loader2, Key, HardDrive
 } from 'lucide-react';
@@ -31,7 +31,6 @@ const Configuracion = () => {
     configuracion, 
     actualizarConfiguracion, 
     cargarConfiguracion,
-    usuarioLogueado,
     // Datos de catálogos
     categorias,
     marcas,
@@ -156,32 +155,25 @@ const Configuracion = () => {
     }
   }, [searchParams]);
 
-  const obtenerIniciales = (nombre) => {
-    if (!nombre) return 'IT';
-    const partes = nombre.trim().split(/\s+/);
-    if (partes.length >= 2) return (partes[0][0] + partes[1][0]).toUpperCase();
-    return partes[0].substring(0, 2).toUpperCase();
-  };
-
   const validarFormulario = () => {
     let erroresTemporales = {};
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!formData.institucion.trim()) {
-      erroresTemporales.institucion = "El nombre institucional es requerido para los encabezados de reportes.";
+      erroresTemporales.institucion = "Ingresa el nombre para los reportes.";
     } else if (formData.institucion.trim().length < 4) {
-      erroresTemporales.institucion = "El nombre institucional es demasiado corto.";
+      erroresTemporales.institucion = "Ingresa al menos 4 caracteres.";
     }
     if (!formData.correoAlertas.trim()) {
-      erroresTemporales.correoAlertas = "El canal de correo de alertas es obligatorio.";
+      erroresTemporales.correoAlertas = "Ingresa el correo para alertas.";
     } else if (!emailRegex.test(formData.correoAlertas)) {
-      erroresTemporales.correoAlertas = "El formato de correo electrónico I.T. no es válido.";
+      erroresTemporales.correoAlertas = "Ingresa un correo válido.";
     }
-    if (!formData.idioma) erroresTemporales.idioma = "Debe seleccionar un entorno de idioma operativo.";
-    if (!formData.zonaHoraria) erroresTemporales.zonaHoraria = "La zona horaria es obligatoria.";
-    if (!formData.test_plataforma_1.trim()) erroresTemporales.test_plataforma_1 = "El nombre de la plataforma 1 es requerido.";
-    if (!formData.test_plataforma_2.trim()) erroresTemporales.test_plataforma_2 = "El nombre de la plataforma 2 es requerido.";
-    if (!formData.test_plataforma_3.trim()) erroresTemporales.test_plataforma_3 = "El nombre de la plataforma 3 es requerido.";
+    if (!formData.idioma) erroresTemporales.idioma = "Selecciona un idioma.";
+    if (!formData.zonaHoraria) erroresTemporales.zonaHoraria = "Selecciona una zona horaria.";
+    if (!formData.test_plataforma_1.trim()) erroresTemporales.test_plataforma_1 = "Ingresa la plataforma 1.";
+    if (!formData.test_plataforma_2.trim()) erroresTemporales.test_plataforma_2 = "Ingresa la plataforma 2.";
+    if (!formData.test_plataforma_3.trim()) erroresTemporales.test_plataforma_3 = "Ingresa la plataforma 3.";
 
     setErrors(erroresTemporales);
     return Object.keys(erroresTemporales).length === 0;
@@ -363,29 +355,20 @@ const Configuracion = () => {
       {/* HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80 pb-6">
         <div>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="px-2.5 py-1 bg-linear-to-r from-blue-600 to-indigo-600 text-white text-[10px] font-bold rounded-lg shadow-sm flex items-center gap-1">
-              <Shield size={10} /> Consola Root
-            </div>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-wide flex items-center gap-1">
-              <Activity size={12} /> Terminal Activo
-            </span>
-          </div>
           <h1 className="text-3xl md:text-4xl font-black bg-linear-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent tracking-tight">
-            Parámetros del Sistema
+            Configuración
           </h1>
           <p className="text-sm text-slate-500 mt-2 max-w-2xl leading-relaxed">
-            Ajustes operativos globales de la plataforma. Las modificaciones aplicadas aquí alteran los encabezados de los módulos de auditoría, los reportes PDF y los nombres de las plataformas de test de velocidad en el módulo de Tareas.
+            Datos de reportes, alertas y pruebas de velocidad.
           </p>
         </div>
       </div>
 
-      {/* DISEÑO EN DOS COLUMNAS */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      {/* AJUSTES Y CATÁLOGOS */}
+      <div className="grid grid-cols-1 gap-8 items-start">
         
-        {/* COLUMNA PRINCIPAL */}
-        <div className="lg:col-span-2 space-y-6">
+        {/* CONTENIDO PRINCIPAL */}
+        <div className="space-y-6">
           {/* ===== FORMULARIO DE PARÁMETROS ===== */}
           <div className="bg-white/90 backdrop-blur-sm border border-slate-200/80 rounded-2xl p-6 shadow-xl shadow-slate-200/50 transition-all duration-300 hover:shadow-2xl">
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -396,13 +379,13 @@ const Configuracion = () => {
                     <Building size={16} />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Identidad de la Organización</h4>
-                    <p className="text-xs text-slate-500">Define los encabezados y firmas en reportes globales.</p>
+                    <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Organización</h4>
+                    <p className="text-xs text-slate-500">Nombre que aparece en los reportes.</p>
                   </div>
                 </div>
                 <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-black text-slate-500 uppercase tracking-wider block">Nombre Institucional (Cabecera de Documentos)</label>
+                    <label className="text-[11px] font-black text-slate-500 uppercase tracking-wider block">Nombre para reportes</label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                         <Building size={14} />
@@ -429,7 +412,7 @@ const Configuracion = () => {
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Canales de Alerta y Localización</h4>
-                    <p className="text-xs text-slate-500">Configuración de mensajería del sistema y variables de tiempo.</p>
+                    <p className="text-xs text-slate-500">Correo de alertas, idioma y zona horaria.</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -494,8 +477,8 @@ const Configuracion = () => {
                     <Activity size={16} />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Plataformas de Test de Velocidad</h4>
-                    <p className="text-xs text-slate-500">Nombres que aparecerán en el módulo de Tareas para los tres tests de internet.</p>
+                    <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Pruebas de velocidad</h4>
+                    <p className="text-xs text-slate-500">Nombres para las tareas de velocidad.</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -536,18 +519,17 @@ const Configuracion = () => {
                     {errors.test_plataforma_3 && <p className="text-[10px] font-bold text-rose-500">{errors.test_plataforma_3}</p>}
                   </div>
                 </div>
-                <p className="text-[10px] text-slate-400 mt-2">Ingrese el nombre exacto de la plataforma (en minúsculas) que desea mostrar en los reportes. Se mostrarán en mayúsculas automáticamente.</p>
+                <p className="text-[10px] text-slate-400 mt-2">Se mostrarán en mayúsculas en los reportes.</p>
               </div>
 
               {saveSuccess && (
                 <div className="p-3.5 bg-linear-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl flex items-center gap-2 text-emerald-800 text-xs font-bold animate-fadeIn shadow-sm">
-                  <Sparkles size={16} className="text-emerald-600" />
-                  <span>Parámetros globales sincronizados con éxito.</span>
+                  <CheckCircle2 size={16} className="text-emerald-600" />
+                  <span>Configuración guardada.</span>
                 </div>
               )}
 
               <div className="pt-4 border-t border-slate-100 flex justify-end">
-                {/* ✅ BOTÓN "Sincronizar Parámetros" - solo si tiene permiso */}
                 {puedeEditarConfiguracion && (
                   <button 
                     type="submit" 
@@ -555,22 +537,22 @@ const Configuracion = () => {
                     className="group flex items-center gap-2 px-6 py-2.5 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm rounded-xl shadow-md hover:shadow-lg transform transition-all duration-200 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     <Save size={16} className="group-hover:rotate-12 transition-transform" />
-                    {isSaving ? "Escribiendo en Servidor..." : "Sincronizar Parámetros"}
+                    {isSaving ? "Guardando..." : "Guardar cambios"}
                   </button>
                 )}
               </div>
             </form>
           </div>
 
-          {/* ===== GESTIÓN DE CATÁLOGOS ===== */}
+          {/* ===== CATÁLOGOS ===== */}
           <div className="bg-white/90 backdrop-blur-sm border border-slate-200/80 rounded-2xl p-6 shadow-xl shadow-slate-200/50 transition-all duration-300 hover:shadow-2xl">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-4 mb-5">
               <div className="p-2.5 bg-linear-to-br from-indigo-500 to-purple-600 text-white rounded-xl shadow-md">
                 <Database size={16} />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Gestión de Catálogos</h4>
-                <p className="text-xs text-slate-500">Administre las opciones disponibles en los selectores de toda la aplicación.</p>
+                <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Catálogos</h4>
+                <p className="text-xs text-slate-500">Opciones disponibles en los selectores.</p>
               </div>
             </div>
 
@@ -582,7 +564,7 @@ const Configuracion = () => {
                 { id: 'modelos', label: 'Modelos', icon: <Tag size={14} /> },
                 { id: 'departamentos', label: 'Departamentos', icon: <Building size={14} /> },
                 { id: 'personal', label: 'Personal', icon: <Users size={14} /> },
-                { id: 'plataformas', label: 'Plataformas Test', icon: <Activity size={14} /> },
+                { id: 'plataformas', label: 'Pruebas de velocidad', icon: <Activity size={14} /> },
                 { id: 'destinos', label: 'Destinos', icon: <MapPin size={14} /> },
                 { id: 'licencias', label: 'Licencias', icon: <Key size={14} /> },
                 { id: 'dominios', label: 'Dominios', icon: <Globe size={14} /> },
@@ -995,7 +977,7 @@ const Configuracion = () => {
             {tabActiva === 'discos' && (
               <div className="space-y-6">
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-xs font-medium text-slate-500">Gestión de catálogos de discos</span>
+                  <span className="text-xs font-medium text-slate-500">Discos</span>
                   {puedeEditarConfiguracion && (
                     <button
                       onClick={() => abrirModalTipoDisco()}
@@ -1169,62 +1151,6 @@ const Configuracion = () => {
           </div>
         </div>
 
-        {/* COLUMNA DERECHA - PERFIL Y SEGURIDAD */}
-        <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xl overflow-hidden relative group hover:shadow-2xl transition-all duration-300">
-            <div className="absolute top-0 inset-x-0 h-1.5 bg-linear-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
-            <div className="p-6 text-center">
-              <div className="w-20 h-20 mx-auto rounded-full bg-linear-to-br from-slate-100 to-slate-200 flex items-center justify-center text-blue-600 font-bold text-2xl shadow-inner border-2 border-white uppercase">
-                {obtenerIniciales(usuarioLogueado?.nombre)}
-              </div>
-              <h3 className="mt-4 text-base font-black text-slate-800 uppercase tracking-tight truncate px-2">{usuarioLogueado?.nombre || 'Soporte Técnico'}</h3>
-              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mt-1 mb-0 truncate px-2">{usuarioLogueado?.rol || 'Analista I.T.'}</p>
-              <div className="w-full grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-slate-100">
-                <div className="bg-slate-50 rounded-xl p-3 text-left shadow-sm"><span className="text-[9px] font-bold text-slate-400 uppercase block">Nivel Acceso</span><span className="text-xs font-black text-blue-600 uppercase block mt-1 truncate">{usuarioLogueado?.rol === 'Administrador' ? 'ROOT' : 'OPERATOR'}</span></div>
-                <div className="bg-slate-50 rounded-xl p-3 text-left shadow-sm"><span className="text-[9px] font-bold text-slate-400 uppercase block">Canal</span><span className="text-xs font-black text-emerald-600 uppercase block mt-1">Encriptado</span></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-linear-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-2xl p-6 shadow-2xl relative overflow-hidden group">
-            <div className="absolute -right-8 -bottom-8 text-slate-700/20 transition-transform duration-500 group-hover:scale-110">
-              <Shield size={140} strokeWidth={0.6} />
-            </div>
-            <div className="relative z-10 space-y-4">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 bg-blue-500/20 rounded-lg border border-blue-500/30 backdrop-blur-sm"><Lock size={15} /></div>
-                <h5 className="text-xs font-bold uppercase tracking-widest text-slate-300">Seguridad Perimetral</h5>
-              </div>
-              <div>
-                <h4 className="text-lg font-black tracking-tight">Cifrado Remoto Activo</h4>
-                <p className="text-xs text-slate-400 leading-relaxed mt-1">La sesión de auditoría está blindada de manera inmutable bajo la red interna de la corporación.</p>
-              </div>
-              <div className="pt-2 border-t border-slate-700/50">
-                <div className="flex items-center justify-between text-[10px] font-mono">
-                  <span className="text-slate-500 uppercase tracking-wide">Firma del Servidor:</span>
-                  <span className="text-emerald-400 font-bold tracking-wider">{usuarioLogueado?.rol === 'Administrador' ? 'SYS_ROOT_SIGNED' : 'SYS_AUTH_OPERATOR'}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white/90 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-xl p-5 space-y-4 transition-all hover:shadow-2xl">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-linear-to-r from-indigo-500 to-purple-500 rounded-lg shadow-sm"><Cpu size={14} className="text-white" /></div>
-              <h5 className="text-[11px] font-black text-slate-500 uppercase tracking-wide">Estado de Infraestructura</h5>
-            </div>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100 shadow-sm">
-                <div className="flex items-center gap-2"><Server size={14} className="text-slate-500" /><span className="text-xs font-bold text-slate-700">Base de Datos</span></div>
-                <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100 flex items-center gap-1"><CheckCircle2 size={10} /> Conectado</span>
-              </div>
-              <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100 shadow-sm">
-                <div className="flex items-center gap-2"><Cpu size={14} className="text-slate-500" /><span className="text-xs font-bold text-slate-700">Núcleo Operativo</span></div>
-                <span className="text-[10px] font-mono font-bold bg-white px-2.5 py-1 rounded-full border border-slate-200 text-slate-600 shadow-sm">v2.4.1-stable</span>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* ========== MODALES ========== */}

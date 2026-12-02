@@ -47,7 +47,6 @@ const AdminConfigRaid = () => {
             <Server size={22} className="text-blue-600" />
             Administrar Configuraciones RAID
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">Gestión de niveles de RAID para almacenamiento en servidores y equipos.</p>
         </div>
         <button
           onClick={() => abrirModal()}

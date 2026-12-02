@@ -89,7 +89,6 @@ const ModalEstado = ({ isOpen, onClose, estadoAEditar = null }) => {
               <h2 className="text-lg font-bold text-slate-800 tracking-tight">
                 {estadoAEditar ? 'Editar Estado' : 'Nuevo Estado'}
               </h2>
-              <p className="text-xs text-slate-500">Clasificación del estado operativo de los activos</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-full hover:bg-slate-200 transition-colors">

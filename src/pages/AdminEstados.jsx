@@ -47,7 +47,6 @@ const AdminEstados = () => {
             <Tag size={22} className="text-blue-600" />
             Administrar Estados
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">Gestión de estados operativos para activos tecnológicos.</p>
         </div>
         <button
           onClick={() => abrirModal()}

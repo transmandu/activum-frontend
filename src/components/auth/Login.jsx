@@ -18,7 +18,7 @@ const Login = () => {
     e.preventDefault();
     setErrorMsg('');
     if (!correo.trim() || !password.trim()) {
-      setErrorMsg('Por favor, complete todos los campos institucionales.');
+      setErrorMsg('Completa el correo y la contraseña.');
       return;
     }
     setIsSubmitting(true);
@@ -45,46 +45,31 @@ const Login = () => {
         <div aria-hidden="true" className="login-orbit login-orbit-two pointer-events-none absolute" />
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white p-2 shadow-lg shadow-slate-950/10">
-            <img src={logoActivum} alt="" aria-hidden="true" className="h-full w-full object-contain" />
+          <div className="flex h-12 w-12 items-center justify-center">
+            <img src={logoActivum} alt="" aria-hidden="true" className="brand-logo-mark h-11 w-11 object-contain" />
           </div>
           <div>
             <p className="m-0 text-xs font-black tracking-[0.22em] text-white">ACTIVUM</p>
-            <p className="m-0 mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-blue-100/70">Transmandu · Tecnología</p>
+            <p className="m-0 mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-blue-100/70">Transmandu</p>
           </div>
         </div>
 
         <div className="relative z-10 mx-auto w-full max-w-xl">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-blue-200">Plataforma de operaciones</p>
           <h2 className="max-w-lg text-3xl font-semibold leading-tight tracking-tight text-white xl:text-4xl">
-            Cada activo, bajo control. Cada operación, trazable.
+            Gestión de activos
           </h2>
-          <p className="mt-4 max-w-lg text-sm leading-7 text-blue-100/75">
-            Gestiona inventario, custodias y mantenimiento desde un solo espacio de trabajo para Soporte Técnico.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-2">
-            {['Inventario', 'Custodia', 'Mantenimiento'].map((modulo) => (
-              <span key={modulo} className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[10px] font-semibold tracking-wide text-blue-50/90">
-                {modulo}
-              </span>
-            ))}
-          </div>
         </div>
-
-        <p className="relative z-10 m-0 text-[10px] font-medium tracking-wide text-blue-100/55">
-          TRANSMANDU, C.A. · DIRECCIÓN DE INFORMÁTICA, TECNOLOGÍA Y PUBLICACIONES
-        </p>
       </section>
 
       <section className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8 lg:px-10">
         <div className="w-full max-w-[430px]">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
-              <img src={logoActivum} alt="" aria-hidden="true" className="h-full w-full object-contain" />
+            <div className="flex h-12 w-12 items-center justify-center">
+              <img src={logoActivum} alt="" aria-hidden="true" className="brand-logo-mark h-11 w-11 object-contain" />
             </div>
             <div>
               <p className="m-0 text-xs font-black tracking-[0.18em] text-slate-900">ACTIVUM</p>
-              <p className="m-0 mt-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-500">Transmandu · Tecnología</p>
+              <p className="m-0 mt-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-500">Transmandu</p>
             </div>
           </div>
 
@@ -93,11 +78,7 @@ const Login = () => {
               <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
                 <Shield size={21} strokeWidth={1.8} />
               </div>
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-blue-700">Acceso institucional</p>
               <h1 className="m-0 text-2xl font-semibold tracking-tight text-slate-900">Inicia sesión</h1>
-              <p className="mb-0 mt-2 text-sm leading-6 text-slate-500">
-                Ingresa con tus credenciales de Soporte Técnico.
-              </p>
             </div>
 
             {errorMsg && (
@@ -151,11 +132,6 @@ const Login = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3">
-                <span className="h-2 w-2 rounded-full bg-blue-600 ring-4 ring-blue-100" />
-                <span className="text-xs font-medium text-slate-600">Jefatura de Soporte Técnico</span>
-              </div>
-
               <button
                 type="submit"
                 disabled={isSubmitting}
@@ -170,9 +146,6 @@ const Login = () => {
             </form>
           </div>
 
-          <p className="mt-5 text-center text-[10px] font-medium tracking-wide text-slate-400">
-            Activum · Sistema de Gestión de Activos
-          </p>
         </div>
       </section>
     </div>

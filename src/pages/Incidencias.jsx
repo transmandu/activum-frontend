@@ -80,7 +80,6 @@ const Incidencias = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h3 className="text-xl font-bold text-slate-800 m-0">Mesa de Soporte e Incidencias</h3>
-          <p className="text-xs text-slate-400 m-0 mt-0.5">Gestión de fallas, reportes técnicos y mantenimiento de activos</p>
         </div>
         
         <button 

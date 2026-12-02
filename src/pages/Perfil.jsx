@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  User, Shield, Mail, Key, Bell, Database, 
+  User, Mail, Key, Bell,
   Settings, CheckCircle, Save, Smartphone, Loader2, AlertCircle
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
@@ -147,7 +147,6 @@ const Perfil = () => {
       {/* Cabecera del Módulo */}
       <div>
         <h3 className="text-xl font-bold text-slate-800 m-0">Mi Cuenta</h3>
-        <p className="text-xs text-slate-400 m-0 mt-0.5">Gestión de tu perfil, credenciales de acceso y preferencias operativas del sistema</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -167,55 +166,8 @@ const Perfil = () => {
                   ? 'text-amber-400 bg-amber-500/10 border-amber-500/20' 
                   : 'text-blue-400 bg-blue-500/10 border-blue-500/20'
               }`}>
-                {usuarioLogueado?.rol || 'Personal I.T.'}
+                {usuarioLogueado?.rol || 'Usuario'}
               </span>
-              <p className="text-xs text-slate-400 pt-2 m-0 max-w-xs">
-                {isAdmin 
-                  ? 'Administrador del sistema con acceso total a la plataforma.' 
-                  : 'Usuario con permisos operativos sobre la plataforma.'}
-              </p>
-            </div>
-
-            {/* Separador */}
-            <div className="w-full border-t border-slate-800/60 my-5 relative z-10"></div>
-
-            {/* Metadatos Rápidos */}
-            <div className="w-full space-y-2.5 text-left text-xs text-slate-400 relative z-10">
-              <div className="flex justify-between items-center">
-                <span className="font-medium">Correo Electrónico:</span>
-                <span className="font-bold text-blue-400 tracking-wide truncate max-w-40">{usuarioLogueado?.correo || '—'}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="font-medium">Nivel de Acceso:</span>
-                <span className={`font-bold flex items-center gap-1 ${isAdmin ? 'text-amber-400' : 'text-emerald-400'}`}>
-                  <Shield size={12} /> {isAdmin ? 'Root / Full Access' : 'Usuario Operativo'}
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="font-medium">Entorno:</span>
-                <span className="font-mono text-[11px] text-slate-300">Sistema Activo</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Estado del Sistema */}
-          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
-            <h5 className="text-xs font-bold text-slate-800 m-0 flex items-center gap-2">
-              <Database size={14} className="text-slate-400" /> Estado del Sistema
-            </h5>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs p-2 bg-slate-50 border border-slate-100 rounded-lg">
-                <span className="text-slate-500 font-medium">Sesión Activa</span>
-                <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-md flex items-center gap-1">
-                  <CheckCircle size={10} /> Conectado
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs p-2 bg-slate-50 border border-slate-100 rounded-lg">
-                <span className="text-slate-500 font-medium">Rol Asignado</span>
-                <span className="text-[10px] font-bold bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
-                  {usuarioLogueado?.rol || 'Sin asignar'}
-                </span>
-              </div>
             </div>
           </div>
         </div>

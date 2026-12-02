@@ -47,16 +47,15 @@ const AdminPlataformasTest = () => {
         <div>
           <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
             <Activity size={22} className="text-blue-600" />
-            Administrar Plataformas de Test
+            Pruebas de velocidad
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">Gestión de plataformas para pruebas de velocidad de internet.</p>
         </div>
         <button
           onClick={() => abrirModal()}
           className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg shadow-md transition-all border-0 cursor-pointer"
         >
           <Plus size={16} />
-          Nueva Plataforma
+          Nueva plataforma
         </button>
       </div>
 

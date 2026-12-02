@@ -10,6 +10,7 @@ import {
   PieChart, Pie, Cell
 } from 'recharts';
 import { useData } from '../context/DataContext';
+import logoTransmandu from '../assets/Logo Transmandu.png';
 
 const COLORS_PIE = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'];
 
@@ -191,27 +192,27 @@ const Dashboard = () => {
           <div className="absolute inset-16 rounded-full border border-blue-200/[0.07]" />
         </div>
         <Laptop aria-hidden="true" size={148} className="pointer-events-none absolute -bottom-11 right-4 hidden rotate-[-12deg] text-white/[0.045] sm:block" />
-        <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/15 bg-blue-300/[0.09] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-100">
-            <span className="h-1.5 w-1.5 rounded-full bg-sky-300 shadow-[0_0_10px_rgba(125,211,252,0.8)]" />
-            Panel operativo
-          </span>
-          <h1 className="mb-0 mt-4 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Resumen de operaciones</h1>
-          <p className="mb-0 mt-2 max-w-xl text-sm leading-6 text-blue-100/70">
-            Consulta el estado del inventario y la actividad reciente de gestión de activos.
-          </p>
-          <Link to="/activos" className="mt-5 inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.08] px-3.5 py-2 text-xs font-semibold text-white no-underline transition-colors hover:bg-white/[0.14] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-            Abrir inventario <ArrowUpRight size={14} />
-          </Link>
+        <div className="relative z-10 flex min-w-0 flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 max-w-2xl flex-1">
+            <h1 className="mb-0 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Estado de activos</h1>
+            <Link to="/activos" className="mt-5 inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.08] px-3.5 py-2 text-xs font-semibold text-white no-underline transition-colors hover:bg-white/[0.14] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              Abrir inventario <ArrowUpRight size={14} />
+            </Link>
+          </div>
+          <img
+            src={logoTransmandu}
+            alt="Transmandu, C.A."
+            className="brand-logo-wordmark h-auto w-40 max-w-full self-end object-contain sm:w-48 sm:self-center md:w-56"
+          />
         </div>
       </section>
 
       {/* TARJETAS MÉTRICAS */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard title="Total Inventario" value={totalActivos} detail="Activos registrados" icon={<Laptop className="text-blue-600" size={18} />} bgColor="bg-blue-50/50 border-blue-100" linkTo="/activos" />
-        <StatCard title="Disponibilidad Operativa" value={tasaDisponibilidad} detail={totalActivos > 0 ? `${activosOperativos} de ${totalActivos} activos operativos` : 'Sin activos registrados'} icon={<CheckCircle className="text-emerald-600" size={18} />} bgColor="bg-emerald-50/50 border-emerald-100" linkTo="/activos" />
-        <StatCard title="Equipos en Taller" value={activosMantenimiento} detail="Activos en mantenimiento" icon={<Wrench className="text-amber-600" size={18} />} bgColor="bg-amber-50/50 border-amber-100" linkTo="/cronogramas" />
-        <StatCard title="Actas de Custodia" value={actasActivas} detail="Actas no anuladas" icon={<FileCheck className="text-indigo-600" size={18} />} bgColor="bg-indigo-50/50 border-indigo-100" linkTo="/asignaciones" />
+        <StatCard title="Activos" value={totalActivos} detail="Total registrado" icon={<Laptop className="text-blue-600" size={18} />} bgColor="bg-blue-50/50 border-blue-100" linkTo="/activos" />
+        <StatCard title="Disponibilidad" value={tasaDisponibilidad} detail={totalActivos > 0 ? `${activosOperativos} de ${totalActivos} en servicio` : 'Sin activos'} icon={<CheckCircle className="text-emerald-600" size={18} />} bgColor="bg-emerald-50/50 border-emerald-100" linkTo="/activos" />
+        <StatCard title="Mantenimiento" value={activosMantenimiento} detail="Activos en taller" icon={<Wrench className="text-amber-600" size={18} />} bgColor="bg-amber-50/50 border-amber-100" linkTo="/cronogramas" />
+        <StatCard title="Actas de custodia" value={actasActivas} detail="No anuladas" icon={<FileCheck className="text-indigo-600" size={18} />} bgColor="bg-indigo-50/50 border-indigo-100" linkTo="/asignaciones" />
       </div>
 
       {/* GRÁFICOS */}
@@ -219,9 +220,7 @@ const Dashboard = () => {
         {/* Gráfico de Barras */}
         <div className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-sm sm:p-6 2xl:col-span-3">
           <div className="mb-5">
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Inventario</p>
             <h2 className="m-0 text-base font-semibold tracking-tight text-slate-800">Activos por categoría</h2>
-            <p className="m-0 mt-1 text-xs font-medium text-slate-500">Cantidad registrada en cada tipo de activo</p>
           </div>
           <div aria-label="Gráfico de activos agrupados por categoría" role="img" className="w-full" style={{ height: 300, minHeight: 300 }}>
             {dataCategoriasBar.length > 0 ? (
@@ -238,7 +237,7 @@ const Dashboard = () => {
               <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-5 text-center">
                 <Laptop size={22} className="mb-2 text-slate-400" />
                 <p className="m-0 text-sm font-semibold text-slate-700">Aún no hay activos</p>
-                <p className="mb-0 mt-1 text-xs text-slate-500">Registra activos para consultar la distribución por categoría.</p>
+                <p className="mb-0 mt-1 text-xs text-slate-500">Registra activos para ver las categorías.</p>
               </div>
             )}
           </div>
@@ -247,9 +246,7 @@ const Dashboard = () => {
         {/* Gráfico de Pastel */}
         <div className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-sm sm:p-6 2xl:col-span-2">
           <div className="mb-2">
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Condición</p>
             <h2 className="m-0 text-base font-semibold tracking-tight text-slate-800">Estado de los activos</h2>
-            <p className="m-0 mt-1 text-xs font-medium text-slate-500">Distribución según estado registrado</p>
           </div>
           <div aria-label="Gráfico de distribución de activos por estado" role="img" className="w-full" style={{ height: 250, minHeight: 250 }}>
             {dataEstadosPie.length > 0 ? (
@@ -265,7 +262,7 @@ const Dashboard = () => {
               <div className="flex h-full flex-col items-center justify-center text-center">
                 <Activity size={22} className="mb-2 text-slate-400" />
                 <p className="m-0 text-sm font-semibold text-slate-700">Sin datos de estado</p>
-                <p className="mb-0 mt-1 text-xs text-slate-500">La distribución aparecerá al registrar activos.</p>
+                <p className="mb-0 mt-1 text-xs text-slate-500">Registra activos para ver los estados.</p>
               </div>
             )}
           </div>
@@ -287,9 +284,8 @@ const Dashboard = () => {
       <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-left shadow-sm">
         <div className="flex flex-col gap-4 border-b border-slate-100 bg-slate-50/60 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Actividad reciente</p>
-            <h2 className="m-0 text-base font-semibold tracking-tight text-slate-800">Bitácora operativa</h2>
-            <p className="mb-0 mt-1 text-xs font-medium text-slate-500">Últimos movimientos de asignaciones, mantenimiento y bajas</p>
+            <h2 className="m-0 text-base font-semibold tracking-tight text-slate-800">Actividad reciente</h2>
+            <p className="mb-0 mt-1 text-xs font-medium text-slate-500">Asignaciones, mantenimiento y bajas</p>
           </div>
           <button onClick={() => navigate('/reportes')} className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
             Ver reportes <ArrowUpRight size={14} />
@@ -348,7 +344,7 @@ const Dashboard = () => {
                   <td colSpan="4" className="p-10 text-center">
                     <Activity size={22} className="mx-auto mb-2 text-slate-400" />
                     <p className="m-0 text-sm font-semibold text-slate-700">Sin actividad reciente</p>
-                    <p className="mb-0 mt-1 text-xs text-slate-500">Las operaciones registradas aparecerán en esta bitácora.</p>
+                    <p className="mb-0 mt-1 text-xs text-slate-500">Sin movimientos registrados.</p>
                   </td>
                 </tr>
               )}

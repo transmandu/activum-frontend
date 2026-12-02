@@ -117,7 +117,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             { id: 'config_departamentos', path: '/admin/departamentos', icon: <Building2 size={20} />, text: 'Departamentos' },
             { id: 'config_personal', path: '/admin/personal', icon: <Users size={20} />, text: 'Personal' },
             { id: 'config_ubicaciones', path: '/admin/ubicaciones', icon: <MapPin size={20} />, text: 'Ubicaciones' },
-            { id: 'config_plataformas', path: '/admin/plataformas-test', icon: <Activity size={20} />, text: 'Plataformas Test' },
+            { id: 'config_plataformas', path: '/admin/plataformas-test', icon: <Activity size={20} />, text: 'Pruebas de velocidad' },
             { id: 'config_destinos', path: '/admin/destinos', icon: <MapPin size={20} />, text: 'Destinos' },
             { id: 'config_licencias', path: '/admin/licencias', icon: <Key size={20} />, text: 'Licencias' },
             { id: 'config_dominios', path: '/admin/dominios', icon: <Globe size={20} />, text: 'Dominios' },
@@ -263,12 +263,11 @@ const Sidebar = ({ isOpen, onClose }) => {
     >
       <div className="app-sidebar-brand flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-5">
         <div className="flex items-center gap-3">
-          <div className="app-brand-mark flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-            <img src={logoActivum} alt="" aria-hidden="true" className="h-7 w-7 object-contain" />
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center">
+            <img src={logoActivum} alt="" aria-hidden="true" className="brand-logo-mark h-11 w-11 object-contain" />
           </div>
           <div className="text-left">
             <span className="block text-sm font-black tracking-[0.12em] text-white">ACTIVUM</span>
-            <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.16em] text-blue-300">Control tecnológico</span>
           </div>
         </div>
         <button
@@ -305,16 +304,6 @@ const Sidebar = ({ isOpen, onClose }) => {
             alt="Transmandu, C.A."
             className="mx-auto block h-auto w-full max-w-[180px]"
           />
-        </div>
-        <div className="mb-3 flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2.5">
-          <span className="relative flex h-2.5 w-2.5 shrink-0">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-cyan-400/40" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-cyan-400" />
-          </span>
-          <div>
-            <span className="block text-[9px] font-bold uppercase tracking-[0.14em] text-slate-300">Operaciones IT</span>
-            <span className="block text-[10px] text-slate-500">Gestión centralizada</span>
-          </div>
         </div>
         <button
           type="button"

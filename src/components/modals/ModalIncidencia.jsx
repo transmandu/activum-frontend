@@ -220,7 +220,7 @@ const ModalIncidencia = ({ isOpen, onClose }) => {
           {/* Descripción del Problema */}
           <div className="flex flex-col gap-1.5">
             <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide flex items-center gap-1.5">
-              <AlertCircle size={13} className="text-slate-400" /> Análisis y Descripción del Problema *
+              <AlertCircle size={13} className="text-slate-400" /> Descripción del problema *
             </label>
             <textarea 
               rows="3" 

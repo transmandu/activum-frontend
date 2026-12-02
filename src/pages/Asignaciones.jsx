@@ -335,9 +335,8 @@ const Asignaciones = () => {
             <ClipboardCheck size={21} />
           </div>
           <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Operaciones · Custodia</p>
             <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Asignaciones y actas</h1>
-            <p className="mb-0 mt-1.5 text-xs leading-5 text-slate-500 sm:text-sm">Gestiona entregas formales de activos tecnológicos a sus responsables.</p>
+            <p className="mb-0 mt-1.5 text-xs leading-5 text-slate-500 sm:text-sm">Entregas de activos a responsables.</p>
           </div>
         </div>
         {puedeCrear && (
