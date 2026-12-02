@@ -471,11 +471,16 @@ a {
 }
 
 @media screen {
-  .workspace-content [class~="fixed"][class~="inset-0"][class~="z-50"] > :not([class~="absolute"]) {
-    max-height: min(90vh, calc(100dvh - 2rem));
+  [class~="fixed"][class~="inset-0"][class~="z-50"] {
+    overflow-y: auto;
+    align-items: center;
+    align-items: safe center;
+    overscroll-behavior: contain;
   }
 
-  .workspace-content [class~="fixed"][class~="inset-0"][class~="z-50"] > :not([class~="absolute"]):not([class~="overflow-hidden"]):not([class~="overflow-y-auto"]) {
+  [class~="fixed"][class~="inset-0"][class~="z-50"] > :not([class~="absolute"]) {
+    max-height: min(90vh, calc(100vh - 2rem));
+    max-height: min(90dvh, calc(100dvh - 2rem));
     overflow-y: auto;
   }
 }

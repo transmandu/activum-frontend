@@ -17,41 +17,41 @@ const extraerNombre = (valor) => {
   return String(valor);
 };
 
-const CONTEXTO_RUTAS = {
-  '/dashboard': ['Inicio', 'Dashboard'],
-  '/activos': ['Operaciones', 'Inventario de activos'],
-  '/inventario': ['Operaciones', 'Consumibles'],
-  '/asignaciones': ['Operaciones', 'Asignaciones'],
-  '/desincorporaciones': ['Operaciones', 'Desincorporaciones'],
-  '/salidas': ['Operaciones', 'Órdenes de salida'],
-  '/cronogramas': ['Planificación', 'Cronogramas'],
-  '/tareas': ['Planificación', 'Tareas'],
-  '/proveedores': ['Gestión', 'Proveedores'],
-  '/reportes': ['Gestión', 'Reportes'],
-  '/configuracion': ['Sistema', 'Parámetros generales'],
-  '/perfil': ['Cuenta', 'Mi perfil'],
-  '/admin/usuarios': ['Sistema', 'Usuarios'],
-  '/admin/roles': ['Sistema', 'Roles y permisos'],
-  '/admin/categorias': ['Catálogos', 'Categorías'],
-  '/admin/marcas': ['Catálogos', 'Marcas'],
-  '/admin/modelos': ['Catálogos', 'Modelos'],
-  '/admin/departamentos': ['Catálogos', 'Departamentos'],
-  '/admin/personal': ['Catálogos', 'Personal'],
-  '/admin/ubicaciones': ['Catálogos', 'Ubicaciones'],
-  '/admin/plataformas-test': ['Catálogos', 'Pruebas de velocidad'],
-  '/admin/destinos': ['Catálogos', 'Destinos'],
-  '/admin/licencias': ['Catálogos', 'Licencias'],
-  '/admin/dominios': ['Catálogos', 'Dominios'],
-  '/admin/interfaces': ['Catálogos', 'Interfaces'],
-  '/admin/discos': ['Catálogos', 'Discos'],
-  '/admin/config-raid': ['Catálogos', 'Configuraciones RAID'],
-  '/admin/estados': ['Catálogos', 'Estados'],
+const SECCIONES_RUTAS = {
+  '/dashboard': 'Inicio',
+  '/activos': 'Operaciones',
+  '/inventario': 'Operaciones',
+  '/asignaciones': 'Operaciones',
+  '/desincorporaciones': 'Operaciones',
+  '/salidas': 'Operaciones',
+  '/cronogramas': 'Planificación',
+  '/tareas': 'Planificación',
+  '/proveedores': 'Gestión',
+  '/reportes': 'Gestión',
+  '/configuracion': 'Sistema',
+  '/perfil': 'Cuenta',
+  '/admin/usuarios': 'Sistema',
+  '/admin/roles': 'Sistema',
+  '/admin/categorias': 'Catálogos',
+  '/admin/marcas': 'Catálogos',
+  '/admin/modelos': 'Catálogos',
+  '/admin/departamentos': 'Catálogos',
+  '/admin/personal': 'Catálogos',
+  '/admin/ubicaciones': 'Catálogos',
+  '/admin/plataformas-test': 'Catálogos',
+  '/admin/destinos': 'Catálogos',
+  '/admin/licencias': 'Catálogos',
+  '/admin/dominios': 'Catálogos',
+  '/admin/interfaces': 'Catálogos',
+  '/admin/discos': 'Catálogos',
+  '/admin/config-raid': 'Catálogos',
+  '/admin/estados': 'Catálogos',
 };
 
 const Header = ({ onMenuToggle }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [routeSection, routeTitle] = CONTEXTO_RUTAS[location.pathname] || ['Sistema', 'Activum'];
+  const routeSection = SECCIONES_RUTAS[location.pathname] || 'Sistema';
   const fechaActual = new Intl.DateTimeFormat('es-ES', {
     weekday: 'short',
     day: '2-digit',
@@ -202,14 +202,11 @@ const Header = ({ onMenuToggle }) => {
           <Menu size={20} />
         </button>
         <div className="min-w-0">
-          <div className="hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500 sm:flex">
+          <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">
             <span>Activum</span>
             <span aria-hidden="true" className="text-slate-300">/</span>
             <span>{routeSection}</span>
           </div>
-          <p className="truncate text-sm font-bold tracking-tight text-slate-800 sm:mt-0.5 sm:text-base">
-            {routeTitle}
-          </p>
         </div>
       </div>
 

@@ -148,13 +148,12 @@ const TablaActivos = ({
                   {activo.estadoNombre}
                 </span>
                 
-                {activo.inac && (
-                  <span className={`ml-2 inline-block px-2 py-0.5 rounded text-[9px] font-bold border ${
-                    activo.inac === 'Declarado'
-                      ? 'bg-purple-50 text-purple-700 border-purple-200'
-                      : 'bg-slate-50 text-slate-600 border-slate-200'
-                  }`}>
-                    {activo.inac}
+                {activo.inac === 'Declarado' && (
+                  <span
+                    className="ml-2 inline-flex items-center rounded-md border border-purple-200 bg-purple-50 px-1.5 py-0.5 text-[9px] font-semibold leading-4 text-purple-700"
+                    title="Declarado ante INAC"
+                  >
+                    INAC
                   </span>
                 )}
               </td>

@@ -540,7 +540,14 @@ const Activos = () => {
                 <div className="flex justify-between items-start gap-4"><span className="text-slate-400 shrink-0">Responsable:</span> <span className="font-medium text-slate-200 text-right">{extraerNombre(activoADetalle.responsable) || 'No asignado'}</span></div>
                 <div className="flex justify-between items-start gap-4"><span className="text-slate-400 shrink-0">Departamento:</span> <span className="font-medium text-slate-200 text-right">{extraerNombre(activoADetalle.departamento) || 'Sin departamento'}</span></div>
                 <div className="flex justify-between items-start gap-4"><span className="text-slate-400 shrink-0">Ubicación Física:</span> <span className="font-medium text-cyan-300 text-right">{extraerNombre(activoADetalle.ubicacion) || 'No especificada'}</span></div>
-                {activoADetalle.inac && <div className="flex justify-between items-start gap-4"><span className="text-slate-400 shrink-0">Estatus INAC:</span> <span className={`font-medium text-right ${activoADetalle.inac === 'Declarado' ? 'text-purple-400' : 'text-slate-500'}`}>{activoADetalle.inac}</span></div>}
+                {activoADetalle.inac === 'Declarado' && (
+                  <div className="flex justify-between items-start gap-4">
+                    <span className="text-slate-400 shrink-0">Estatus:</span>
+                    <span className="inline-flex items-center rounded-md border border-purple-300/20 bg-purple-400/10 px-2 py-0.5 text-[10px] font-semibold text-purple-300">
+                      INAC
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 
