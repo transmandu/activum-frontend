@@ -56,7 +56,8 @@ api.interceptors.response.use(
             console.error('🌐 Error de red o timeout:', error);
         } else if (error.response) {
             console.error(`Error ${error.response.status} en ${error.config.url}`);
-            if (error.response.status === 401) {
+            const esSolicitudLogin = /(?:^|\/)login(?:[/?#]|$)/i.test(error.config?.url || '');
+            if (error.response.status === 401 && !esSolicitudLogin) {
                 console.error('Token inválido o expirado. Redirigiendo a login...');
                 // Limpiar sesión y redirigir
                 localStorage.removeItem('token');
