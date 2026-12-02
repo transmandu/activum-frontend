@@ -4,7 +4,7 @@ import { X, Plus, Minus, ShoppingCart, Package } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 
 const ModalAgregarCarrito = ({ isOpen, onClose, consumible, color = null }) => {
-  const { agregarAlCarrito, actualizarConsumible } = useData();
+  const { agregarAlCarrito } = useData();
   const [cantidad, setCantidad] = useState(1);
   const [selectedColor, setSelectedColor] = useState(color || '');
   const [stockDisponible, setStockDisponible] = useState(0);
@@ -80,23 +80,10 @@ const ModalAgregarCarrito = ({ isOpen, onClose, consumible, color = null }) => {
       color: colorFinal,
     };
 
-    // Mover al carrito (esto descuenta del stock)
-    agregarAlCarrito(itemCarrito);
-
-    // Descontar del inventario
-    if (colorFinal) {
-      // Si tiene colores, descontar del color específico
-      const coloresActualizados = consumible.colores.map(c =>
-        c.color === colorFinal ? { ...c, cantidad: (c.cantidad || 0) - cantidad } : c
-      );
-      await actualizarConsumible(consumible.id, { colores: coloresActualizados });
-    } else {
-      // Si no tiene colores, descontar de la cantidad general
-      await actualizarConsumible(consumible.id, { cantidad: (consumible.cantidad || 0) - cantidad });
-    }
+    if (!agregarAlCarrito(itemCarrito)) return;
 
     onClose();
-    alert(`${cantidad} unidad(es) de "${nombreItem}" agregadas al carrito.`);
+    alert(`${cantidad} unidad(es) de "${nombreItem}" agregadas al carrito. El stock se descontará al registrar la salida.`);
   };
 
   const handleColorChange = (e) => {

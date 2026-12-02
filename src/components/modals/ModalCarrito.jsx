@@ -25,7 +25,7 @@ const ModalCarrito = ({ isOpen, onClose, carrito, vaciarCarrito, eliminarDelCarr
             <div>
               <h2 className="text-lg font-extrabold text-slate-800 tracking-tight">Carrito de Consumibles</h2>
               <p className="text-xs font-medium text-slate-500">
-                {totalItems} {totalItems === 1 ? 'item seleccionado' : 'items seleccionados'}
+                {totalItems} {totalItems === 1 ? 'item seleccionado' : 'items seleccionados'} · el stock se descuenta al registrar la salida
               </p>
             </div>
           </div>
@@ -48,7 +48,7 @@ const ModalCarrito = ({ isOpen, onClose, carrito, vaciarCarrito, eliminarDelCarr
           ) : (
             items.map((item) => (
               <div 
-                key={item.id} 
+                key={`${item.id}-${item.color || 'sin-color'}`}
                 className="flex items-center justify-between p-4 bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow duration-200"
               >
                 <div className="flex-1 min-w-0">
@@ -68,7 +68,7 @@ const ModalCarrito = ({ isOpen, onClose, carrito, vaciarCarrito, eliminarDelCarr
                   </div>
                 </div>
                 <button
-                  onClick={() => eliminarDelCarrito(item.id)}
+                  onClick={() => eliminarDelCarrito(item.id, item.color || null)}
                   className="flex items-center justify-center w-8 h-8 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-600 transition-colors border border-transparent hover:border-rose-200"
                   title="Quitar uno del carrito"
                 >

@@ -1,9 +1,10 @@
 // src/components/common/CarritoPanel.jsx
-import React from 'react';
+import React, { useState } from 'react';
 import { X, ShoppingCart, Trash2, Minus, Plus, ClipboardCheck } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 
 const CarritoPanel = ({ isOpen, onClose }) => {
+  const [procesandoSalida, setProcesandoSalida] = useState(false);
   const { 
     carrito, 
     incrementarCarrito, 
@@ -11,17 +12,16 @@ const CarritoPanel = ({ isOpen, onClose }) => {
     vaciarCarrito, 
     consumibles,
     registrarSalidaCarrito,
-    cargarConsumibles,
-    cargarMovimientos,
-    totalCarrito
+    userPermissions
   } = useData();
 
   if (!isOpen) return null;
 
   const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+  const puedeRegistrarSalida = userPermissions.includes('*') || userPermissions.includes('registrar_salida_inventario');
 
   const obtenerStock = (id, color) => {
-    const item = consumibles?.find(c => c.id === id);
+    const item = consumibles?.find(c => Number(c.id) === Number(id));
     if (!item) return 0;
     if (color) {
       const colorItem = item.colores?.find(c => c.color === color);
@@ -29,6 +29,7 @@ const CarritoPanel = ({ isOpen, onClose }) => {
     }
     return item.cantidad || 0;
   };
+  const hayStockInsuficiente = carrito.some(item => item.cantidad > obtenerStock(item.id, item.color));
 
   const handleRegistrarMovimiento = async () => {
     if (carrito.length === 0) {
@@ -37,10 +38,11 @@ const CarritoPanel = ({ isOpen, onClose }) => {
     }
 
     const confirmar = window.confirm(
-      `¿Registrar movimiento de ${totalItems} artículo(s)?\n\nSe descontarán del inventario y se vaciará el carrito.`
+      `¿Registrar movimiento de ${totalItems} artículo(s)?\n\nEl stock se descontará una sola vez y se vaciará el carrito.`
     );
     if (!confirmar) return;
 
+    setProcesandoSalida(true);
     try {
       await registrarSalidaCarrito(
         carrito.map(item => ({ 
@@ -50,12 +52,12 @@ const CarritoPanel = ({ isOpen, onClose }) => {
         })),
         'Salida desde carrito'
       );
-      await cargarConsumibles(1);
-      await cargarMovimientos({}, 1);
       alert('Movimiento registrado correctamente. El carrito se ha vaciado.');
     } catch (error) {
       console.error('Error al registrar movimiento:', error);
       alert('Error al registrar el movimiento. Revisa la consola.');
+    } finally {
+      setProcesandoSalida(false);
     }
   };
 
@@ -128,15 +130,17 @@ const CarritoPanel = ({ isOpen, onClose }) => {
                   <div className="flex items-center gap-1 ml-2">
                     <button
                       onClick={() => handleAgregarUno(item)}
+                      disabled={procesandoSalida || item.cantidad >= stock}
                       className="p-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 rounded-lg transition-colors"
-                      title="Agregar uno más (descuenta del stock)"
+                      title="Agregar uno más al carrito"
                     >
                       <Plus size={16} />
                     </button>
                     <button
                       onClick={() => handleEliminarUno(item)}
-                      className="p-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg transition-colors"
-                      title="Quitar uno (devuelve al stock)"
+                      disabled={procesandoSalida}
+                      className="p-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg transition-colors disabled:opacity-40"
+                      title="Quitar uno del carrito"
                     >
                       <Minus size={16} />
                     </button>
@@ -151,15 +155,15 @@ const CarritoPanel = ({ isOpen, onClose }) => {
         <div className="p-4 border-t border-slate-200 bg-slate-50 space-y-2">
           <button
             onClick={handleRegistrarMovimiento}
-            disabled={carrito.length === 0}
+            disabled={carrito.length === 0 || procesandoSalida || !puedeRegistrarSalida || hayStockInsuficiente}
             className="w-full flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ClipboardCheck size={16} />
-            Registrar Movimiento
+            {procesandoSalida ? 'Registrando...' : 'Registrar Movimiento'}
           </button>
           <button
             onClick={vaciarCarrito}
-            disabled={carrito.length === 0}
+            disabled={carrito.length === 0 || procesandoSalida}
             className="w-full flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Trash2 size={16} />
@@ -167,6 +171,9 @@ const CarritoPanel = ({ isOpen, onClose }) => {
           </button>
           <div className="text-xs text-slate-400 text-center pt-1">
             Total de ítems: <strong>{totalItems}</strong>
+            <p className="mt-1">El stock se descuenta una sola vez al registrar la salida.</p>
+            {hayStockInsuficiente && <p className="mt-1 text-amber-700">Ajusta las cantidades: el stock disponible cambió desde que se guardó este carrito.</p>}
+            {!puedeRegistrarSalida && <p className="mt-1 text-rose-600">No tienes permiso para registrar salidas.</p>}
           </div>
         </div>
       </div>

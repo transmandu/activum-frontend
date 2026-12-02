@@ -52,6 +52,7 @@ const Inventario = () => {
   const puedeCrear = userPermissions?.includes('crear_inventario');
   const puedeEditar = userPermissions?.includes('editar_inventario');
   const puedeEliminar = userPermissions?.includes('eliminar_inventario');
+  const puedeRegistrarSalida = userPermissions?.includes('*') || userPermissions?.includes('registrar_salida_inventario');
 
   const [tabActiva, setTabActiva] = useState('inventario');
   const [searchTerm, setSearchTerm] = useState('');
@@ -221,54 +222,19 @@ const Inventario = () => {
     await refreshMovimientos();
   };
 
-  const modificarStockRapido = async (item, cantidadCambio, colorIndex = null, alCarrito = false) => {
-    const isColorMode = colorIndex !== null;
-    let nuevaCantidad;
-    let colorName = null;
-    let nuevosColores = [];
-
-    if (isColorMode) {
-      nuevosColores = [...item.colores];
-      const colorData = nuevosColores[colorIndex];
-      colorName = colorData.color;
-      const cantidadActual = parseInt(colorData.cantidad) || 0;
-      
-      if (cantidadCambio < 0 && cantidadActual < Math.abs(cantidadCambio)) {
-        alert('Stock insuficiente.');
-        return;
-      }
-      nuevosColores[colorIndex] = { ...colorData, cantidad: cantidadActual + cantidadCambio };
-    } else {
-      if (cantidadCambio < 0 && (item.cantidad || 0) < Math.abs(cantidadCambio)) {
-        alert('Stock insuficiente.');
-        return;
-      }
-      nuevaCantidad = (item.cantidad || 0) + cantidadCambio;
+  const agregarUnidadAlCarrito = (item, colorIndex = null) => {
+    const colorName = colorIndex !== null ? item.colores?.[colorIndex]?.color : null;
+    if (colorIndex !== null && !colorName) {
+      alert('No se pudo identificar la variante seleccionada.');
+      return;
     }
 
-    if (alCarrito) {
-      const itemCarrito = {
-        ...item,
-        nombre: colorName ? `${item.nombre} (${colorName})` : item.nombre,
-        cantidad: Math.abs(cantidadCambio),
-        color: colorName || (item.colores?.length > 0 ? item.colores[0].color : null),
-      };
-      agregarAlCarrito(itemCarrito);
-    }
-
-    const observacion = alCarrito
-      ? `Salida a carrito${colorName ? ` (${colorName})` : ''}`
-      : null;
-
-    await actualizarConsumible(item.id, isColorMode ? {
-      colores: nuevosColores,
-      observacion
-    } : {
-      cantidad: nuevaCantidad,
-      observacion
+    agregarAlCarrito({
+      ...item,
+      nombre: colorName ? `${item.nombre} (${colorName})` : item.nombre,
+      cantidad: 1,
+      color: colorName,
     });
-
-    await refreshMovimientos();
   };
 
   const toggleExpandir = (id) => setExpandidos(prev => ({ ...prev, [id]: !prev[id] }));
@@ -503,7 +469,9 @@ const Inventario = () => {
                               <>
                                 <button onClick={() => abrirModalCantidad(item)} className="p-1.5 text-emerald-600 hover:bg-emerald-100 rounded-lg transition-colors" title="Añadir stock"><Plus size={15} /></button>
                                 <button onClick={() => abrirModalCantidad(item, null, 'resta')} disabled={Number(item.cantidad) <= 0} className="p-1.5 text-rose-600 hover:bg-rose-100 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed" title="Restar stock"><Minus size={15} /></button>
-                                <button onClick={() => modificarStockRapido(item, -1, null, true)} className="p-1.5 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors" title="Mover a carrito"><ShoppingCart size={15} /></button>
+                                {puedeRegistrarSalida && (
+                                  <button onClick={() => agregarUnidadAlCarrito(item)} className="p-1.5 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors" title="Agregar al carrito; el stock se descuenta al registrar la salida"><ShoppingCart size={15} /></button>
+                                )}
                               </>
                             )}
                             {puedeEditar && (
@@ -543,7 +511,9 @@ const Inventario = () => {
                                     <div className="col-span-3 flex items-center justify-end gap-1">
                                       <button onClick={() => abrirModalCantidad(item, idx)} className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors" title="Añadir"><Plus size={14} /></button>
                                       <button onClick={() => abrirModalCantidad(item, idx, 'resta')} disabled={!parseInt(colorItem.cantidad)} className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed" title="Restar"><Minus size={14} /></button>
-                                      <button onClick={() => modificarStockRapido(item, -1, idx, true)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors" title="A carrito"><ShoppingCart size={14} /></button>
+                                      {puedeRegistrarSalida && (
+                                        <button onClick={() => agregarUnidadAlCarrito(item, idx)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors" title="Agregar al carrito; el stock se descuenta al registrar la salida"><ShoppingCart size={14} /></button>
+                                      )}
                                     </div>
                                   </div>
                                 ))}

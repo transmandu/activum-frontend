@@ -10,6 +10,57 @@ const ordenarPlataformasTest = (plataformas) => (
   ))
 );
 
+const carritoStorageKey = (usuarioId) => `transmandu_carrito_${usuarioId}`;
+
+const cargarCarritoGuardado = (usuarioId) => {
+  if (!usuarioId) return [];
+
+  const key = carritoStorageKey(usuarioId);
+  const guardado = localStorage.getItem(key);
+  if (!guardado) return [];
+
+  try {
+    const carritoGuardado = JSON.parse(guardado);
+    if (Array.isArray(carritoGuardado)) {
+      return carritoGuardado
+        .filter(item => (
+          item &&
+          Number.isInteger(Number(item.id)) &&
+          Number.isInteger(Number(item.cantidad)) &&
+          Number(item.cantidad) > 0 &&
+          typeof item.nombre === 'string' &&
+          (item.color === null || item.color === undefined || typeof item.color === 'string')
+        ))
+        .map(item => ({
+          ...item,
+          id: Number(item.id),
+          cantidad: Number(item.cantidad),
+          color: item.color || null,
+        }));
+    }
+  } catch (error) {
+    console.error('No se pudo recuperar el carrito guardado:', error);
+  }
+
+  localStorage.removeItem(key);
+  return [];
+};
+
+const guardarCarritoGuardado = (usuarioId, carrito) => {
+  if (!usuarioId) return;
+
+  const key = carritoStorageKey(usuarioId);
+  try {
+    if (carrito.length === 0) {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, JSON.stringify(carrito));
+    }
+  } catch (error) {
+    console.error('No se pudo guardar el carrito para recuperarlo luego:', error);
+  }
+};
+
 export const DataProvider = ({ children }) => {
   // ============================================================
   // ESTADOS GLOBALES
@@ -63,7 +114,7 @@ export const DataProvider = ({ children }) => {
   // ============================================================
   const [consumibles, setConsumibles] = useState([]);
   const [categoriasConsumibles, setCategoriasConsumibles] = useState([]);
-  const [carrito, setCarrito] = useState([]);
+  const [carrito, setCarrito] = useState(() => cargarCarritoGuardado(usuarioLogueado?.id));
   const [movimientos, setMovimientos] = useState([]);
   const [consumiblesPagination, setConsumiblesPagination] = useState({
     current_page: 1,
@@ -324,6 +375,7 @@ export const DataProvider = ({ children }) => {
     };
     localStorage.setItem('transmandu_sesion', JSON.stringify(usuario));
     setUsuarioLogueado(usuario);
+    setCarrito(cargarCarritoGuardado(usuario.id));
     
     return { exito: true };
   } catch (error) {
@@ -2107,148 +2159,68 @@ const obtenerMantenimientoActivo = async (activoId) => {
   // ============================================================
   // FUNCIONES DEL CARRITO
   // ============================================================
+  const guardarCarritoLocal = (nuevoCarrito) => {
+    setCarrito(nuevoCarrito);
+    guardarCarritoGuardado(usuarioLogueado?.id, nuevoCarrito);
+  };
+
   const agregarAlCarrito = (item) => {
-  const cantidad = item.cantidad || 1;
-  setCarrito(prev => {
-    const existente = prev.find(i => i.id === item.id && i.color === item.color);
-    if (existente) {
-      return prev.map(i =>
-        i.id === item.id && i.color === item.color
-          ? { ...i, cantidad: i.cantidad + cantidad }
-          : i
-      );
+    if (!userPermissions.includes('*') && !userPermissions.includes('registrar_salida_inventario')) {
+      alert('No tienes permiso para registrar salidas de inventario.');
+      return false;
     }
-    return [...prev, { ...item, cantidad }];
-  });
-};
 
-const eliminarDelCarrito = (id, color = null) => {
-  setCarrito(prev => {
-    const existente = prev.find(item => item.id === id && item.color === color);
-    if (!existente) return prev;
+    const consumible = consumibles.find(c => Number(c.id) === Number(item.id));
+    if (!consumible) {
+      alert('No se encontró el artículo en el inventario actualizado.');
+      return false;
+    }
 
-    if (existente.cantidad > 1) {
-      devolverStock(id, color, 1);
-      return prev.map(item =>
-        item.id === id && item.color === color
+    const color = item.color || null;
+    const stockDisponible = color
+      ? Number(consumible.colores?.find(c => c.color === color)?.cantidad || 0)
+      : Number(consumible.cantidad || 0);
+    const existente = carrito.find(i => Number(i.id) === Number(item.id) && (i.color || null) === color);
+    const cantidadExistente = Number(existente?.cantidad || 0);
+    const cantidad = Number(item.cantidad || 1);
+
+    if (!Number.isInteger(cantidad) || cantidad <= 0 || cantidadExistente + cantidad > stockDisponible) {
+      alert(`Stock insuficiente. Disponible: ${Math.max(0, stockDisponible - cantidadExistente)}.`);
+      return false;
+    }
+
+    const nuevoItem = { ...item, color, cantidad };
+    const nuevoCarrito = existente
+      ? carrito.map(i => (
+        Number(i.id) === Number(item.id) && (i.color || null) === color
+          ? { ...i, cantidad: Number(i.cantidad) + cantidad }
+          : i
+      ))
+      : [...carrito, nuevoItem];
+
+    guardarCarritoLocal(nuevoCarrito);
+    return true;
+  };
+
+  const eliminarDelCarrito = (id, color = null) => {
+    const existente = carrito.find(item => Number(item.id) === Number(id) && (item.color || null) === color);
+    if (!existente) return;
+
+    const nuevoCarrito = existente.cantidad > 1
+      ? carrito.map(item => (
+        Number(item.id) === Number(id) && (item.color || null) === color
           ? { ...item, cantidad: item.cantidad - 1 }
           : item
-      );
-    }
+      ))
+      : carrito.filter(item => !(Number(item.id) === Number(id) && (item.color || null) === color));
+    guardarCarritoLocal(nuevoCarrito);
+  };
 
-    devolverStock(id, color, 1);
-    return prev.filter(item => !(item.id === id && item.color === color));
-  });
-};
+  const incrementarCarrito = (item) => agregarAlCarrito({ ...item, cantidad: 1 });
 
-//  CORREGIDO: forzar números para evitar concatenación de strings
-const devolverStock = (id, color, cantidad) => {
-  const consumible = consumibles.find(c => c.id === id);
-  if (!consumible) return;
+  const decrementarCarrito = (item) => eliminarDelCarrito(item.id, item.color || null);
 
-  const cantidadNum = Number(cantidad);
-
-  if (color) {
-    const coloresActualizados = consumible.colores.map(c => {
-      if (c.color === color) {
-        const nuevaCantidad = Number(c.cantidad || 0) + cantidadNum;
-        return { ...c, cantidad: nuevaCantidad };
-      }
-      return c;
-    });
-    actualizarConsumible(id, { colores: coloresActualizados });
-  } else {
-    const nuevaCantidad = Number(consumible.cantidad || 0) + cantidadNum;
-    actualizarConsumible(id, { cantidad: nuevaCantidad });
-  }
-};
-
-//  CORREGIDO: forzar números al descontar stock
-const incrementarCarrito = (item) => {
-  const consumible = consumibles.find(c => c.id === item.id);
-  if (!consumible) return;
-
-  let stockDisponible = 0;
-  if (item.color) {
-    const colorItem = consumible.colores?.find(c => c.color === item.color);
-    stockDisponible = colorItem ? Number(colorItem.cantidad) : 0;
-  } else {
-    stockDisponible = Number(consumible.cantidad || 0);
-  }
-
-  if (stockDisponible <= 0) {
-    alert('No hay suficiente stock disponible para agregar más.');
-    return;
-  }
-
-  // Descontar del stock
-  if (item.color) {
-    const coloresActualizados = consumible.colores.map(c => {
-      if (c.color === item.color) {
-        const nuevaCantidad = Number(c.cantidad || 0) - 1;
-        return { ...c, cantidad: nuevaCantidad };
-      }
-      return c;
-    });
-    actualizarConsumible(item.id, { colores: coloresActualizados });
-  } else {
-    const nuevaCantidad = Number(consumible.cantidad || 0) - 1;
-    actualizarConsumible(item.id, { cantidad: nuevaCantidad });
-  }
-
-  // Agregar al carrito
-  setCarrito(prev => {
-    const existente = prev.find(i => i.id === item.id && i.color === item.color);
-    if (existente) {
-      return prev.map(i =>
-        i.id === item.id && i.color === item.color
-          ? { ...i, cantidad: i.cantidad + 1 }
-          : i
-      );
-    }
-    return [...prev, { ...item, cantidad: 1 }];
-  });
-};
-
-//  CORREGIDO: forzar números al devolver stock
-const decrementarCarrito = (item) => {
-  setCarrito(prev => {
-    const existente = prev.find(i => i.id === item.id && i.color === item.color);
-    if (!existente) return prev;
-
-    // Devolver 1 al stock
-    const consumible = consumibles.find(c => c.id === item.id);
-    if (consumible) {
-      if (item.color) {
-        const coloresActualizados = consumible.colores.map(c => {
-          if (c.color === item.color) {
-            const nuevaCantidad = Number(c.cantidad || 0) + 1;
-            return { ...c, cantidad: nuevaCantidad };
-          }
-          return c;
-        });
-        actualizarConsumible(item.id, { colores: coloresActualizados });
-      } else {
-        const nuevaCantidad = Number(consumible.cantidad || 0) + 1;
-        actualizarConsumible(item.id, { cantidad: nuevaCantidad });
-      }
-    }
-
-    // Quitar del carrito
-    if (existente.cantidad > 1) {
-      return prev.map(i =>
-        i.id === item.id && i.color === item.color
-          ? { ...i, cantidad: i.cantidad - 1 }
-          : i
-      );
-    }
-    return prev.filter(i => !(i.id === item.id && i.color === item.color));
-  });
-};
-
-const vaciarCarrito = () => {
-  setCarrito([]);
-};
+  const vaciarCarrito = () => guardarCarritoLocal([]);
 
 const toggleCarrito = () => {
   setCarritoAbierto(prev => !prev);
@@ -2292,9 +2264,16 @@ const registrarSalidaCarrito = async (items, observacion = '') => {
       observacion: observacion || 'Salida por carrito'
     };
     const response = await api.post('/consumibles/salida', payload);
-    await cargarConsumibles(consumiblesPagination.current_page);
-    setCarrito([]);
-    await cargarMovimientos({}, movimientosPagination.current_page);
+    guardarCarritoLocal([]);
+    try {
+      await Promise.all([
+        cargarConsumibles(consumiblesPagination.current_page),
+        cargarMovimientos({}, movimientosPagination.current_page),
+      ]);
+    } catch (refreshError) {
+      console.error('La salida se registró, pero no se pudo actualizar la vista del inventario:', refreshError);
+      alert('La salida se registró correctamente, pero no se pudieron actualizar los datos en pantalla. Recarga el inventario.');
+    }
     return response.data;
   } catch (error) {
     console.error('Error registrando salida:', error);
