@@ -88,6 +88,154 @@ a {
   outline-offset: 2px;
 }
 
+@media screen {
+  div.fixed.inset-0.z-50 {
+    align-items: center;
+    justify-content: center;
+    padding: clamp(0.75rem, 2.5vw, 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  div.fixed.inset-0.z-50[class*="bg-slate-900"] {
+    background-color: rgb(11 28 43 / 0.58);
+    backdrop-filter: blur(5px);
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) {
+    box-sizing: border-box;
+    display: flex;
+    min-width: 0;
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--app-line);
+    border-radius: 1rem;
+    background-color: var(--app-surface);
+    box-shadow: 0 24px 64px rgb(11 28 43 / 0.24), 0 4px 12px rgb(11 28 43 / 0.12);
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) > div:first-child[class*="flex"][class*="justify-between"][class*="bg-"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--app-line);
+    background: linear-gradient(115deg, #eef6ff 0%, #ffffff 82%);
+    text-align: left;
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) > div:first-child h2,
+  div.fixed.inset-0.z-50 > div:not(.absolute) > div:first-child h3,
+  div.fixed.inset-0.z-50 > div:not(.absolute) > div:first-child h4 {
+    margin: 0;
+    color: var(--app-ink);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    text-transform: none;
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) > div:first-child p {
+    margin-top: 0.2rem;
+    color: var(--app-muted);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) > form,
+  div.fixed.inset-0.z-50 > div:not(.absolute) > div:not(:first-child):not(.absolute) {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.25rem;
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) label {
+    color: var(--app-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    text-transform: none;
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) input:not([type="checkbox"]):not([type="radio"]):not(:disabled):not([class*="border-rose"]):not([class*="border-red"]):not([class*="border-amber"]),
+  div.fixed.inset-0.z-50 > div:not(.absolute) select:not(:disabled):not([class*="border-rose"]):not([class*="border-red"]):not([class*="border-amber"]),
+  div.fixed.inset-0.z-50 > div:not(.absolute) textarea:not(:disabled):not([class*="border-rose"]):not([class*="border-red"]):not([class*="border-amber"]) {
+    min-height: 2.625rem;
+    border-color: var(--app-line);
+    border-radius: 0.7rem;
+    background-color: #fff;
+    color: var(--app-ink);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) textarea:not(:disabled) {
+    min-height: 5rem;
+    resize: vertical;
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) input:not([type="checkbox"]):not([type="radio"]):focus,
+  div.fixed.inset-0.z-50 > div:not(.absolute) select:focus,
+  div.fixed.inset-0.z-50 > div:not(.absolute) textarea:focus {
+    border-color: var(--app-accent);
+    box-shadow: 0 0 0 3px rgb(38 118 201 / 0.16);
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) input[class*="border-rose"]:focus,
+  div.fixed.inset-0.z-50 > div:not(.absolute) select[class*="border-rose"]:focus,
+  div.fixed.inset-0.z-50 > div:not(.absolute) textarea[class*="border-rose"]:focus {
+    border-color: #e11d48;
+    box-shadow: 0 0 0 3px rgb(225 29 72 / 0.14);
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) button[class*="px-3"][class*="bg-"],
+  div.fixed.inset-0.z-50 > div:not(.absolute) button[class*="px-4"][class*="bg-"],
+  div.fixed.inset-0.z-50 > div:not(.absolute) button[class*="px-5"][class*="bg-"],
+  div.fixed.inset-0.z-50 > div:not(.absolute) button[class*="px-6"][class*="bg-"] {
+    min-height: 2.5rem;
+    border-radius: 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  div.fixed.inset-0.z-50 > div:not(.absolute) {
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border-radius: 0.875rem;
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) > div:first-child[class*="flex"][class*="justify-between"][class*="bg-"] {
+    padding: 0.875rem 1rem;
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) > form,
+  div.fixed.inset-0.z-50 > div:not(.absolute) > div:not(:first-child):not(.absolute) {
+    padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  div.fixed.inset-0.z-50,
+  div.fixed.inset-0.z-50 *,
+  div.fixed.inset-0.z-50 *::before,
+  div.fixed.inset-0.z-50 *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 ::selection {
   color: #0b1c2b;
   background: #bfdcff;
