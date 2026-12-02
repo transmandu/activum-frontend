@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
 import { Shield, Mail, Key, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
 
-// 🔥 IMPORTANTE: Importamos la imagen localmente para que viva siempre en la app
-import logoActivum from '../../assets/logo.png';
+import logoActivum from '../../assets/logo-mark.png';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -46,8 +45,8 @@ const Login = () => {
         <div aria-hidden="true" className="login-orbit login-orbit-two pointer-events-none absolute" />
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-blue-200 shadow-lg shadow-slate-950/10 backdrop-blur">
-            <Shield size={22} strokeWidth={1.8} />
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white p-2 shadow-lg shadow-slate-950/10">
+            <img src={logoActivum} alt="" aria-hidden="true" className="h-full w-full object-contain" />
           </div>
           <div>
             <p className="m-0 text-xs font-black tracking-[0.22em] text-white">ACTIVUM</p>
@@ -56,13 +55,6 @@ const Login = () => {
         </div>
 
         <div className="relative z-10 mx-auto w-full max-w-xl">
-          <div className="login-logo-card mx-auto mb-10 flex max-w-sm items-center justify-center rounded-2xl bg-white px-7 py-5 shadow-2xl shadow-slate-950/20">
-            <img
-              src={logoActivum}
-              alt="Activum — Sistema de Gestión de Activos"
-              className="h-auto w-full select-none object-contain"
-            />
-          </div>
           <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-blue-200">Plataforma de operaciones</p>
           <h2 className="max-w-lg text-3xl font-semibold leading-tight tracking-tight text-white xl:text-4xl">
             Cada activo, bajo control. Cada operación, trazable.
@@ -87,8 +79,8 @@ const Login = () => {
       <section className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8 lg:px-10">
         <div className="w-full max-w-[430px]">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-white">
-              <Shield size={20} />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+              <img src={logoActivum} alt="" aria-hidden="true" className="h-full w-full object-contain" />
             </div>
             <div>
               <p className="m-0 text-xs font-black tracking-[0.18em] text-slate-900">ACTIVUM</p>

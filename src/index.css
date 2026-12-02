@@ -186,10 +186,6 @@ a {
     width: 40rem;
   }
 
-  .login-logo-card {
-    min-height: 7rem;
-  }
-
   .app-sidebar {
     background:
       radial-gradient(ellipse at 18% 0%, rgb(38 118 201 / 0.2), transparent 23rem),
@@ -202,8 +198,9 @@ a {
   }
 
   .app-brand-mark {
-    background: linear-gradient(145deg, #2676c9, #0e4d8d);
-    box-shadow: 0 8px 18px rgb(18 95 174 / 0.32), inset 0 1px rgb(255 255 255 / 0.28);
+    border: 1px solid rgb(255 255 255 / 0.55);
+    background: #ffffff;
+    box-shadow: 0 4px 12px rgb(11 28 43 / 0.18);
   }
 
   .app-nav-link {
@@ -310,16 +307,6 @@ a {
   .login-brand-panel {
     gap: 1.5rem;
     padding-block: 1.5rem;
-  }
-
-  .login-brand-panel .login-logo-card {
-    min-height: 0;
-    margin-bottom: 1.5rem;
-    padding-block: 1rem;
-  }
-
-  .login-brand-panel .login-logo-card img {
-    max-height: 11rem;
   }
 
   .login-brand-panel h2 {

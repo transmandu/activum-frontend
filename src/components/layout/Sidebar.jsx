@@ -8,6 +8,7 @@ import {
   Tag, Building2, Activity, MapPin, Globe, HardDrive, Server
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
+import logoActivum from '../../assets/logo-mark.png';
 import logoTransmandu from '../../assets/Logo Transmandu.png';
 
 const Sidebar = ({ isOpen, onClose }) => {
@@ -262,8 +263,8 @@ const Sidebar = ({ isOpen, onClose }) => {
     >
       <div className="app-sidebar-brand flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-5">
         <div className="flex items-center gap-3">
-          <div className="app-brand-mark flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white">
-            <Activity size={21} strokeWidth={2.2} />
+          <div className="app-brand-mark flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+            <img src={logoActivum} alt="" aria-hidden="true" className="h-7 w-7 object-contain" />
           </div>
           <div className="text-left">
             <span className="block text-sm font-black tracking-[0.12em] text-white">ACTIVUM</span>
