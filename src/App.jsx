@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Login from './components/auth/Login';
 import LoadingState from './components/common/LoadingState';
@@ -86,6 +87,15 @@ function RutaProtegida({ permiso, children }) {
 
 function ContenidoSistema() {
   const { usuarioLogueado } = useData();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: 0,
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    });
+  }, [pathname]);
 
   if (!usuarioLogueado) {
     return <Login />;

@@ -193,14 +193,14 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6 sm:space-y-7">
-      <div className="flex justify-start px-1">
+      <div className="ui-section-enter flex justify-start px-1">
         <img
           src={logoTransmandu}
           alt="Transmandu, C.A."
           className="brand-logo-wordmark h-auto w-40 max-w-full object-contain sm:w-48 md:w-56"
         />
       </div>
-      <section className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 px-6 py-7 text-left text-white shadow-lg sm:px-8 sm:py-9">
+      <section className="ui-section-enter relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 px-6 py-7 text-left text-white shadow-lg sm:px-8 sm:py-9">
         <div aria-hidden="true" className="pointer-events-none absolute -right-14 -top-20 h-72 w-72 rounded-full border border-blue-200/10">
           <div className="absolute inset-8 rounded-full border border-blue-200/[0.08]" />
           <div className="absolute inset-16 rounded-full border border-blue-200/[0.07]" />
@@ -215,7 +215,7 @@ const Dashboard = () => {
       </section>
 
       {/* TARJETAS MÉTRICAS */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="ui-enter-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard title="Activos" value={totalActivos} detail="Total registrado" icon={<Laptop className="text-blue-600" size={18} />} bgColor="bg-blue-50/50 border-blue-100" linkTo="/activos" />
         <StatCard title="Disponibilidad" value={tasaDisponibilidad} detail={totalActivos > 0 ? `${activosOperativos} de ${totalActivos} en servicio` : 'Sin activos'} icon={<CheckCircle className="text-emerald-600" size={18} />} bgColor="bg-emerald-50/50 border-emerald-100" linkTo="/activos" />
         <StatCard title="Mantenimiento" value={activosMantenimiento} detail="Activos en taller" icon={<Wrench className="text-amber-600" size={18} />} bgColor="bg-amber-50/50 border-amber-100" linkTo="/cronogramas" />
@@ -223,7 +223,7 @@ const Dashboard = () => {
       </div>
 
       {/* GRÁFICOS */}
-      <div className="grid grid-cols-1 gap-5 2xl:grid-cols-5">
+      <div className="ui-enter-stagger grid grid-cols-1 gap-5 2xl:grid-cols-5">
         {/* Gráfico de Barras */}
         <div className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-sm sm:p-6 2xl:col-span-3">
           <div className="mb-5">
@@ -296,7 +296,7 @@ const Dashboard = () => {
       </div>
 
       {/* BITÁCORA DE AUDITORÍA */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-left shadow-sm">
+      <section className="ui-section-enter overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-left shadow-sm">
         <div className="flex flex-col gap-4 border-b border-slate-100 bg-slate-50/60 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <h2 className="m-0 text-base font-semibold tracking-tight text-slate-800">Actividad reciente</h2>

@@ -50,7 +50,6 @@
   --app-accent: #125fae;
   --motion-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
   --motion-fast: 160ms;
-  --motion-page: 240ms;
 }
 
 html,
@@ -63,6 +62,10 @@ body {
   color: var(--app-ink);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -91,7 +94,16 @@ a {
   outline-offset: 2px;
 }
 
-@keyframes ui-page-enter {
+@keyframes ui-section-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ui-stagger-enter {
   from {
     opacity: 0;
   }
@@ -112,11 +124,9 @@ a {
 @keyframes ui-panel-enter {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
@@ -150,8 +160,38 @@ textarea:not(:disabled) {
   transition-timing-function: var(--motion-ease-out);
 }
 
-.workspace-content > * {
-  animation: ui-page-enter var(--motion-page) var(--motion-ease-out) both;
+.workspace-content .ui-section-enter {
+  animation: ui-section-enter 300ms var(--motion-ease-out) both;
+}
+
+.workspace-content .ui-enter-stagger > *,
+.workspace-content .operation-stats-grid > *,
+.workspace-content .report-download-grid > * {
+  animation: ui-stagger-enter 300ms var(--motion-ease-out) both;
+}
+
+.workspace-content .ui-enter-stagger > :nth-child(1),
+.workspace-content .operation-stats-grid > :nth-child(1),
+.workspace-content .report-download-grid > :nth-child(1) {
+  animation-delay: 40ms;
+}
+
+.workspace-content .ui-enter-stagger > :nth-child(2),
+.workspace-content .operation-stats-grid > :nth-child(2),
+.workspace-content .report-download-grid > :nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.workspace-content .ui-enter-stagger > :nth-child(3),
+.workspace-content .operation-stats-grid > :nth-child(3),
+.workspace-content .report-download-grid > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.workspace-content .ui-enter-stagger > :nth-child(n + 4),
+.workspace-content .operation-stats-grid > :nth-child(n + 4),
+.workspace-content .report-download-grid > :nth-child(n + 4) {
+  animation-delay: 160ms;
 }
 
 .ui-motion-backdrop {
@@ -165,10 +205,6 @@ textarea:not(:disabled) {
 @media screen {
   div.fixed.inset-0.z-50 {
     animation: ui-backdrop-enter 180ms ease-out both;
-  }
-
-  div.fixed.inset-0.z-50 > div:not(.absolute) {
-    animation: ui-panel-enter 220ms var(--motion-ease-out) both;
   }
 }
 
