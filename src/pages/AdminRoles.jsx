@@ -4,6 +4,7 @@ import {
   Shield, Edit2, Trash2, Users, Save, X, Loader2, AlertCircle, CheckCircle, Plus, Key
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import LoadingState from '../components/common/LoadingState';
 import api from '../services/api';
 
 const AdminRoles = () => {
@@ -435,10 +436,11 @@ const AdminRoles = () => {
                   <label className="text-xs font-bold text-slate-600 flex items-center gap-1.5">
                     <Key size={14} /> Permisos del Rol
                   </label>
-                  {loadingPermissions && <Loader2 size={14} className="animate-spin text-slate-400" />}
                 </div>
 
-                {allPermissions.length === 0 ? (
+                {loadingPermissions ? (
+                  <LoadingState label="Cargando permisos..." className="min-h-[6rem]" />
+                ) : allPermissions.length === 0 ? (
                   <p className="text-xs text-slate-400 italic">No hay permisos disponibles.</p>
                 ) : (
                   <div className="space-y-4 pr-2">

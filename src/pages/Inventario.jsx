@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import ModalConsumible from '../components/modals/ModalConsumible';
+import LoadingState from '../components/common/LoadingState';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -55,6 +56,7 @@ const Inventario = () => {
   const puedeRegistrarSalida = userPermissions?.includes('*') || userPermissions?.includes('registrar_salida_inventario');
 
   const [tabActiva, setTabActiva] = useState('inventario');
+  const [cargandoDatos, setCargandoDatos] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [tipoFilter, setTipoFilter] = useState('');
   const [modeloFilter, setModeloFilter] = useState('');
@@ -75,10 +77,9 @@ const Inventario = () => {
 
   // Cargar datos iniciales
   useEffect(() => {
-    if (cargaInicialCompleta) {
-      cargarConsumibles();
-      cargarMovimientos();
-    }
+    if (!cargaInicialCompleta) return;
+    Promise.allSettled([cargarConsumibles(), cargarMovimientos()])
+      .then(() => setCargandoDatos(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cargaInicialCompleta]);
 
@@ -411,7 +412,13 @@ const Inventario = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {consumiblesFiltrados.length === 0 ? (
+              {cargandoDatos ? (
+                <tr>
+                  <td colSpan="7">
+                    <LoadingState label="Cargando consumibles..." className="min-h-[9rem]" />
+                  </td>
+                </tr>
+              ) : consumiblesFiltrados.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="py-12 text-center text-slate-400 text-sm">
                     No se encontraron resultados.
@@ -587,7 +594,13 @@ const Inventario = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {movimientosFiltrados.length === 0 ? (
+                {cargandoDatos ? (
+                  <tr>
+                    <td colSpan="9">
+                      <LoadingState label="Cargando movimientos..." className="min-h-[9rem]" />
+                    </td>
+                  </tr>
+                ) : movimientosFiltrados.length === 0 ? (
                   <tr>
                     <td colSpan="9" className="py-12 text-center text-slate-400 text-sm">
                       No existen logs con esos filtros.

@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Login from './components/auth/Login';
+import LoadingState from './components/common/LoadingState';
 import Dashboard from './pages/Dashboard';
 import Activos from './pages/Activos';
 import Asignaciones from './pages/Asignaciones';
@@ -46,11 +47,7 @@ function RutaProtegida({ permiso, children }) {
   } = useData();
 
   if (!permissionsLoaded) {
-    return (
-      <div role="status" aria-live="polite" className="flex min-h-[50vh] items-center justify-center">
-        <p className="text-sm font-medium text-slate-600">Verificando permisos...</p>
-      </div>
-    );
+    return <LoadingState label="Verificando permisos..." />;
   }
 
   if (permissionsError) {
@@ -83,10 +80,19 @@ function RutaProtegida({ permiso, children }) {
 }
 
 function ContenidoSistema() {
-  const { usuarioLogueado } = useData();
+  const { usuarioLogueado, cargaInicialCompleta, permissionsLoaded } = useData();
 
   if (!usuarioLogueado) {
     return <Login />;
+  }
+
+  if (!cargaInicialCompleta) {
+    return (
+      <LoadingState
+        label={permissionsLoaded ? 'Cargando datos...' : 'Verificando permisos...'}
+        className="min-h-screen bg-slate-50"
+      />
+    );
   }
 
   return (

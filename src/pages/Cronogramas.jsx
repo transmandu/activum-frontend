@@ -7,6 +7,7 @@ import {
   Edit2, Trash2
 } from 'lucide-react';
 import ModalCronograma from '../components/modals/ModalCronograma';
+import LoadingState from '../components/common/LoadingState';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { useData } from '../context/DataContext';
@@ -185,6 +186,8 @@ const Cronogramas = () => {
   const [expandedSubs, setExpandedSubs] = useState({});
 
   const [historialMantenimientos, setHistorialMantenimientos] = useState([]);
+  const [cargandoMantenimientos, setCargandoMantenimientos] = useState(true);
+  const [errorMantenimientos, setErrorMantenimientos] = useState(false);
   const [historySearchTerm, setHistorySearchTerm] = useState('');
   const [historyFilterEstado, setHistoryFilterEstado] = useState('todos');
 
@@ -217,7 +220,16 @@ const Cronogramas = () => {
   }, []);
 
   const recargarMantenimientos = async () => {
-    if (!activos || activos.length === 0) return;
+    if (!activos || activos.length === 0) {
+      setHistorialMantenimientos([]);
+      setMantenimientosBD({});
+      setErrorMantenimientos(false);
+      setCargandoMantenimientos(false);
+      return;
+    }
+
+    setCargandoMantenimientos(true);
+    setErrorMantenimientos(false);
     try {
       const response = await api.get('/activos/mantenimientos');
       const mantenimientosData = response.data || [];
@@ -299,7 +311,10 @@ const Cronogramas = () => {
       setProgramacionDeptos(nuevaProgramacion);
 
     } catch (error) {
+      setErrorMantenimientos(true);
       console.error('Error recargando mantenimientos:', error);
+    } finally {
+      setCargandoMantenimientos(false);
     }
   };
 
@@ -1351,7 +1366,13 @@ const Cronogramas = () => {
             </div>
 
             <div className="flex-1 overflow-y-auto p-6">
-              {historialMantenimientos.length === 0 ? (
+              {cargandoMantenimientos ? (
+                <LoadingState label="Cargando mantenimientos..." className="min-h-[12rem]" />
+              ) : errorMantenimientos ? (
+                <p role="alert" className="py-8 text-center text-sm text-rose-600">
+                  No se pudieron cargar los mantenimientos.
+                </p>
+              ) : historialMantenimientos.length === 0 ? (
                 <div className="text-center text-slate-400 text-sm py-8">No hay registros de mantenimientos.</div>
               ) : (
                 <div className="space-y-3">
