@@ -187,7 +187,6 @@ const ModalOrdenSalida = ({ isOpen, onClose, ordenAEditar = null }) => {
         destino_id: destinoId,
         solicitante_id: parseInt(solicitanteId),
         fecha_salida: formData.fechaSalida,
-        estado: ordenAEditar ? ordenAEditar.estado : 'Pendiente',
         activos: listaActivosSeleccionados.map(a => a.id),
         activos_incluidos: informacionActivos,
         solicitante: solicitante?.nombre_completo || '',

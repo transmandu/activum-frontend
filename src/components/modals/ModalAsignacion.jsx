@@ -12,10 +12,13 @@ const ModalAsignacion = ({ isOpen, onClose, asignacionAEditar = null }) => {
     personal = [], 
     departamentos = [],
     usuarios = [],
-    usuarioLogueado
+    usuarioLogueado,
+    userPermissions,
+    autorizarAsignacion
   } = useData();
 
-  const isAdmin = usuarioLogueado?.rol === 'Administrador';
+  const isAdmin = userPermissions?.includes('*');
+  const puedeAutorizar = isAdmin || userPermissions?.includes('autorizar_asignaciones');
 
   const [formData, setFormData] = useState({
     activosSeleccionados: [],
@@ -326,8 +329,6 @@ const ModalAsignacion = ({ isOpen, onClose, asignacionAEditar = null }) => {
         fechaHora = fechaHora.replace('T', ' ') + ':00';
       }
 
-      const estadoActa = isAdmin ? 'Firmada' : 'Pendiente por Firma';
-
       const payload = {
         responsable_id: responsableIdNum,
         departamento_id: departamentoIdNum,
@@ -335,7 +336,6 @@ const ModalAsignacion = ({ isOpen, onClose, asignacionAEditar = null }) => {
         fecha_hora: fechaHora,
         observaciones: formData.observaciones || null,
         activos: activosIds,
-        estado_acta: estadoActa,
         creado_por_id: creadoPorId,
         elaborado_por_id: Number(elaboradoPorId), // NUEVO: ID del personal seleccionado
       };
@@ -344,10 +344,15 @@ const ModalAsignacion = ({ isOpen, onClose, asignacionAEditar = null }) => {
       if (asignacionAEditar) {
         await actualizarAsignacion(asignacionAEditar.id, payload);
       } else {
-        await agregarAsignacion(payload);
+        const asignacion = await agregarAsignacion(payload);
+        if (puedeAutorizar) {
+          await autorizarAsignacion(asignacion.id, 'Firmada');
+        }
       }
 
-      if (isAdmin) {
+      if (asignacionAEditar) {
+        alert('Asignación actualizada correctamente.');
+      } else if (puedeAutorizar) {
         alert('Asignación creada y autorizada automáticamente.');
       } else {
         alert('Solicitud de asignación enviada al administrador. Quedará en estado "Pendiente por Firma".');
@@ -596,7 +601,7 @@ const ModalAsignacion = ({ isOpen, onClose, asignacionAEditar = null }) => {
                 placeholder="Detalles adicionales..."
               />
             </div>
-            {!isAdmin && (
+            {!puedeAutorizar && (
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-700">
                 ℹ️ Como no eres administrador, esta asignación quedará en estado <strong>"Pendiente"</strong> hasta que un administrador la autorice.
               </div>

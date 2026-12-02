@@ -10,9 +10,9 @@ import {
 import { useData } from '../../context/DataContext';
 
 const Sidebar = ({ isOpen, onClose }) => {
-  const { usuarioLogueado, cerrarSesion, userPermissions } = useData();
+  const { cerrarSesion, userPermissions, permissionsLoaded } = useData();
   const navigate = useNavigate();
-  const isAdmin = usuarioLogueado?.rol === 'Administrador';
+  const isAdmin = userPermissions.includes('*');
 
   // Estado para controlar la expansión del submenú de Usuarios
   const [usuariosExpanded, setUsuariosExpanded] = useState(false);
@@ -36,25 +36,26 @@ const Sidebar = ({ isOpen, onClose }) => {
     admin_usuarios: ['ver_usuarios'],
     admin_roles: ['gestionar_roles'],
     config_general: ['ver_configuracion'],
-    config_categorias: ['ver_configuracion'],
-    config_marcas: ['ver_configuracion'],
-    config_modelos: ['ver_configuracion'],
-    config_departamentos: ['ver_configuracion'],
-    config_personal: ['ver_configuracion'],
-    config_ubicaciones: ['ver_configuracion'],
-    config_plataformas: ['ver_configuracion'],
-    config_destinos: ['ver_configuracion'],
-    config_licencias: ['ver_configuracion'],
-    config_dominios: ['ver_configuracion'],
-    config_interfaces: ['ver_configuracion'],
-    config_discos: ['ver_configuracion'],
-    config_raid: ['ver_configuracion'],
-    config_estados: ['ver_configuracion'],
+    config_categorias: ['ver_catalogos'],
+    config_marcas: ['ver_catalogos'],
+    config_modelos: ['ver_catalogos'],
+    config_departamentos: ['ver_catalogos'],
+    config_personal: ['ver_catalogos'],
+    config_ubicaciones: ['ver_catalogos'],
+    config_plataformas: ['ver_catalogos'],
+    config_destinos: ['ver_catalogos'],
+    config_licencias: ['ver_catalogos'],
+    config_dominios: ['ver_catalogos'],
+    config_interfaces: ['ver_catalogos'],
+    config_discos: ['ver_catalogos'],
+    config_raid: ['ver_catalogos'],
+    config_estados: ['ver_catalogos'],
   };
 
   // FUNCIÓN PARA VERIFICAR PERMISOS (solo si no es admin)
   const tienePermiso = (permisosNecesarios) => {
     if (isAdmin) return true;
+    if (!permissionsLoaded) return false;
     if (!permisosNecesarios || permisosNecesarios.length === 0) return true;
     return permisosNecesarios.some(p => userPermissions.includes(p));
   };

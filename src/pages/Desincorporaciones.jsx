@@ -12,13 +12,13 @@ const Desincorporaciones = () => {
     cargarDatosIniciales, 
     usuarioLogueado,
     autorizarDesincorporacion,
-    personal = [],
     userPermissions
   } = useData();
 
   // VERIFICAR PERMISOS
-  const puedeCrear = userPermissions?.includes('crear_desincorporaciones');
-  const puedeAutorizar = userPermissions?.includes('autorizar_desincorporaciones');
+  const isAdmin = userPermissions?.includes('*');
+  const puedeCrear = isAdmin || userPermissions?.includes('crear_desincorporaciones');
+  const puedeAutorizar = isAdmin || userPermissions?.includes('autorizar_desincorporaciones');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isActaOpen, setIsActaOpen] = useState(false);
@@ -26,47 +26,6 @@ const Desincorporaciones = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedEstado, setSelectedEstado] = useState(''); // '' = Todos
   const [isLoading, setIsLoading] = useState(false);
-
-  // ============================================================
-  //  OBTENER PERSONAL DEL ADMINISTRADOR
-  //  Si no existe en Personal, devuelve el ID del usuario logueado
-  //  (el backend lo creará automáticamente si es necesario)
-  // ============================================================
-  const obtenerPersonalAutorizado = () => {
-    // 1. Buscar por email exacto del administrador
-    let adminPersonal = personal.find(
-      (p) => p.email?.toLowerCase().trim() === 'it@transmandu.com'
-    );
-
-    // 2. Si no, buscar por nombre completo "Jonathan Morillo"
-    if (!adminPersonal) {
-      adminPersonal = personal.find(
-        (p) => p.nombre_completo?.toLowerCase().trim() === 'jonathan morillo'
-      );
-    }
-
-    // 3. Si se encuentra en Personal, retornarlo
-    if (adminPersonal) {
-      console.log('✅ Administrador encontrado en Personal:', adminPersonal.nombre_completo, '(ID:', adminPersonal.id, ')');
-      return adminPersonal;
-    }
-
-    // 4. Si el usuario logueado es Administrador pero no está en Personal,
-    //    retornar un objeto con el ID del usuario (el backend lo creará)
-    if (usuarioLogueado?.rol === 'Administrador') {
-      console.warn('⚠️ Administrador no está en Personal. Se creará automáticamente al autorizar.');
-      return {
-        id: usuarioLogueado.id, // ID de User (será convertido a Personal en el backend)
-        nombre_completo: usuarioLogueado.name || 'Jonathan Morillo',
-        email: usuarioLogueado.email || 'it@transmandu.com',
-        cargo: 'Administrador'
-      };
-    }
-
-    // 5. Si no es administrador, retornar null
-    console.error('❌ No se encontró un administrador válido.');
-    return null;
-  };
 
   // ============================================================
   //  FILTRADO COMBINADO: Búsqueda + Estado
@@ -109,28 +68,14 @@ const Desincorporaciones = () => {
       return;
     }
 
-    // 2. Verificar que el usuario logueado sea administrador
-    if (usuarioLogueado?.rol !== 'Administrador') {
-      alert('Solo el administrador puede autorizar desincorporaciones.');
-      return;
-    }
-
-    // 3. Obtener el personal (puede ser el ID de usuario si no está en Personal)
-    const adminPersonal = obtenerPersonalAutorizado();
-    if (!adminPersonal) {
-      alert('No se pudo identificar al administrador.');
-      return;
-    }
-
-    // 4. Confirmación
-    if (!window.confirm(`¿Está seguro de autorizar esta desincorporación como ${adminPersonal.nombre_completo}?`)) {
+    const nombreAutorizador = usuarioLogueado?.nombre || 'tu usuario';
+    if (!window.confirm(`¿Está seguro de autorizar esta desincorporación como ${nombreAutorizador}?`)) {
       return;
     }
 
     setIsLoading(true);
     try {
-      // ✅ El backend creará el registro en Personal si es necesario
-      await autorizarDesincorporacion(id, adminPersonal.id);
+      await autorizarDesincorporacion(id);
       alert('✅ Desincorporación autorizada correctamente.');
       await cargarDatosIniciales();
     } catch (error) {

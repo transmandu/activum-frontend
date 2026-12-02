@@ -17,8 +17,15 @@ const AdminUsuarios = () => {
     eliminarUsuario,
     cambiarPasswordUsuario,
     usuarioLogueado,
+    userPermissions,
     cargarPermisosUsuario // <-- IMPORTAR DEL CONTEXTO
   } = useData();
+  const isAdmin = userPermissions.includes('*');
+  const canViewUsers = isAdmin || userPermissions.includes('ver_usuarios');
+  const canCreateUsers = isAdmin || userPermissions.includes('crear_usuarios');
+  const canEditUsers = isAdmin || userPermissions.includes('editar_usuarios');
+  const canDeleteUsers = isAdmin || userPermissions.includes('eliminar_usuarios');
+  const canManageRoles = isAdmin || userPermissions.includes('gestionar_roles');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -44,18 +51,18 @@ const AdminUsuarios = () => {
 
   // Cargar usuarios y roles al montar el componente
   useEffect(() => {
-    if (usuarioLogueado?.rol === 'Administrador') {
+    if (canViewUsers) {
       cargarUsuarios();
-      cargarRoles();
+      if (canManageRoles) cargarRoles();
     }
-  }, [usuarioLogueado]);
+  }, [canViewUsers, canManageRoles]);
 
   // Cargar roles cuando se abre el modal (por si no se cargaron antes)
   useEffect(() => {
-    if (isModalOpen && roles.length === 0) {
+    if (isModalOpen && canManageRoles && roles.length === 0) {
       cargarRoles();
     }
-  }, [isModalOpen]);
+  }, [isModalOpen, canManageRoles]);
 
   // Filtrar usuarios por búsqueda
   const usuariosFiltrados = usuarios.filter(user => {
@@ -133,7 +140,7 @@ const AdminUsuarios = () => {
     if (!formData.email.includes('@')) newErrors.email = 'El correo no es válido.';
     if (!isEditing && !formData.password) newErrors.password = 'La contraseña es obligatoria.';
     if (!isEditing && formData.password.length < 8) newErrors.password = 'La contraseña debe tener al menos 8 caracteres.';
-    if (!formData.role_id) newErrors.role_id = 'Debe seleccionar un rol.';
+    if (canManageRoles && !formData.role_id) newErrors.role_id = 'Debe seleccionar un rol.';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -152,8 +159,8 @@ const AdminUsuarios = () => {
         const payload = {
           name: formData.name,
           email: formData.email,
-          role_id: parseInt(formData.role_id),
         };
+        if (canManageRoles) payload.role_id = parseInt(formData.role_id);
         await actualizarUsuario(usuarioSeleccionado.id, payload);
         setMessage({ type: 'success', text: 'Usuario actualizado correctamente.' });
       } else {
@@ -237,10 +244,7 @@ const AdminUsuarios = () => {
   };
 
   // Verificar si el usuario actual es administrador
-  const isAdmin = usuarioLogueado?.rol === 'Administrador';
-
-  // Si no es admin, mostrar mensaje de acceso denegado
-  if (!isAdmin) {
+  if (!canViewUsers) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
@@ -263,13 +267,13 @@ const AdminUsuarios = () => {
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">Gestión de usuarios del sistema, roles y permisos.</p>
         </div>
-        <button
+        {canCreateUsers && canManageRoles && <button
           onClick={abrirNuevo}
           className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg shadow-md transition-all border-0 cursor-pointer"
         >
           <Plus size={16} />
           Nuevo Usuario
-        </button>
+        </button>}
       </div>
 
       {/* Mensaje global */}
@@ -338,21 +342,21 @@ const AdminUsuarios = () => {
                     </td>
                     <td className="py-4 px-5">
                       <div className="flex items-center justify-center gap-2">
-                        <button
+                        {canEditUsers && <button
                           onClick={() => abrirEditar(user)}
                           className="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
                           title="Editar usuario"
                         >
                           <Edit2 size={15} />
-                        </button>
-                        <button
+                        </button>}
+                        {canEditUsers && <button
                           onClick={() => abrirPasswordModal(user)}
                           className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                           title="Cambiar contraseña"
                         >
                           <Key size={15} />
-                        </button>
-                        {user.id !== usuarioLogueado?.id && (
+                        </button>}
+                        {canDeleteUsers && user.id !== usuarioLogueado?.id && (
                           <button
                             onClick={() => handleEliminar(user)}
                             className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
@@ -456,7 +460,7 @@ const AdminUsuarios = () => {
               )}
 
               {/* Rol (selector con datos reales) */}
-              <div className="space-y-1.5">
+              {canManageRoles && <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-600 block">Rol *</label>
                 <select
                   name="role_id"
@@ -477,7 +481,7 @@ const AdminUsuarios = () => {
                 {roles.length === 0 && (
                   <p className="text-[10px] text-amber-500">⚠️ No hay roles registrados. Cree uno primero.</p>
                 )}
-              </div>
+              </div>}
 
               {/* Botones */}
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">

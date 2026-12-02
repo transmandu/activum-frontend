@@ -15,9 +15,11 @@ const AdminRoles = () => {
     agregarRol,
     actualizarRol,
     eliminarRol,
-    usuarioLogueado,
+    userPermissions,
     cargarPermisosUsuario
   } = useData();
+  const canManageRoles = userPermissions.includes('*') || userPermissions.includes('gestionar_roles');
+  const canViewUsers = userPermissions.includes('*') || userPermissions.includes('ver_usuarios');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -37,12 +39,12 @@ const AdminRoles = () => {
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
-    if (usuarioLogueado?.rol === 'Administrador') {
+    if (canManageRoles) {
       cargarRoles();
-      cargarUsuarios();
+      if (canViewUsers) cargarUsuarios();
       cargarPermisos();
     }
-  }, [usuarioLogueado]);
+  }, [canManageRoles, canViewUsers]);
 
   const cargarPermisos = async () => {
     setLoadingPermissions(true);
@@ -106,9 +108,7 @@ const AdminRoles = () => {
     return grupos;
   }, [allPermissions]);
 
-  const isAdmin = usuarioLogueado?.rol === 'Administrador';
-
-  if (!isAdmin) {
+  if (!canManageRoles) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">

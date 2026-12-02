@@ -20,16 +20,14 @@ const Asignaciones = () => {
     toggleEstadoActa, 
     anularAsignacion,
     departamentos = [],
-    usuarioLogueado,
     cargarDatosIniciales,
     userPermissions
   } = useData();
 
-  const puedeCrear = userPermissions?.includes('crear_asignaciones');
-  const puedeEditar = userPermissions?.includes('editar_asignaciones');
-  const puedeAnular = userPermissions?.includes('anular_asignaciones');
-
-  const isAdmin = usuarioLogueado?.rol === 'Administrador';
+  const isAdmin = userPermissions?.includes('*');
+  const puedeCrear = isAdmin || userPermissions?.includes('crear_asignaciones');
+  const puedeAutorizar = isAdmin || userPermissions?.includes('autorizar_asignaciones');
+  const puedeAnular = isAdmin || userPermissions?.includes('anular_asignaciones');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isActaOpen, setIsActaOpen] = useState(false);
@@ -445,7 +443,7 @@ const Asignaciones = () => {
                         {asg.fecha_hora ? new Date(asg.fecha_hora).toLocaleDateString('es-ES', { year: 'numeric', month: '2-digit', day: '2-digit' }) : asg.fecha || '—'}
                       </td>
                       <td className="py-4 px-4 text-center">
-                        {puedeEditar ? (
+                        {puedeAutorizar ? (
                           <button
                             disabled={esAnulada || isLoading}
                             onClick={() => handleToggleEstado(asg.id)}

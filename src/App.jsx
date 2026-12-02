@@ -1,4 +1,3 @@
-import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Login from './components/auth/Login';
@@ -37,6 +36,52 @@ import Inventario from './pages/Inventario';
 
 import { DataProvider, useData } from './context/DataContext';
 
+// eslint-disable-next-line react/prop-types
+function RutaProtegida({ permiso, children }) {
+  const {
+    userPermissions,
+    permissionsLoaded,
+    permissionsError,
+    cargarPermisosUsuario,
+  } = useData();
+
+  if (!permissionsLoaded) {
+    return (
+      <div role="status" aria-live="polite" className="flex min-h-[50vh] items-center justify-center">
+        <p className="text-sm font-medium text-slate-600">Verificando permisos...</p>
+      </div>
+    );
+  }
+
+  if (permissionsError) {
+    return (
+      <section role="alert" className="mx-auto mt-12 max-w-lg rounded-xl border border-amber-200 bg-amber-50 p-6 text-center">
+        <h1 className="text-lg font-semibold text-slate-800">No se pudo verificar el acceso</h1>
+        <p className="mt-2 text-sm text-slate-600">{permissionsError}</p>
+        <button
+          type="button"
+          onClick={cargarPermisosUsuario}
+          className="mt-4 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+        >
+          Reintentar
+        </button>
+      </section>
+    );
+  }
+
+  const autorizado = userPermissions.includes('*') || userPermissions.includes(permiso);
+  if (!autorizado) {
+    return (
+      <section role="alert" className="mx-auto mt-12 max-w-lg rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+        <h1 className="text-lg font-semibold text-slate-800">Acceso denegado</h1>
+        <p className="mt-2 text-sm text-slate-600">Tu cuenta no tiene permiso para acceder a esta sección.</p>
+      </section>
+    );
+  }
+
+  return children;
+}
+
 function ContenidoSistema() {
   const { usuarioLogueado } = useData();
 
@@ -49,43 +94,43 @@ function ContenidoSistema() {
       <Routes>
         {/* Ruta principal */}
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard" element={<RutaProtegida permiso="ver_dashboard"><Dashboard /></RutaProtegida>} />
 
         {/* Módulos principales */}
-        <Route path="/activos" element={<Activos />} />
-        <Route path="/asignaciones" element={<Asignaciones />} />
-        <Route path="/incidencias" element={<Incidencias />} />
-        <Route path="/cronogramas" element={<Cronogramas />} />
-        <Route path="/tareas" element={<Tareas />} />
-        <Route path="/salidas" element={<OrdenesSalida />} />
-        <Route path="/desincorporaciones" element={<Desincorporaciones />} />
-        <Route path="/proveedores" element={<Proveedores />} />
-        <Route path="/reportes" element={<Reportes />} />
-        <Route path="/configuracion" element={<Configuracion />} />
+        <Route path="/activos" element={<RutaProtegida permiso="ver_activos"><Activos /></RutaProtegida>} />
+        <Route path="/asignaciones" element={<RutaProtegida permiso="ver_asignaciones"><Asignaciones /></RutaProtegida>} />
+        <Route path="/incidencias" element={<RutaProtegida permiso="ver_incidencias"><Incidencias /></RutaProtegida>} />
+        <Route path="/cronogramas" element={<RutaProtegida permiso="ver_cronogramas"><Cronogramas /></RutaProtegida>} />
+        <Route path="/tareas" element={<RutaProtegida permiso="ver_tareas"><Tareas /></RutaProtegida>} />
+        <Route path="/salidas" element={<RutaProtegida permiso="ver_ordenes_salida"><OrdenesSalida /></RutaProtegida>} />
+        <Route path="/desincorporaciones" element={<RutaProtegida permiso="ver_desincorporaciones"><Desincorporaciones /></RutaProtegida>} />
+        <Route path="/proveedores" element={<RutaProtegida permiso="ver_proveedores"><Proveedores /></RutaProtegida>} />
+        <Route path="/reportes" element={<RutaProtegida permiso="ver_reportes"><Reportes /></RutaProtegida>} />
+        <Route path="/configuracion" element={<RutaProtegida permiso="ver_configuracion"><Configuracion /></RutaProtegida>} />
         <Route path="/perfil" element={<Perfil />} />
 
         {/* ===== NUEVO: MÓDULO DE INVENTARIO ===== */}
-        <Route path="/inventario" element={<Inventario />} />
+        <Route path="/inventario" element={<RutaProtegida permiso="ver_inventario"><Inventario /></RutaProtegida>} />
 
         {/* ===== ADMINISTRACIÓN DE USUARIOS Y ROLES ===== */}
-        <Route path="/admin/usuarios" element={<AdminUsuarios />} />
-        <Route path="/admin/roles" element={<AdminRoles />} />
+        <Route path="/admin/usuarios" element={<RutaProtegida permiso="ver_usuarios"><AdminUsuarios /></RutaProtegida>} />
+        <Route path="/admin/roles" element={<RutaProtegida permiso="gestionar_roles"><AdminRoles /></RutaProtegida>} />
 
         {/* ===== ADMINISTRACIÓN DE CATÁLOGOS ===== */}
-        <Route path="/admin/categorias" element={<AdminCategorias />} />
-        <Route path="/admin/marcas" element={<AdminMarcas />} />
-        <Route path="/admin/modelos" element={<AdminModelos />} />
-        <Route path="/admin/departamentos" element={<AdminDepartamentos />} />
-        <Route path="/admin/personal" element={<AdminPersonal />} />
-        <Route path="/admin/ubicaciones" element={<AdminUbicaciones />} />
-        <Route path="/admin/plataformas-test" element={<AdminPlataformasTest />} />
-        <Route path="/admin/destinos" element={<AdminDestinos />} />
-        <Route path="/admin/licencias" element={<AdminLicencias />} />
-        <Route path="/admin/dominios" element={<AdminDominios />} />
-        <Route path="/admin/interfaces" element={<AdminInterfaces />} />
-        <Route path="/admin/discos" element={<AdminDiscos />} />
-        <Route path="/admin/config-raid" element={<AdminConfigRaid />} />
-        <Route path="/admin/estados" element={<AdminEstados />} />
+        <Route path="/admin/categorias" element={<RutaProtegida permiso="ver_catalogos"><AdminCategorias /></RutaProtegida>} />
+        <Route path="/admin/marcas" element={<RutaProtegida permiso="ver_catalogos"><AdminMarcas /></RutaProtegida>} />
+        <Route path="/admin/modelos" element={<RutaProtegida permiso="ver_catalogos"><AdminModelos /></RutaProtegida>} />
+        <Route path="/admin/departamentos" element={<RutaProtegida permiso="ver_catalogos"><AdminDepartamentos /></RutaProtegida>} />
+        <Route path="/admin/personal" element={<RutaProtegida permiso="ver_catalogos"><AdminPersonal /></RutaProtegida>} />
+        <Route path="/admin/ubicaciones" element={<RutaProtegida permiso="ver_catalogos"><AdminUbicaciones /></RutaProtegida>} />
+        <Route path="/admin/plataformas-test" element={<RutaProtegida permiso="ver_catalogos"><AdminPlataformasTest /></RutaProtegida>} />
+        <Route path="/admin/destinos" element={<RutaProtegida permiso="ver_catalogos"><AdminDestinos /></RutaProtegida>} />
+        <Route path="/admin/licencias" element={<RutaProtegida permiso="ver_catalogos"><AdminLicencias /></RutaProtegida>} />
+        <Route path="/admin/dominios" element={<RutaProtegida permiso="ver_catalogos"><AdminDominios /></RutaProtegida>} />
+        <Route path="/admin/interfaces" element={<RutaProtegida permiso="ver_catalogos"><AdminInterfaces /></RutaProtegida>} />
+        <Route path="/admin/discos" element={<RutaProtegida permiso="ver_catalogos"><AdminDiscos /></RutaProtegida>} />
+        <Route path="/admin/config-raid" element={<RutaProtegida permiso="ver_catalogos"><AdminConfigRaid /></RutaProtegida>} />
+        <Route path="/admin/estados" element={<RutaProtegida permiso="ver_catalogos"><AdminEstados /></RutaProtegida>} />
 
         {/* Ruta comodín */}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />

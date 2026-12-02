@@ -55,6 +55,8 @@ export const DataProvider = ({ children }) => {
   const [usuarios, setUsuarios] = useState([]);
   const [roles, setRoles] = useState([]);
   const [userPermissions, setUserPermissions] = useState([]);
+  const [permissionsLoaded, setPermissionsLoaded] = useState(false);
+  const [permissionsError, setPermissionsError] = useState(null);
 
   // ============================================================
   // CONSUMIBLES Y MOVIMIENTOS
@@ -96,20 +98,28 @@ export const DataProvider = ({ children }) => {
         setLoading(true);
         setErrorGlobal(null);
         try {
-          await cargarDatosIniciales();
-          await cargarConfiguracion();
-          await cargarPermisosUsuario();
-          
-          //  Solo cargar usuarios y roles si el usuario es administrador
-          if (usuarioLogueado?.rol === 'Administrador') {
+          const permisos = await cargarPermisosUsuario();
+          if (!permisos) return;
+
+          await cargarDatosIniciales(permisos);
+          const tienePermiso = (nombre) => permisos.includes('*') || permisos.includes(nombre);
+
+          if (tienePermiso('ver_configuracion')) {
+            await cargarConfiguracion();
+          }
+          if (tienePermiso('ver_usuarios')) {
             await cargarUsuarios();
+          }
+          if (tienePermiso('gestionar_roles')) {
             await cargarRoles();
           }
-          
-          await cargarModelos();
-          await cargarModelosConsumibles();
-
-          await cargarUbicaciones();
+          if (tienePermiso('ver_catalogos')) {
+            await cargarModelos();
+            await cargarUbicaciones();
+          }
+          if (tienePermiso('ver_inventario')) {
+            await cargarModelosConsumibles();
+          }
         } catch (error) {
           console.error(' Error cargando datos iniciales:', error);
           setErrorGlobal('No se pudieron cargar algunos datos. Verifique su conexión al servidor.');
@@ -122,87 +132,51 @@ export const DataProvider = ({ children }) => {
     cargarDatos();
   }, [usuarioLogueado, cargaInicialCompleta]);
 
-  const cargarDatosIniciales = async () => {
+  const cargarDatosIniciales = async (permisos = userPermissions) => {
     setLoading(true);
     setErrorGlobal(null);
     try {
-      const [
-        activosRes,
-        asignacionesRes,
-        cronogramasRes,
-        tareasRes,
-        desincorporacionesRes,
-        proveedoresRes,
-        ordenesRes,
-        incidenciasRes,
-        categoriasRes,
-        marcasRes,
-        departamentosRes,
-        personalRes,
-        plataformasTestRes,
-        destinosRes,
-        licenciasRes,
-        dominiosRes,
-        interfacesRes,
-        tiposDiscoRes,
-        configuracionesRaidRes,
-        estadosRes,
-        interfacesDiscoRes,
-        tamanosDiscoRes,
-        categoriasConsumiblesRes,
-        consumiblesRes,
-      ] = await Promise.all([
-        api.get('/activos'),
-        api.get('/asignaciones'),
-        api.get('/cronogramas'),
-        api.get('/tareas'),
-        api.get('/desincorporaciones'),
-        api.get('/proveedores'),
-        api.get('/ordenes-salida'),
-        api.get('/incidencias'),
-        api.get('/categorias'),
-        api.get('/marcas'),
-        api.get('/departamentos'),
-        api.get('/personal'),
-        api.get('/plataformas-test'),
-        api.get('/destinos'),
-        api.get('/licencias'),
-        api.get('/dominios'),
-        api.get('/interfaces'),
-        api.get('/tipos-disco'),
-        api.get('/configuraciones-raid'),
-        api.get('/estados'),
-        api.get('/interfaces-disco'),
-        api.get('/tamanos-disco'),
-        api.get('/categorias-consumibles'),
-        api.get('/consumibles'),
-      ]);
+      const tienePermiso = (nombre) => permisos.includes('*') || permisos.includes(nombre);
+      const solicitudes = [
+        ['ver_activos', () => api.get('/activos'), setActivos],
+        ['ver_asignaciones', () => api.get('/asignaciones'), setAsignaciones],
+        ['ver_cronogramas', () => api.get('/cronogramas'), setCronogramas],
+        ['ver_tareas', () => api.get('/tareas'), setTareas],
+        ['ver_desincorporaciones', () => api.get('/desincorporaciones'), setDesincorporaciones],
+        ['ver_proveedores', () => api.get('/proveedores'), setProveedores],
+        ['ver_ordenes_salida', () => api.get('/ordenes-salida'), setOrdenesSalida],
+        ['ver_incidencias', () => api.get('/incidencias'), setIncidencias],
+        ['ver_catalogos', () => api.get('/categorias'), setCategorias],
+        ['ver_catalogos', () => api.get('/marcas'), setMarcas],
+        ['ver_catalogos', () => api.get('/departamentos'), setDepartamentos],
+        ['ver_catalogos', () => api.get('/personal'), setPersonal],
+        ['ver_catalogos', () => api.get('/plataformas-test'), (data) => setPlataformasTest(ordenarPlataformasTest(data))],
+        ['ver_catalogos', () => api.get('/destinos'), setDestinos],
+        ['ver_catalogos', () => api.get('/licencias'), setLicencias],
+        ['ver_catalogos', () => api.get('/dominios'), setDominios],
+        ['ver_catalogos', () => api.get('/interfaces'), setInterfaces],
+        ['ver_catalogos', () => api.get('/tipos-disco'), setTiposDisco],
+        ['ver_catalogos', () => api.get('/configuraciones-raid'), setConfiguracionesRaid],
+        ['ver_catalogos', () => api.get('/estados'), setEstados],
+        ['ver_catalogos', () => api.get('/interfaces-disco'), setInterfacesDisco],
+        ['ver_catalogos', () => api.get('/tamanos-disco'), setTamanosDisco],
+        ['ver_inventario', () => api.get('/categorias-consumibles'), setCategoriasConsumibles],
+        ['ver_inventario', () => api.get('/consumibles'), (data) => setConsumibles(Array.isArray(data) ? data : [])],
+      ];
 
-      setActivos(activosRes.data);
-      setAsignaciones(asignacionesRes.data);
-      setCronogramas(cronogramasRes.data);
-      setTareas(tareasRes.data);
-      setDesincorporaciones(desincorporacionesRes.data);
-      setProveedores(proveedoresRes.data);
-      setOrdenesSalida(ordenesRes.data);
-      setIncidencias(incidenciasRes.data);
-      setCategorias(categoriasRes.data);
-      setMarcas(marcasRes.data);
-      setDepartamentos(departamentosRes.data);
-      setPersonal(personalRes.data);
-      setPlataformasTest(ordenarPlataformasTest(plataformasTestRes.data));
-      setDestinos(destinosRes.data);
-      setLicencias(licenciasRes.data);
-      setDominios(dominiosRes.data);
-      setInterfaces(interfacesRes.data);
-      setTiposDisco(tiposDiscoRes.data);
-      setConfiguracionesRaid(configuracionesRaidRes.data);
-      setEstados(estadosRes.data);
-      setInterfacesDisco(interfacesDiscoRes.data);
-      setTamanosDisco(tamanosDiscoRes.data);
-      setCategoriasConsumibles(categoriasConsumiblesRes.data);
-      // Asegurar que consumibles sea un array
-      setConsumibles(Array.isArray(consumiblesRes.data) ? consumiblesRes.data : []);
+      const resultados = await Promise.allSettled(
+        solicitudes
+          .filter(([permiso]) => tienePermiso(permiso))
+          .map(async ([, cargar, guardar]) => {
+            const response = await cargar();
+            guardar(response.data);
+          })
+      );
+      const fallos = resultados.filter((resultado) => resultado.status === 'rejected');
+      if (fallos.length > 0) {
+        fallos.forEach((fallo) => console.error('Error cargando datos autorizados:', fallo.reason));
+        setErrorGlobal('No se pudieron cargar algunos datos. Verifique su conexión al servidor.');
+      }
     } catch (error) {
       console.error(' Error cargando datos:', error);
       setErrorGlobal('No se pudieron cargar algunos datos. Verifique su conexión al servidor.');
@@ -287,18 +261,23 @@ export const DataProvider = ({ children }) => {
   };
 
   const cargarPermisosUsuario = async () => {
-  try {
-    const response = await api.get('/user/permissions');
-    const permisos = response.data || [];
-    setUserPermissions(permisos);
-    return permisos;
-  } catch (error) {
-    console.error(' Error cargando permisos del usuario:', error);
-    // Si falla, no rompemos la aplicación, simplemente dejamos array vacío
-    setUserPermissions([]);
-    return [];
-  }
- };
+    setPermissionsLoaded(false);
+    setPermissionsError(null);
+    try {
+      const response = await api.get('/user/permissions');
+      const permisos = Array.isArray(response.data) ? response.data : [];
+      setUserPermissions(permisos);
+      setPermissionsLoaded(true);
+      setCargaInicialCompleta(false);
+      return permisos;
+    } catch (error) {
+      console.error(' Error cargando permisos del usuario:', error);
+      setUserPermissions([]);
+      setPermissionsError('No fue posible verificar tus permisos. Intenta nuevamente.');
+      setPermissionsLoaded(true);
+      return null;
+    }
+  };
 
   // Agregar esta función dentro del DataProvider
  const cargarMantenimientos = async () => {
@@ -346,9 +325,6 @@ export const DataProvider = ({ children }) => {
     localStorage.setItem('transmandu_sesion', JSON.stringify(usuario));
     setUsuarioLogueado(usuario);
     
-    //  CARGAR PERMISOS DESPUÉS DEL LOGIN
-    await cargarPermisosUsuario();
-    
     return { exito: true };
   } catch (error) {
     const mensaje = error.response?.data?.message || 'Credenciales incorrectas';
@@ -366,6 +342,9 @@ export const DataProvider = ({ children }) => {
       localStorage.removeItem('transmandu_sesion');
       setUsuarioLogueado(null);
       setCargaInicialCompleta(false);
+      setUserPermissions([]);
+      setPermissionsLoaded(false);
+      setPermissionsError(null);
       // Limpiar todos los estados
       setActivos([]);
       setAsignaciones([]);
@@ -392,6 +371,8 @@ export const DataProvider = ({ children }) => {
       setTamanosDisco([]);
       setUsuarios([]);
       setRoles([]);
+      setUbicaciones([]);
+      setConfiguracion({});
       setConsumibles([]);
       setCategoriasConsumibles([]);
       setModelosConsumibles([]);
@@ -700,7 +681,6 @@ export const DataProvider = ({ children }) => {
         autorizado_por_id: nuevaAsignacion.autorizado_por_id || null,
         elaborado_por_id: nuevaAsignacion.elaborado_por_id || null,
         fecha_hora: nuevaAsignacion.fecha_hora,
-        estado_acta: nuevaAsignacion.estado_acta || 'Pendiente por Firma',
         observaciones: nuevaAsignacion.observaciones || '',
         activos: nuevaAsignacion.activos || []
       };
@@ -745,9 +725,37 @@ export const DataProvider = ({ children }) => {
     }
   };
 
+  const actualizarAsignacion = async (id, datos) => {
+    try {
+      const response = await api.put(`/asignaciones/${id}`, datos);
+      setAsignaciones(prev => prev.map(asignacion =>
+        asignacion.id === id ? response.data : asignacion
+      ));
+
+      if (userPermissions.includes('ver_activos')) {
+        api.get('/activos')
+          .then(res => setActivos(res.data))
+          .catch(error => console.error('Error recargando activos:', error));
+      }
+
+      return response.data;
+    } catch (error) {
+      console.error('Error al actualizar asignación:', error);
+      throw error;
+    }
+  };
+
   // ============================================================
   // 2. CAMBIAR ESTADO DE ACTA
   // ============================================================
+  const autorizarAsignacion = async (id, estadoActa) => {
+    const response = await api.put(`/asignaciones/${id}/autorizar`, {
+      estado_acta: estadoActa,
+    });
+    setAsignaciones(prev => prev.map(a => a.id === id ? { ...a, ...response.data } : a));
+    return response.data;
+  };
+
   const toggleEstadoActa = async (id) => {
     try {
       const asignacionActual = asignaciones.find(a => a.id === id);
@@ -760,16 +768,7 @@ export const DataProvider = ({ children }) => {
         ? 'Pendiente por Firma' 
         : 'Firmada';
 
-      const response = await api.put(`/asignaciones/${id}`, { 
-        estado_acta: nuevoEstado 
-      });
-
-      setAsignaciones(prev => 
-        prev.map(a => a.id === id ? { ...a, ...response.data } : a)
-      );
-
-      // (Firmar no cambia al responsable, así que solo refrescamos la asignación)
-      return response.data;
+      return await autorizarAsignacion(id, nuevoEstado);
     } catch (error) {
       console.error(' Error al cambiar estado:', error);
       if (error.response?.data?.errors) {
@@ -1016,8 +1015,13 @@ const cargarOrdenesSalida = async () => {
 
 const cambiarEstadoOrdenSalida = async (id, nuevoEstado) => {
   try {
-    const response = await api.put(`/ordenes-salida/${id}`, { estado: nuevoEstado });
+    const response = await api.put(`/ordenes-salida/${id}/estado`, { estado: nuevoEstado });
     setOrdenesSalida(prev => prev.map(o => o.id === id ? response.data : o));
+    const activosActualizados = response.data.activos || [];
+    setActivos(prev => prev.map(activo => {
+      const actualizado = activosActualizados.find(item => String(item.id) === String(activo.id));
+      return actualizado ? { ...activo, ...actualizado } : activo;
+    }));
     return response.data;
   } catch (error) {
     console.error(' Error al cambiar estado de orden:', error);
@@ -1061,11 +1065,9 @@ const cambiarEstadoOrdenSalida = async (id, nuevoEstado) => {
   }
 };
 
-const autorizarDesincorporacion = async (id, autorizadoPorId) => {
+const autorizarDesincorporacion = async (id) => {
   try {
-    const response = await api.put(`/desincorporaciones/${id}/autorizar`, {
-      autorizado_por_id: autorizadoPorId
-    });
+    const response = await api.put(`/desincorporaciones/${id}/autorizar`, {});
     //  Actualizar el estado local con la respuesta
     setDesincorporaciones(prev => prev.map(d => d.id === id ? response.data : d));
     return response.data;
@@ -2346,6 +2348,8 @@ const registrarSalidaCarrito = async (items, observacion = '') => {
     usuarios,
     roles,
     userPermissions,
+    permissionsLoaded,
+    permissionsError,
     cargarPermisosUsuario,
 
     // Consumibles y movimientos
@@ -2381,6 +2385,8 @@ const registrarSalidaCarrito = async (items, observacion = '') => {
 
     // CRUD Asignaciones
     agregarAsignacion,
+    actualizarAsignacion,
+    autorizarAsignacion,
     toggleEstadoActa,
     anularAsignacion,
 

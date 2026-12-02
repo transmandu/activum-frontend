@@ -12,7 +12,7 @@ const OrdenesSalida = () => {
     setOrdenesSalida, // Necesario para actualizar manualmente
     cargarOrdenesSalida,
     cambiarEstadoOrdenSalida,
-    usuarioLogueado
+    userPermissions
   } = useData();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -22,7 +22,11 @@ const OrdenesSalida = () => {
   const [selectedEstado, setSelectedEstado] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const isAdmin = usuarioLogueado?.rol === 'Administrador';
+  const isAdmin = userPermissions?.includes('*');
+  const puedeCrear = isAdmin || userPermissions?.includes('crear_ordenes_salida');
+  const puedeEditar = isAdmin || userPermissions?.includes('editar_ordenes_salida');
+  const puedeProcesar = isAdmin || userPermissions?.includes('procesar_ordenes_salida');
+  const puedeExportar = isAdmin || userPermissions?.includes('exportar_datos');
   const dataOrdenes = Array.isArray(ordenesSalida) ? ordenesSalida : [];
 
   const ordenesFiltradas = dataOrdenes.filter((orden) => {
@@ -51,8 +55,8 @@ const OrdenesSalida = () => {
   const pendientes = dataOrdenes.filter((o) => o.estado === 'Pendiente').length;
 
   const handleToggleEstado = async (id, estadoActual) => {
-    if (!isAdmin) {
-      alert('Solo los administradores pueden cambiar el estado.');
+    if (!puedeProcesar) {
+      alert('No tienes permiso para procesar órdenes de salida.');
       return;
     }
     setIsLoading(true);
@@ -79,8 +83,8 @@ const OrdenesSalida = () => {
   };
 
   const handleEditar = (orden) => {
-    if (!isAdmin) {
-      alert('Solo administradores pueden editar órdenes.');
+    if (!puedeEditar) {
+      alert('No tienes permiso para editar órdenes de salida.');
       return;
     }
     setOrdenSeleccionada(orden);
@@ -137,12 +141,12 @@ const OrdenesSalida = () => {
           <h3 className="text-xl font-bold text-slate-800 m-0">Órdenes de Salida (Pases de Hardware)</h3>
           <p className="text-xs text-slate-400 m-0 mt-0.5">Control de equipos e infraestructura que se movilizan fuera de la empresa.</p>
         </div>
-        <button
+        {puedeCrear && <button
           onClick={() => { setOrdenSeleccionada(null); setIsModalOpen(true); }}
           className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg shadow-md border-0 cursor-pointer transition-all"
         >
           <Plus size={18} /> Nueva Orden de Salida
-        </button>
+        </button>}
       </div>
 
       {/* KPIs */}
@@ -233,13 +237,13 @@ const OrdenesSalida = () => {
                         {!esProcesada ? (
                           <button
                             onClick={() => handleToggleEstado(orden.id, orden.estado)}
-                            disabled={!isAdmin || isLoading}
+                            disabled={!puedeProcesar || isLoading}
                             className={`px-3 py-1 rounded-full text-[10px] font-bold border transition-all ${
-                              !isAdmin || isLoading
+                              !puedeProcesar || isLoading
                                 ? 'bg-amber-100 text-amber-700 border-amber-200 cursor-not-allowed'
                                 : 'bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-200 hover:text-amber-800 cursor-pointer'
                             }`}
-                            title={isAdmin ? 'Haz clic para procesar' : 'Solo administradores pueden procesar'}
+                            title={puedeProcesar ? 'Haz clic para procesar' : 'No tienes permiso para procesar órdenes'}
                           >
                             <AlertTriangle size={12} className="inline mr-1" />
                             {isLoading ? '...' : 'Pendiente'}
@@ -260,7 +264,7 @@ const OrdenesSalida = () => {
                             <Eye size={15} />
                           </button>
 
-                          {esProcesada && (
+                          {esProcesada && puedeExportar && (
                             <button
                               onClick={() => handleDescargarPDF(orden)}
                               className="p-1.5 bg-slate-100 hover:bg-blue-100 text-slate-600 hover:text-blue-600 rounded-lg transition-colors"
@@ -270,7 +274,7 @@ const OrdenesSalida = () => {
                             </button>
                           )}
 
-                          {isAdmin && (
+                          {puedeEditar && (
                             <button
                               onClick={() => handleEditar(orden)}
                               className="p-1.5 bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-600 rounded-lg transition-colors"
