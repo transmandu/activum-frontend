@@ -4,6 +4,7 @@ import { Plus, Trash2, FileText, Calendar, Search, Download, CheckCircle, XCircl
 import ModalDesincorporacion from '../components/modals/ModalDesincorporacion';
 import ModalActaEntrega from '../components/modals/ModalActaEntrega';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import api from '../services/api';
 
 const Desincorporaciones = () => {
@@ -304,11 +305,11 @@ const Desincorporaciones = () => {
                   );
                 })
               ) : (
-                <tr>
-                  <td colSpan="9" className="py-8 text-center text-xs text-slate-400 italic bg-white">
-                    No se encontraron desincorporaciones con los filtros seleccionados.
-                  </td>
-                </tr>
+                <TableEmptyState
+                  colSpan="9"
+                  emptyMessage="No se encontraron desincorporaciones con los filtros seleccionados."
+                  className="py-8 text-center text-xs italic text-slate-400 bg-white"
+                />
               )}
             </tbody>
           </table>

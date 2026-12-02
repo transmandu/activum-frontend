@@ -4,6 +4,7 @@ import { Plus, FileText, Calendar, CheckCircle, AlertTriangle, Search, Download,
 import ModalOrdenSalida from '../components/modals/ModalOrdenSalida';
 import ModalActaEntrega from '../components/modals/ModalActaEntrega';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import api from '../services/api'; // Importamos api para la descarga
 
 const OrdenesSalida = () => {
@@ -287,11 +288,11 @@ const OrdenesSalida = () => {
                   );
                 })
               ) : (
-                <tr>
-                  <td colSpan="6" className="py-8 text-center text-xs text-slate-400 italic">
-                    No se encontraron órdenes de salida.
-                  </td>
-                </tr>
+                <TableEmptyState
+                  colSpan="6"
+                  emptyMessage="No se encontraron órdenes de salida."
+                  className="py-8 text-center text-xs italic text-slate-400"
+                />
               )}
             </tbody>
           </table>

@@ -3,6 +3,7 @@ import { Plus, Search, Filter, FileText, UserCheck, FileWarning, Layers, Downloa
 import ModalAsignacion from '../components/modals/ModalAsignacion';
 import ModalActaEntrega from '../components/modals/ModalActaEntrega';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import logoEmpresa from '../assets/Logo Transmandu.png';
@@ -415,9 +416,7 @@ const Asignaciones = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {asignacionesFiltradas.length === 0 ? (
-                <tr>
-                  <td colSpan="7" className="py-12 text-center text-slate-400">No hay asignaciones.</td>
-                </tr>
+                <TableEmptyState colSpan="7" emptyMessage="No hay asignaciones." className="py-12 text-center text-slate-400" />
               ) : (
                 asignacionesFiltradas.map((asg) => {
                   const esAnulada = asg.estado_acta === 'Anulada';

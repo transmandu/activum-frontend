@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, Search, Activity, X, Save, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import ModalInterfaz from '../components/modals/ModalInterfaz';
 
 const AdminInterfaces = () => {
@@ -97,11 +98,7 @@ const AdminInterfaces = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {interfacesFiltradas.length === 0 ? (
-                <tr>
-                  <td colSpan="3" className="py-8 text-center text-slate-400 text-sm">
-                    No hay interfaces de red registradas.
-                  </td>
-                </tr>
+                <TableEmptyState colSpan="3" emptyMessage="No hay interfaces de red registradas." />
               ) : (
                 interfacesFiltradas.map((interfaz) => (
                   <tr key={interfaz.id} className="hover:bg-slate-50/50 transition-colors">

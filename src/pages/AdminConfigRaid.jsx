@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, Search, Server, X, Save, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import ModalConfigRaid from '../components/modals/ModalConfigRaid';
 
 const AdminConfigRaid = () => {
@@ -97,11 +98,7 @@ const AdminConfigRaid = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {configsFiltradas.length === 0 ? (
-                <tr>
-                  <td colSpan="3" className="py-8 text-center text-slate-400 text-sm">
-                    No hay configuraciones RAID registradas.
-                  </td>
-                </tr>
+                <TableEmptyState colSpan="3" emptyMessage="No hay configuraciones RAID registradas." />
               ) : (
                 configsFiltradas.map((config) => (
                   <tr key={config.id} className="hover:bg-slate-50/50 transition-colors">

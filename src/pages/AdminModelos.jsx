@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, Search, Tag, X, Save, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import ModalModelo from '../components/modals/ModalModelo';
 
 const AdminModelos = () => {
@@ -109,11 +110,7 @@ const AdminModelos = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {modelosFiltrados.length === 0 ? (
-                <tr>
-                  <td colSpan="5" className="py-8 text-center text-slate-400 text-sm">
-                    No hay modelos registrados.
-                  </td>
-                </tr>
+                <TableEmptyState colSpan="5" emptyMessage="No hay modelos registrados." />
               ) : (
                 modelosFiltrados.map((modelo) => (
                   <tr key={modelo.id} className="hover:bg-slate-50/50 transition-colors">

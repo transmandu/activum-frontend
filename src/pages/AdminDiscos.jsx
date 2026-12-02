@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, Search, HardDrive, X, Save, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import ModalTipoDisco from '../components/modals/ModalTipoDisco';
 import ModalInterfazDisco from '../components/modals/ModalInterfazDisco';
 import ModalTamanoDisco from '../components/modals/ModalTamanoDisco';
@@ -173,7 +174,7 @@ const AdminDiscos = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {tiposFiltrados.length === 0 ? (
-                <tr><td colSpan="3" className="py-6 text-center text-slate-400 text-xs">No hay tipos de disco registrados.</td></tr>
+                <TableEmptyState colSpan="3" emptyMessage="No hay tipos de disco registrados." className="py-6 text-center text-xs text-slate-400" />
               ) : (
                 tiposFiltrados.map((tipo) => (
                   <tr key={tipo.id} className="hover:bg-slate-50/50 transition-colors">
@@ -234,7 +235,7 @@ const AdminDiscos = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {interfacesFiltradas.length === 0 ? (
-                <tr><td colSpan="3" className="py-6 text-center text-slate-400 text-xs">No hay interfaces de disco registradas.</td></tr>
+                <TableEmptyState colSpan="3" emptyMessage="No hay interfaces de disco registradas." className="py-6 text-center text-xs text-slate-400" />
               ) : (
                 interfacesFiltradas.map((interfaz) => (
                   <tr key={interfaz.id} className="hover:bg-slate-50/50 transition-colors">
@@ -295,7 +296,7 @@ const AdminDiscos = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {tamanosFiltrados.length === 0 ? (
-                <tr><td colSpan="3" className="py-6 text-center text-slate-400 text-xs">No hay tamaños de disco registrados.</td></tr>
+                <TableEmptyState colSpan="3" emptyMessage="No hay tamaños de disco registrados." className="py-6 text-center text-xs text-slate-400" />
               ) : (
                 tamanosFiltrados.map((tamano) => (
                   <tr key={tamano.id} className="hover:bg-slate-50/50 transition-colors">

@@ -133,7 +133,8 @@ const Cronogramas = () => {
     actualizarCronograma,
     eliminarCronograma,
     cargarCronogramas,
-    userPermissions
+    userPermissions,
+    cargaInicialCompleta
   } = useData();
 
   const puedeCrear = userPermissions.includes('crear_cronogramas');
@@ -214,10 +215,6 @@ const Cronogramas = () => {
     const semanas = obtenerSemanasDelMes(anioActual, mesActual);
     setSemanasDelMes(semanas);
   }, [anioActual, mesActual]);
-
-  useEffect(() => {
-    cargarCronogramas();
-  }, []);
 
   const recargarMantenimientos = async () => {
     if (!activos || activos.length === 0) {
@@ -857,9 +854,13 @@ const Cronogramas = () => {
   const renderVistaDepartamental = () => (
     <div className="space-y-6">
       {cronogramas.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-md border border-slate-200/80 p-8 text-center">
-          <p className="text-slate-400 text-sm">No hay planificaciones registradas. Crea una nueva usando el botón "Crear Planificación".</p>
-        </div>
+        !cargaInicialCompleta ? (
+          <LoadingState label="Cargando cronogramas..." className="min-h-[12rem] rounded-2xl border border-slate-200 bg-white" />
+        ) : (
+          <div className="bg-white rounded-2xl shadow-md border border-slate-200/80 p-8 text-center">
+            <p className="text-slate-400 text-sm">No hay planificaciones registradas. Crea una nueva usando el botón "Crear Planificación".</p>
+          </div>
+        )
       ) : (
         cronogramas.map((cronograma) => {
           const estaExpandido = expandedCronogramas[cronograma.id] || false;

@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, Search, Tag, X, Save, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import ModalMarca from '../components/modals/ModalMarca';
 
 const AdminMarcas = () => {
@@ -96,7 +97,7 @@ const AdminMarcas = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {marcasFiltradas.length === 0 ? (
-                <tr><td colSpan="3" className="py-8 text-center text-slate-400 text-sm">No hay marcas registradas.</td></tr>
+                <TableEmptyState colSpan="3" emptyMessage="No hay marcas registradas." />
               ) : (
                 marcasFiltradas.map((marca) => (
                   <tr key={marca.id} className="hover:bg-slate-50/50 transition-colors">

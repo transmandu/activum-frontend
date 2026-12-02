@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, Search, Globe, X, Save, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import ModalDominio from '../components/modals/ModalDominio';
 
 const AdminDominios = () => {
@@ -98,11 +99,7 @@ const AdminDominios = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {dominiosFiltrados.length === 0 ? (
-                <tr>
-                  <td colSpan="4" className="py-8 text-center text-slate-400 text-sm">
-                    No hay dominios registrados.
-                  </td>
-                </tr>
+                <TableEmptyState colSpan="4" emptyMessage="No hay dominios registrados." />
               ) : (
                 dominiosFiltrados.map((dominio) => (
                   <tr key={dominio.id} className="hover:bg-slate-50/50 transition-colors">

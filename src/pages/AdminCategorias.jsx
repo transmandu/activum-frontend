@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Plus, Search, Edit2, Trash2, Tag, AlertCircle, CheckCircle, Package } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import ModalCategoria from '../components/modals/ModalCategoria';
 import ModalCategoriaConsumible from '../components/modals/ModalCategoriaConsumible';
 
@@ -119,7 +120,7 @@ const AdminCategorias = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {categoriasActivosFiltradas.length === 0 ? (
-                <tr><td colSpan="4" className="py-8 text-center text-slate-400 text-sm">No hay categorías de activos registradas.</td></tr>
+                <TableEmptyState colSpan="4" emptyMessage="No hay categorías de activos registradas." />
               ) : (
                 categoriasActivosFiltradas.map(cat => (
                   <tr key={cat.id} className="hover:bg-slate-50/50 transition-colors">
@@ -169,7 +170,7 @@ const AdminCategorias = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {categoriasConsumiblesFiltradas.length === 0 ? (
-                <tr><td colSpan="4" className="py-8 text-center text-slate-400 text-sm">No hay tipos registrados.</td></tr>
+                <TableEmptyState colSpan="4" emptyMessage="No hay tipos registrados." />
               ) : (
                 categoriasConsumiblesFiltradas.map(cat => {
                   const cantArticulos = contarArticulosPorTipo(cat.id);

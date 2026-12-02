@@ -8,6 +8,7 @@ import {
 import { useData } from '../context/DataContext';
 import ModalConsumible from '../components/modals/ModalConsumible';
 import LoadingState from '../components/common/LoadingState';
+import TableEmptyState from '../components/common/TableEmptyState';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -419,11 +420,7 @@ const Inventario = () => {
                   </td>
                 </tr>
               ) : consumiblesFiltrados.length === 0 ? (
-                <tr>
-                  <td colSpan="7" className="py-12 text-center text-slate-400 text-sm">
-                    No se encontraron resultados.
-                  </td>
-                </tr>
+                <TableEmptyState colSpan="7" emptyMessage="No se encontraron resultados." className="py-12 text-center text-sm text-slate-400" />
               ) : (
                 consumiblesFiltrados.map((item) => {
                   const esAgrupador = item.colores && item.colores.length > 0;
@@ -601,11 +598,7 @@ const Inventario = () => {
                     </td>
                   </tr>
                 ) : movimientosFiltrados.length === 0 ? (
-                  <tr>
-                    <td colSpan="9" className="py-12 text-center text-slate-400 text-sm">
-                      No existen logs con esos filtros.
-                    </td>
-                  </tr>
+                  <TableEmptyState colSpan="9" emptyMessage="No existen logs con esos filtros." className="py-12 text-center text-sm text-slate-400" />
                 ) : (
                   movimientosFiltrados.map((item) => {
                     const fecha = new Date(item.fecha_hora);

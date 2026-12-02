@@ -17,7 +17,8 @@ const AdminRoles = () => {
     actualizarRol,
     eliminarRol,
     userPermissions,
-    cargarPermisosUsuario
+    cargarPermisosUsuario,
+    cargaInicialCompleta
   } = useData();
   const canManageRoles = userPermissions.includes('*') || userPermissions.includes('gestionar_roles');
   const canViewUsers = userPermissions.includes('*') || userPermissions.includes('ver_usuarios');
@@ -317,9 +318,15 @@ const AdminRoles = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {!Array.isArray(rolesFiltrados) || rolesFiltrados.length === 0 ? (
+          !cargaInicialCompleta ? (
+            <div className="col-span-full rounded-xl border border-slate-200 bg-white">
+              <LoadingState label="Cargando roles..." className="min-h-[8rem]" />
+            </div>
+          ) : (
           <div className="col-span-full text-center py-8 text-slate-400 text-sm">
             No hay roles registrados.
           </div>
+          )
         ) : (
           rolesFiltrados.map((rol) => (
             <div key={rol.id} className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 hover:shadow-md transition-all">

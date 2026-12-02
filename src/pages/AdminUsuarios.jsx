@@ -5,6 +5,7 @@ import {
   X, Save, Loader2, AlertCircle, CheckCircle
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 
 const AdminUsuarios = () => {
   const { 
@@ -317,11 +318,7 @@ const AdminUsuarios = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {usuariosFiltrados.length === 0 ? (
-                <tr>
-                  <td colSpan="5" className="py-8 text-center text-slate-400 text-sm">
-                    No hay usuarios registrados.
-                  </td>
-                </tr>
+                <TableEmptyState colSpan="5" emptyMessage="No hay usuarios registrados." />
               ) : (
                 usuariosFiltrados.map((user) => (
                   <tr key={user.id} className="hover:bg-slate-50/50 transition-colors">

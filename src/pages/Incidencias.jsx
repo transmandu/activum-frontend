@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import ModalIncidencia from '../components/modals/ModalIncidencia';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 
 // Función auxiliar para renderizar el icono adecuado por tipo de hardware
 const getActivoIcon = (tipo) => {
@@ -237,11 +238,11 @@ const Incidencias = () => {
                   </tr>
                 ))
               ) : (
-                <tr>
-                  <td colSpan="6" className="p-8 text-center text-sm text-slate-400 font-medium bg-slate-50/50">
-                    No se encontraron tickets con los criterios de búsqueda.
-                  </td>
-                </tr>
+                <TableEmptyState
+                  colSpan="6"
+                  emptyMessage="No se encontraron tickets con los criterios de búsqueda."
+                  className="p-8 text-center text-sm font-medium text-slate-400 bg-slate-50/50"
+                />
               )}
             </tbody>
           </table>

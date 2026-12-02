@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, Search, MapPin, X, Save, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import ModalDestino from '../components/modals/ModalDestino';
 
 const AdminDestinos = () => {
@@ -97,11 +98,7 @@ const AdminDestinos = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {destinosFiltrados.length === 0 ? (
-                <tr>
-                  <td colSpan="3" className="py-8 text-center text-slate-400 text-sm">
-                    No hay destinos registrados.
-                  </td>
-                </tr>
+                <TableEmptyState colSpan="3" emptyMessage="No hay destinos registrados." />
               ) : (
                 destinosFiltrados.map((destino) => (
                   <tr key={destino.id} className="hover:bg-slate-50/50 transition-colors">

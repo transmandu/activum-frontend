@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, Search, Key, X, Save, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import ModalLicencia from '../components/modals/ModalLicencia';
 
 const AdminLicencias = () => {
@@ -109,11 +110,7 @@ const AdminLicencias = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {licenciasFiltradas.length === 0 ? (
-                <tr>
-                  <td colSpan="7" className="py-8 text-center text-slate-400 text-sm">
-                    No hay licencias registradas.
-                  </td>
-                </tr>
+                <TableEmptyState colSpan="7" emptyMessage="No hay licencias registradas." />
               ) : (
                 licenciasFiltradas.map((licencia) => (
                   <tr key={licencia.id} className="hover:bg-slate-50/50 transition-colors">

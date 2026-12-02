@@ -3,9 +3,10 @@ import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, Search, Building2, AlertCircle, CheckCircle, ChevronDown, ChevronRight } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import ModalDepartamento from '../components/modals/ModalDepartamento';
+import LoadingState from '../components/common/LoadingState';
 
 const AdminDepartamentos = () => {
-  const { departamentos, eliminarDepartamento, cargarDatosIniciales } = useData();
+  const { departamentos, eliminarDepartamento, cargarDatosIniciales, cargaInicialCompleta } = useData();
   
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -183,9 +184,13 @@ const AdminDepartamentos = () => {
         
         <div className="flex flex-col">
           {departamentosRaiz.length === 0 ? (
-            <div className="py-12 text-center text-slate-400 text-sm">
-              No hay departamentos registrados. Comienza creando un nodo raíz.
-            </div>
+            !cargaInicialCompleta ? (
+              <LoadingState label="Cargando departamentos..." className="min-h-[8rem]" />
+            ) : (
+              <div className="py-12 text-center text-slate-400 text-sm">
+                No hay departamentos registrados. Comienza creando un nodo raíz.
+              </div>
+            )
           ) : (
             departamentosRaiz.map(raiz => (
               <DepartamentoNodo key={raiz.id} departamento={raiz} nivel={0} />

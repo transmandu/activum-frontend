@@ -45,13 +45,12 @@ const Login = () => {
         <div aria-hidden="true" className="login-orbit login-orbit-one pointer-events-none absolute" />
         <div aria-hidden="true" className="login-orbit login-orbit-two pointer-events-none absolute" />
 
-        <div className="relative z-10 flex items-center gap-3">
+        <div className="relative z-10 flex items-center justify-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center">
             <img src={logoActivum} alt="" aria-hidden="true" className="brand-logo-mark h-11 w-11 object-contain" />
           </div>
           <div>
             <p className="m-0 text-xs font-black tracking-[0.22em] text-white">ACTIVUM</p>
-            <p className="m-0 mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-blue-100/70">Transmandu · Tecnología</p>
           </div>
         </div>
 
@@ -72,13 +71,12 @@ const Login = () => {
 
       <section className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8 lg:px-10">
         <div className="w-full max-w-[430px]">
-          <div className="mb-6 flex items-center gap-3 lg:hidden">
+          <div className="mb-6 flex items-center justify-center gap-3 lg:hidden">
             <div className="flex h-12 w-12 items-center justify-center">
               <img src={logoActivum} alt="" aria-hidden="true" className="brand-logo-mark h-11 w-11 object-contain" />
             </div>
             <div>
               <p className="m-0 text-xs font-black tracking-[0.18em] text-slate-900">ACTIVUM</p>
-              <p className="m-0 mt-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-500">Transmandu · Tecnología</p>
             </div>
           </div>
 

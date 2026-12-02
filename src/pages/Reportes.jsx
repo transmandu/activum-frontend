@@ -6,6 +6,7 @@ import {
   PieChart, Database, Zap, Eye, Filter, ChevronRight
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -541,9 +542,11 @@ const Reportes = () => {
                   </tr>
                 ))
               ) : (
-                <tr>
-                  <td colSpan="5" className="p-8 text-center text-slate-400 text-sm">No hay registros que coincidan con los filtros.</td>
-                </tr>
+                <TableEmptyState
+                  colSpan="5"
+                  emptyMessage="No hay registros que coincidan con los filtros."
+                  className="p-8 text-center text-sm text-slate-400"
+                />
               )}
             </tbody>
           </table>

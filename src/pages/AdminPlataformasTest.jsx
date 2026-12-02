@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Search, Activity, X, Save, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import ModalPlataformaTest from '../components/modals/ModalPlataformaTest';
 
 const AdminPlataformasTest = () => {
@@ -96,11 +97,7 @@ const AdminPlataformasTest = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {plataformasFiltradas.length === 0 ? (
-                <tr>
-                  <td colSpan="4" className="py-8 text-center text-slate-400 text-sm">
-                    No hay plataformas de test registradas.
-                  </td>
-                </tr>
+                <TableEmptyState colSpan="4" emptyMessage="No hay plataformas de test registradas." />
               ) : (
                 plataformasFiltradas.map((plataforma) => (
                   <tr key={plataforma.id} className="hover:bg-slate-50/50 transition-colors">

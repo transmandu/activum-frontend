@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, Search, Tag, X, Save, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import ModalEstado from '../components/modals/ModalEstado';
 
 const AdminEstados = () => {
@@ -98,11 +99,7 @@ const AdminEstados = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {estadosFiltrados.length === 0 ? (
-                <tr>
-                  <td colSpan="4" className="py-8 text-center text-slate-400 text-sm">
-                    No hay estados registrados.
-                  </td>
-                </tr>
+                <TableEmptyState colSpan="4" emptyMessage="No hay estados registrados." />
               ) : (
                 estadosFiltrados.map((estado) => (
                   <tr key={estado.id} className="hover:bg-slate-50/50 transition-colors">

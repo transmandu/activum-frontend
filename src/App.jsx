@@ -80,19 +80,10 @@ function RutaProtegida({ permiso, children }) {
 }
 
 function ContenidoSistema() {
-  const { usuarioLogueado, cargaInicialCompleta, permissionsLoaded } = useData();
+  const { usuarioLogueado } = useData();
 
   if (!usuarioLogueado) {
     return <Login />;
-  }
-
-  if (!cargaInicialCompleta) {
-    return (
-      <LoadingState
-        label={permissionsLoaded ? 'Cargando datos...' : 'Verificando permisos...'}
-        className="min-h-screen bg-slate-50"
-      />
-    );
   }
 
   return (

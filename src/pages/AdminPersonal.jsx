@@ -1,7 +1,8 @@
 // src/pages/AdminPersonal.jsx
-import React, { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Search, Users, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Plus, Edit2, Trash2, Search, Users, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 import ModalPersonal from '../components/modals/ModalPersonal';
 
 const AdminPersonal = () => {
@@ -10,21 +11,6 @@ const AdminPersonal = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [personalAEditar, setPersonalAEditar] = useState(null);
   const [message, setMessage] = useState({ type: '', text: '' });
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const cargar = async () => {
-      if (departamentos.length > 0 && personal.length > 0) {
-        setLoading(false);
-        return;
-      }
-      setLoading(true);
-      await cargarDatosIniciales();
-      setLoading(false);
-    };
-    cargar();
-  }, []);
-
   const personalFiltrado = personal.filter(p =>
     p.nombre_completo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     p.cedula?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -65,15 +51,6 @@ const AdminPersonal = () => {
     setPersonalAEditar(null);
     cargarDatosIniciales();
   };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 size={40} className="animate-spin text-blue-600" />
-        <span className="ml-3 text-sm text-slate-500">Cargando personal...</span>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
@@ -132,11 +109,7 @@ const AdminPersonal = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {personalFiltrado.length === 0 ? (
-                <tr>
-                  <td colSpan="5" className="py-8 text-center text-slate-400 text-sm">
-                    No hay personal registrado.
-                  </td>
-                </tr>
+                <TableEmptyState colSpan="5" emptyMessage="No hay personal registrado." />
               ) : (
                 personalFiltrado.map((persona) => (
                   <tr key={persona.id} className="hover:bg-slate-50/50 transition-colors">

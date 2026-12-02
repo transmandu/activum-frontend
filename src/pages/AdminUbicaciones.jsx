@@ -1,8 +1,9 @@
 // src/pages/AdminUbicaciones.jsx
-import React, { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Search, MapPin, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Plus, Edit2, Trash2, Search, MapPin, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import ModalUbicacion from '../components/modals/ModalUbicacion';
+import TableEmptyState from '../components/common/TableEmptyState';
 
 const AdminUbicaciones = () => {
   const { ubicaciones, eliminarUbicacion, cargarDatosIniciales } = useData();
@@ -10,20 +11,6 @@ const AdminUbicaciones = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [ubicacionAEditar, setUbicacionAEditar] = useState(null);
   const [message, setMessage] = useState({ type: '', text: '' });
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const cargar = async () => {
-      if (ubicaciones && ubicaciones.length > 0) {
-        setLoading(false);
-        return;
-      }
-      setLoading(true);
-      await cargarDatosIniciales();
-      setLoading(false);
-    };
-    cargar();
-  }, []);
 
   const ubicacionesFiltradas = (ubicaciones || []).filter(u =>
     u.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -52,15 +39,6 @@ const AdminUbicaciones = () => {
     setUbicacionAEditar(null);
     cargarDatosIniciales();
   };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 size={40} className="animate-spin text-blue-600" />
-        <span className="ml-3 text-sm text-slate-500">Cargando ubicaciones...</span>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
@@ -117,11 +95,7 @@ const AdminUbicaciones = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {ubicacionesFiltradas.length === 0 ? (
-                <tr>
-                  <td colSpan="3" className="py-8 text-center text-slate-400 text-sm">
-                    No hay ubicaciones registradas.
-                  </td>
-                </tr>
+                <TableEmptyState colSpan="3" emptyMessage="No hay ubicaciones registradas." />
               ) : (
                 ubicacionesFiltradas.map((ubicacion) => (
                   <tr key={ubicacion.id} className="hover:bg-slate-50/50 transition-colors">

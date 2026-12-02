@@ -1,5 +1,6 @@
 import React from 'react';
 import { Server, Laptop, Monitor, Printer, BatteryCharging, Radio, Network, HardDrive, Key, Package, Eye, Edit2 } from 'lucide-react';
+import TableEmptyState from '../common/TableEmptyState';
 
 const getIconoCategoria = (nombreCategoria) => {
   const cat = nombreCategoria?.toLowerCase() || '';
@@ -84,7 +85,11 @@ const TablaActivos = ({
       </thead>
       <tbody className="divide-y divide-slate-100">
         {datos.length === 0 ? (
-          <tr><td colSpan="7" className="py-8 text-center text-xs text-slate-400">No se encontraron activos.</td></tr>
+          <TableEmptyState
+            colSpan="7"
+            emptyMessage="No se encontraron activos."
+            className="py-8 text-center text-xs text-slate-400"
+          />
         ) : (
           datos.map((activo) => (
             <tr

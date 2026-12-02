@@ -3,13 +3,15 @@ import React, { useState } from 'react';
 import { Plus, Building2, Phone, Mail, Search, Filter, Edit2, Trash2 } from 'lucide-react';
 import ModalProveedor from '../components/modals/ModalProveedor';
 import { useData } from '../context/DataContext';
+import LoadingState from '../components/common/LoadingState';
 
 const Proveedores = () => {
   const { 
     proveedores, 
     actualizarProveedor, 
     eliminarProveedor,
-    userPermissions
+    userPermissions,
+    cargaInicialCompleta,
   } = useData();
 
   // VERIFICAR PERMISOS
@@ -167,6 +169,8 @@ const Proveedores = () => {
             );
           })}
         </div>
+      ) : !cargaInicialCompleta ? (
+        <LoadingState label="Cargando proveedores..." className="min-h-[12rem] rounded-xl border border-slate-200 bg-white" />
       ) : (
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center text-sm text-slate-400 font-medium">
           No se encontraron aliados comerciales o proveedores con los filtros seleccionados.

@@ -8,6 +8,7 @@ import {
   X, Loader2, Key, HardDrive
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import TableEmptyState from '../components/common/TableEmptyState';
 
 // Importación de los modales de catálogos
 import ModalCategoria from '../components/modals/ModalCategoria';
@@ -620,7 +621,7 @@ const Configuracion = () => {
                             )}
                           </td>
                         </tr>
-                      )) : <tr><td colSpan="3" className="px-4 py-6 text-center text-xs text-slate-400">No hay categorías registradas.</td></tr>}
+                      )) : <TableEmptyState colSpan="3" emptyMessage="No hay categorías registradas." className="px-4 py-6 text-center text-xs text-slate-400" />}
                     </tbody>
                   </table>
                 </div>
@@ -661,7 +662,7 @@ const Configuracion = () => {
                             )}
                           </td>
                         </tr>
-                      )) : <tr><td colSpan="3" className="px-4 py-6 text-center text-xs text-slate-400">No hay marcas registradas.</td></tr>}
+                      )) : <TableEmptyState colSpan="3" emptyMessage="No hay marcas registradas." className="px-4 py-6 text-center text-xs text-slate-400" />}
                     </tbody>
                   </table>
                 </div>
@@ -699,7 +700,7 @@ const Configuracion = () => {
                             )}
                           </td>
                         </tr>
-                      )) : <tr><td colSpan="4" className="px-4 py-6 text-center text-xs text-slate-400">No hay modelos registrados.</td></tr>}
+                      )) : <TableEmptyState colSpan="4" emptyMessage="No hay modelos registrados." className="px-4 py-6 text-center text-xs text-slate-400" />}
                     </tbody>
                   </table>
                 </div>
@@ -738,7 +739,7 @@ const Configuracion = () => {
                             )}
                           </td>
                         </tr>;
-                      }) : <tr><td colSpan="4" className="px-4 py-6 text-center text-xs text-slate-400">No hay departamentos registrados.</td></tr>}
+                      }) : <TableEmptyState colSpan="4" emptyMessage="No hay departamentos registrados." className="px-4 py-6 text-center text-xs text-slate-400" />}
                     </tbody>
                   </table>
                 </div>
@@ -777,7 +778,7 @@ const Configuracion = () => {
                             )}
                           </td>
                         </tr>
-                      )) : <tr><td colSpan="5" className="px-4 py-6 text-center text-xs text-slate-400">No hay personal registrado.</td></tr>}
+                      )) : <TableEmptyState colSpan="5" emptyMessage="No hay personal registrado." className="px-4 py-6 text-center text-xs text-slate-400" />}
                     </tbody>
                   </table>
                 </div>
@@ -815,7 +816,7 @@ const Configuracion = () => {
                             )}
                           </td>
                         </tr>
-                      )) : <tr><td colSpan="4" className="px-4 py-6 text-center text-xs text-slate-400">No hay plataformas de test registradas.</td></tr>}
+                      )) : <TableEmptyState colSpan="4" emptyMessage="No hay plataformas de test registradas." className="px-4 py-6 text-center text-xs text-slate-400" />}
                     </tbody>
                   </table>
                 </div>
@@ -852,7 +853,7 @@ const Configuracion = () => {
                             )}
                           </td>
                         </tr>
-                      )) : <tr><td colSpan="3" className="px-4 py-6 text-center text-xs text-slate-400">No hay destinos registrados.</td></tr>}
+                      )) : <TableEmptyState colSpan="3" emptyMessage="No hay destinos registrados." className="px-4 py-6 text-center text-xs text-slate-400" />}
                     </tbody>
                   </table>
                 </div>
@@ -892,7 +893,7 @@ const Configuracion = () => {
                             )}
                           </td>
                         </tr>
-                      )) : <tr><td colSpan="6" className="px-4 py-6 text-center text-xs text-slate-400">No hay licencias registradas.</td></tr>}
+                      )) : <TableEmptyState colSpan="6" emptyMessage="No hay licencias registradas." className="px-4 py-6 text-center text-xs text-slate-400" />}
                     </tbody>
                   </table>
                 </div>
@@ -929,7 +930,7 @@ const Configuracion = () => {
                             )}
                           </td>
                         </tr>
-                      )) : <tr><td colSpan="3" className="px-4 py-6 text-center text-xs text-slate-400">No hay dominios registrados.</td></tr>}
+                      )) : <TableEmptyState colSpan="3" emptyMessage="No hay dominios registrados." className="px-4 py-6 text-center text-xs text-slate-400" />}
                     </tbody>
                   </table>
                 </div>
@@ -966,7 +967,7 @@ const Configuracion = () => {
                             )}
                           </td>
                         </tr>
-                      )) : <tr><td colSpan="3" className="px-4 py-6 text-center text-xs text-slate-400">No hay interfaces registradas.</td></tr>}
+                      )) : <TableEmptyState colSpan="3" emptyMessage="No hay interfaces registradas." className="px-4 py-6 text-center text-xs text-slate-400" />}
                     </tbody>
                   </table>
                 </div>
@@ -1010,7 +1011,7 @@ const Configuracion = () => {
                               )}
                             </td>
                           </tr>
-                        )) : <tr><td colSpan="3" className="px-3 py-4 text-center text-xs text-slate-400">No hay tipos de disco registrados.</td></tr>}
+                        )) : <TableEmptyState colSpan="3" emptyMessage="No hay tipos de disco registrados." className="px-3 py-4 text-center text-xs text-slate-400" />}
                       </tbody>
                     </table>
                   </div>
@@ -1038,7 +1039,7 @@ const Configuracion = () => {
                               )}
                             </td>
                           </tr>
-                        )) : <tr><td colSpan="3" className="px-3 py-4 text-center text-xs text-slate-400">No hay interfaces de disco registradas.</td></tr>}
+                        )) : <TableEmptyState colSpan="3" emptyMessage="No hay interfaces de disco registradas." className="px-3 py-4 text-center text-xs text-slate-400" />}
                       </tbody>
                     </table>
                   </div>
@@ -1066,7 +1067,7 @@ const Configuracion = () => {
                               )}
                             </td>
                           </tr>
-                        )) : <tr><td colSpan="3" className="px-3 py-4 text-center text-xs text-slate-400">No hay tamaños de disco registrados.</td></tr>}
+                        )) : <TableEmptyState colSpan="3" emptyMessage="No hay tamaños de disco registrados." className="px-3 py-4 text-center text-xs text-slate-400" />}
                       </tbody>
                     </table>
                   </div>
@@ -1104,7 +1105,7 @@ const Configuracion = () => {
                             )}
                           </td>
                         </tr>
-                      )) : <tr><td colSpan="3" className="px-4 py-6 text-center text-xs text-slate-400">No hay configuraciones RAID registradas.</td></tr>}
+                      )) : <TableEmptyState colSpan="3" emptyMessage="No hay configuraciones RAID registradas." className="px-4 py-6 text-center text-xs text-slate-400" />}
                     </tbody>
                   </table>
                 </div>
@@ -1142,7 +1143,7 @@ const Configuracion = () => {
                             )}
                           </td>
                         </tr>
-                      )) : <tr><td colSpan="4" className="px-4 py-6 text-center text-xs text-slate-400">No hay estados registrados.</td></tr>}
+                      )) : <TableEmptyState colSpan="4" emptyMessage="No hay estados registrados." className="px-4 py-6 text-center text-xs text-slate-400" />}
                     </tbody>
                   </table>
                 </div>
