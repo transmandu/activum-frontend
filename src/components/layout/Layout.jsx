@@ -21,7 +21,7 @@ const Layout = ({ children }) => {
       )}
       <div className="flex min-h-screen w-full min-w-0 flex-1 flex-col lg:ml-64">
         <Header onMenuToggle={() => setSidebarAbierto(!sidebarAbierto)} />
-        <main className="workspace-main min-w-0 flex-1 overflow-x-hidden px-4 py-6 sm:px-6 lg:px-9 lg:py-8">
+        <main className="workspace-main min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-9 lg:py-8">
           <div className="workspace-content">{children}</div>
         </main>
       </div>

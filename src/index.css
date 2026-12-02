@@ -108,7 +108,6 @@ a {
   max-width: 1800px;
   min-width: 0;
   margin-inline: auto;
-  animation: workspace-enter 180ms ease-out both;
 }
 
 .workspace-content h1 {
@@ -482,21 +481,6 @@ a {
     max-height: min(90vh, calc(100vh - 2rem));
     max-height: min(90dvh, calc(100dvh - 2rem));
     overflow-y: auto;
-  }
-}
-
-@keyframes workspace-enter {
-  from {
-    opacity: 0.72;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .workspace-content {
-    animation: none;
   }
 }
 
