@@ -237,6 +237,7 @@ export default function Tareas() {
   } = useData();
 
   const puedeCrear = userPermissions.includes('crear_tareas');
+  const puedeEditar = userPermissions.includes('editar_tareas');
   const puedeEliminar = userPermissions.includes('eliminar_tareas');
 
   const datosLocalesRef = useRef(null);
@@ -266,6 +267,7 @@ export default function Tareas() {
   const [loading, setLoading] = useState(false);
   const [historicoReportes, setHistoricoReportes] = useState(datosLocalesRef.current.historico_reportes);
   const [semanaSeleccionada, setSemanaSeleccionada] = useState('');
+  const [valoresHistoricosEnEdicion, setValoresHistoricosEnEdicion] = useState(null);
   const [estadoPersistencia, setEstadoPersistencia] = useState('cargando');
   const [rutinasHidratadas, setRutinasHidratadas] = useState(false);
   const [intentoCargaRutinas, setIntentoCargaRutinas] = useState(0);
@@ -317,6 +319,7 @@ export default function Tareas() {
   }, [plataformasTest, plataforma1, plataforma2, plataforma3]);
   const colaGuardadoRutinasRef = useRef(Promise.resolve());
   const temporizadorGuardadoRutinasRef = useRef(null);
+  const saltarSiguienteAutoSyncRef = useRef(false);
   const guardarTareasRutinariasRef = useRef(guardarTareasRutinarias);
   const cargarTareasRutinariasRef = useRef(cargarTareasRutinarias);
   const valoresPorSemanaRef = useRef(valoresPorSemana);
@@ -573,6 +576,10 @@ export default function Tareas() {
 
   useEffect(() => {
     if (!rutinasHidratadas) return undefined;
+    if (saltarSiguienteAutoSyncRef.current) {
+      saltarSiguienteAutoSyncRef.current = false;
+      return undefined;
+    }
 
     const temporizador = setTimeout(async () => {
       if (temporizadorGuardadoRutinasRef.current === temporizador) {
@@ -610,16 +617,28 @@ export default function Tareas() {
   };
 
   const toggleStatus = (itemId, dia, campo, valor) => {
-    marcarDatosLocales();
     const key = `${itemId}_${dia}_${campo}`;
-    const current = valores[key] || '';
-    const nuevoValor = current === valor ? '' : valor;
-    setValores(prev => ({ ...prev, [key]: nuevoValor }));
+    if (esSemanaActualSeleccionada) {
+      marcarDatosLocales();
+      setValores(prev => ({ ...prev, [key]: prev[key] === valor ? '' : valor }));
+      return;
+    }
+    if (!valoresHistoricosEnEdicion) return;
+    setValoresHistoricosEnEdicion(prev => {
+      const actual = prev || valoresVisibles;
+      return { ...actual, [key]: actual[key] === valor ? '' : valor };
+    });
   };
 
   const handleInputChange = (itemId, dia, campo, valor) => {
-    marcarDatosLocales();
-    setValores(prev => ({ ...prev, [`${itemId}_${dia}_${campo}`]: valor }));
+    const key = `${itemId}_${dia}_${campo}`;
+    if (esSemanaActualSeleccionada) {
+      marcarDatosLocales();
+      setValores(prev => ({ ...prev, [key]: valor }));
+      return;
+    }
+    if (!valoresHistoricosEnEdicion) return;
+    setValoresHistoricosEnEdicion(prev => ({ ...(prev || valoresVisibles), [key]: valor }));
   };
 
   const obtenerResponsableRutinario = (valoresFuente, dia) => (
@@ -629,8 +648,14 @@ export default function Tareas() {
   );
 
   const handleResponsableChange = (dia, nombre) => {
-    marcarDatosLocales();
-    setValores(prev => ({ ...prev, [`responsable_${ID_RESPONSABLE_RUTINARIO}_${dia}_nombre`]: nombre }));
+    const key = `responsable_${ID_RESPONSABLE_RUTINARIO}_${dia}_nombre`;
+    if (esSemanaActualSeleccionada) {
+      marcarDatosLocales();
+      setValores(prev => ({ ...prev, [key]: nombre }));
+      return;
+    }
+    if (!valoresHistoricosEnEdicion) return;
+    setValoresHistoricosEnEdicion(prev => ({ ...(prev || valoresVisibles), [key]: nombre }));
   };
 
   const agregarItemASeccion = (seccionId, nombreItem) => {
@@ -891,12 +916,53 @@ export default function Tareas() {
     if (e.key === 'Enter') e.preventDefault();
   };
 
+  const guardarEdicionHistorica = async () => {
+    if (!rutinasHidratadas || !valoresHistoricosEnEdicion) return;
+
+    const valoresActualizados = { ...valoresHistoricosEnEdicion };
+    const valoresPorSemanaActualizados = {
+      ...valoresPorSemana,
+      [semanaVisible]: valoresActualizados,
+    };
+    const reportesActualizados = reporteSemanaVisible
+      ? historicoReportes.map(reporte => (
+        String(reporte.id) === String(reporteSemanaVisible.id)
+          ? { ...reporte, datos: valoresActualizados }
+          : reporte
+      ))
+      : historicoReportes;
+
+    setLoading(true);
+    try {
+      await sincronizarSnapshotRutinas({
+        secciones_rutinarias: seccionesRutinarias,
+        valores_rutinarias: valores,
+        valores_por_semana: valoresPorSemanaActualizados,
+        semana_valores: obtenerRangoSemana(),
+        historico_reportes: reportesActualizados,
+      });
+      marcarDatosLocales();
+      saltarSiguienteAutoSyncRef.current = true;
+      setValoresPorSemana(valoresPorSemanaActualizados);
+      setHistoricoReportes(reportesActualizados);
+      setValoresHistoricosEnEdicion(null);
+    } catch (error) {
+      console.error('No se pudieron guardar los cambios de la semana histórica:', error);
+      alert('No se pudieron guardar los cambios. La semana continúa en modo de edición.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // ============================================================
   // GUARDAR REPORTE RUTINARIO
   // ============================================================
   const handleGuardarRutinarias = async (e) => {
     e.preventDefault();
-    if (!esSemanaActualSeleccionada) return;
+    if (!esSemanaActualSeleccionada) {
+      await guardarEdicionHistorica();
+      return;
+    }
     if (!rutinasHidratadas) {
       alert('Las tareas rutinarias aún no se han sincronizado. Reintente cuando se restablezca la conexión.');
       return;
@@ -1015,13 +1081,24 @@ export default function Tareas() {
     : historicoReportes.find(reporte => (
       reporte.tipoReporte === 'rutinarias' && reporte.semanaTexto === semanaVisible
     ));
+  const edicionHistoricaActiva = !esSemanaActualSeleccionada && valoresHistoricosEnEdicion !== null;
   const valoresVisibles = esSemanaActualSeleccionada
     ? valores
-    : reporteSemanaVisible?.datos || valoresPorSemana[semanaVisible] || {};
+    : edicionHistoricaActiva
+      ? valoresHistoricosEnEdicion
+      : reporteSemanaVisible?.datos || valoresPorSemana[semanaVisible] || {};
   const seccionesVisibles = esSemanaActualSeleccionada
     ? seccionesRutinarias
     : reporteSemanaVisible?.seccionesSnapshot || seccionesRutinarias;
   const indiceSemanaVisible = semanasDisponibles.indexOf(semanaVisible);
+  const semanaHistoricaEditable = !esSemanaActualSeleccionada && (
+    Boolean(reporteSemanaVisible) ||
+    Object.prototype.hasOwnProperty.call(valoresPorSemana, semanaVisible)
+  );
+  const seleccionarSemana = (semana) => {
+    setSemanaSeleccionada(semana);
+    setValoresHistoricosEnEdicion(null);
+  };
 
   // Función auxiliar para renderizar los datos correctos en la vista de impresión
   const renderDataImpresion = (seccion, item, dia, sub, reporteDatos) => {
@@ -1152,7 +1229,7 @@ export default function Tareas() {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setSemanaSeleccionada(semanasDisponibles[indiceSemanaVisible + 1])}
+                    onClick={() => seleccionarSemana(semanasDisponibles[indiceSemanaVisible + 1])}
                     disabled={indiceSemanaVisible < 0 || indiceSemanaVisible >= semanasDisponibles.length - 1}
                     className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
                   >
@@ -1161,7 +1238,7 @@ export default function Tareas() {
                   <select
                     aria-label="Semana mostrada en tareas rutinarias"
                     value={semanaVisible}
-                    onChange={(e) => setSemanaSeleccionada(e.target.value)}
+                    onChange={(e) => seleccionarSemana(e.target.value)}
                     className="min-w-56 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
                   >
                     {semanasDisponibles.map(semana => (
@@ -1170,7 +1247,7 @@ export default function Tareas() {
                   </select>
                   <button
                     type="button"
-                    onClick={() => setSemanaSeleccionada(semanasDisponibles[indiceSemanaVisible - 1])}
+                    onClick={() => seleccionarSemana(semanasDisponibles[indiceSemanaVisible - 1])}
                     disabled={indiceSemanaVisible <= 0}
                     className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
                   >
@@ -1179,16 +1256,36 @@ export default function Tareas() {
                   {!esSemanaActualSeleccionada && (
                     <button
                       type="button"
-                      onClick={() => setSemanaSeleccionada(semanaActual)}
+                      onClick={() => seleccionarSemana(semanaActual)}
                       className="rounded-md px-2 py-2 text-xs font-bold text-blue-700 hover:bg-blue-50"
                     >
                       Volver a semana actual
                     </button>
                   )}
                 </div>
-                <span className={`text-xs font-bold ${esSemanaActualSeleccionada ? 'text-emerald-700' : 'text-amber-700'}`}>
-                  {esSemanaActualSeleccionada ? 'Semana actual · editable' : 'Histórico · solo lectura'}
-                </span>
+                <div className="flex items-center gap-2">
+                  {semanaHistoricaEditable && puedeEditar && (
+                    <button
+                      type="button"
+                      onClick={() => (
+                        edicionHistoricaActiva
+                          ? setValoresHistoricosEnEdicion(null)
+                          : setValoresHistoricosEnEdicion({ ...valoresVisibles })
+                      )}
+                      disabled={!rutinasHidratadas || loading}
+                      aria-pressed={edicionHistoricaActiva}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Edit2 size={14} />
+                      {edicionHistoricaActiva ? 'Cancelar edición' : 'Editar semana'}
+                    </button>
+                  )}
+                  <span className={`text-xs font-bold ${esSemanaActualSeleccionada ? 'text-emerald-700' : 'text-amber-700'}`}>
+                    {esSemanaActualSeleccionada
+                      ? 'Semana actual · editable'
+                      : edicionHistoricaActiva ? 'Histórico · edición' : 'Histórico · solo lectura'}
+                  </span>
+                </div>
               </div>
 
               {!esSemanaActualSeleccionada && !reporteSemanaVisible && (
@@ -1197,7 +1294,13 @@ export default function Tareas() {
                 </p>
               )}
 
-              <fieldset disabled={!esSemanaActualSeleccionada} className="min-w-0 space-y-10 border-0 p-0">
+              <fieldset
+                disabled={
+                  (!esSemanaActualSeleccionada && !edicionHistoricaActiva) ||
+                  (edicionHistoricaActiva && loading)
+                }
+                className="min-w-0 space-y-10 border-0 p-0"
+              >
               {seccionesVisibles.map((seccion) => {
                 const esSoloObservacion = seccion.tipoContenido === 'solo_observacion';
                 return (
@@ -1219,18 +1322,18 @@ export default function Tareas() {
                                 <span className="rounded-full bg-blue-50 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-blue-700">
                                   {NOMBRES_TIPOS_SECCION[seccion.tipoContenido] || 'Personalizada'}
                                 </span>
-                                {puedeCrear && (
+                                {puedeCrear && esSemanaActualSeleccionada && (
                                   <button type="button" onClick={() => abrirModalEditarSeccion(seccion)} className="text-slate-400 hover:text-amber-600 transition-colors p-1 rounded hover:bg-amber-50" title="Editar sección">
                                     <Edit2 size={14} />
                                   </button>
                                 )}
-                                {puedeEliminar && (
+                                {puedeEliminar && esSemanaActualSeleccionada && (
                                   <button type="button" onClick={() => eliminarSeccion(seccion.id)} className="text-slate-400 hover:text-rose-600 transition-colors p-1 rounded hover:bg-rose-50" title="Eliminar esta tarea">
                                     <Trash2 size={14} />
                                   </button>
                                 )}
                               </div>
-                              {puedeCrear && (
+                              {puedeCrear && esSemanaActualSeleccionada && (
                                 <button type="button" onClick={() => abrirModalAgregar(seccion.id)} className="text-xs bg-blue-100 hover:bg-blue-200 text-blue-700 px-2 py-1 rounded flex items-center gap-1">
                                   <Plus size={14} /> Agregar
                                 </button>
@@ -1255,10 +1358,10 @@ export default function Tareas() {
                                   <div className="flex items-center justify-between">
                                     <span>{item.nombre}</span>
                                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                      {puedeCrear && (
+                                      {puedeCrear && esSemanaActualSeleccionada && (
                                         <button type="button" onClick={() => abrirModalEditar(seccion.id, item.id, item.nombre)} className="p-1 text-slate-400 hover:text-amber-600 rounded" title="Editar"><Edit2 size={12} /></button>
                                       )}
-                                      {puedeEliminar && (
+                                      {puedeEliminar && esSemanaActualSeleccionada && (
                                         <button type="button" onClick={() => eliminarItem(seccion.id, item.id)} className="p-1 text-slate-400 hover:text-rose-600 rounded" title="Eliminar"><Trash2 size={12} /></button>
                                       )}
                                     </div>
@@ -1346,8 +1449,8 @@ export default function Tareas() {
                                       <div className="flex items-center justify-between">
                                         <span>{item.nombre}</span>
                                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                          {puedeCrear && <button type="button" onClick={() => abrirModalEditar(seccion.id, item.id, item.nombre)} className="p-1 text-slate-400 hover:text-amber-600 rounded" title="Editar"><Edit2 size={12} /></button>}
-                                          {puedeEliminar && <button type="button" onClick={() => eliminarItem(seccion.id, item.id)} className="p-1 text-slate-400 hover:text-rose-600 rounded" title="Eliminar"><Trash2 size={12} /></button>}
+                                          {puedeCrear && esSemanaActualSeleccionada && <button type="button" onClick={() => abrirModalEditar(seccion.id, item.id, item.nombre)} className="p-1 text-slate-400 hover:text-amber-600 rounded" title="Editar"><Edit2 size={12} /></button>}
+                                          {puedeEliminar && esSemanaActualSeleccionada && <button type="button" onClick={() => eliminarItem(seccion.id, item.id)} className="p-1 text-slate-400 hover:text-rose-600 rounded" title="Eliminar"><Trash2 size={12} /></button>}
                                         </div>
                                       </div>
                                     </td>
@@ -1420,9 +1523,20 @@ export default function Tareas() {
               </fieldset>
             </div>
             <div className="flex justify-end pt-3">
-              <button type="submit" disabled={loading || !rutinasHidratadas || !esSemanaActualSeleccionada} className={`text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow-md transition-all flex items-center space-x-2 ${loading || !rutinasHidratadas || !esSemanaActualSeleccionada ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 active:scale-[0.98]'}`}>
-                {loading ? <span>Guardando...</span> : <span>Guardar Reporte Rutinario</span>}
-              </button>
+              {esSemanaActualSeleccionada && (
+                <button type="submit" disabled={loading || !rutinasHidratadas} className={`text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow-md transition-all flex items-center space-x-2 ${loading || !rutinasHidratadas ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 active:scale-[0.98]'}`}>
+                  {loading ? <span>Guardando...</span> : <span>Guardar Reporte Rutinario</span>}
+                </button>
+              )}
+              {edicionHistoricaActiva && puedeEditar && (
+                <button
+                  type="submit"
+                  disabled={loading || !rutinasHidratadas}
+                  className="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {loading ? 'Guardando...' : 'Guardar cambios'}
+                </button>
+              )}
             </div>
           </form>
         )}
