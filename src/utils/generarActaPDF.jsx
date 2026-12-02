@@ -1,6 +1,5 @@
 // src/utils/generarActaPDF.jsx
 import html2pdf from 'html2pdf.js';
-import React from 'react';
 import ReactDOMServer from 'react-dom/server';
 import ActaEntregaContent from '../components/common/ActaEntregaContent';
 

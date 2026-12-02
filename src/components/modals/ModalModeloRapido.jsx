@@ -1,5 +1,5 @@
 // src/components/modals/ModalModeloRapido.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Save, Tag, Loader2 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 

@@ -1,5 +1,5 @@
 // src/pages/Configuracion.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { 
   Building, Save, AlertCircle, Mail, Globe, Clock,
@@ -1047,7 +1047,7 @@ const Configuracion = () => {
 
                 {/* TAMAÑOS DE DISCO */}
                 <div>
-                  <h5 className="text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Tamaños de Disco (2.5", 3.5", etc.)</h5>
+                  <h5 className="text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Tamaños de Disco (2.5&quot;, 3.5&quot;, etc.)</h5>
                   <div className="border border-slate-200 rounded-xl overflow-hidden">
                     <table className="w-full text-left">
                       <thead className="bg-slate-50/80 text-[10px] font-bold text-slate-500 uppercase">

@@ -1,5 +1,5 @@
 // src/components/modals/ModalProveedor.jsx
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { X, Building2, CreditCard, Briefcase, User, Phone, Mail, AlertCircle, Loader2, Globe, Trash2 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import {

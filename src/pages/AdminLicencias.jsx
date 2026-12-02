@@ -1,5 +1,5 @@
 // src/pages/AdminLicencias.jsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, Edit2, Trash2, Search, Key, X, Save, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import TableEmptyState from '../components/common/TableEmptyState';

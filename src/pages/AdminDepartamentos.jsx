@@ -1,5 +1,5 @@
 // src/pages/AdminDepartamentos.jsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, Edit2, Trash2, Search, Building2, AlertCircle, CheckCircle, ChevronDown, ChevronRight } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import ModalDepartamento from '../components/modals/ModalDepartamento';

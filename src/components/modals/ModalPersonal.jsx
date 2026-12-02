@@ -1,5 +1,5 @@
 // src/components/modals/ModalPersonal.jsx
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { X, Save, User, AlertCircle, Loader2, Phone, Mail, IdCard, GitMerge } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { formatearCedula, validarCedula, validarEmail } from '../../utils/validaciones';

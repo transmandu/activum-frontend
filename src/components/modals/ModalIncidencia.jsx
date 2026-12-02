@@ -1,5 +1,5 @@
 // src/components/modals/ModalIncidencia.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, AlertTriangle, HardDrive, User, Wrench, AlertCircle, FileText, Search, Plus } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 

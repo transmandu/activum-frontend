@@ -1,7 +1,6 @@
 import { useData } from '../../context/DataContext';
 import LoadingState from './LoadingState';
 
-/* eslint-disable react/prop-types */
 const TableEmptyState = ({
   colSpan,
   emptyMessage,

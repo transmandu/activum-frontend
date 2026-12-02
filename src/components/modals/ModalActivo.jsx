@@ -1,5 +1,5 @@
 // src/components/modals/ModalActivo.jsx
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { X, Save, ShieldCheck, Network, Cpu, Package, Plus, Trash2, HardDrive, Monitor, Server, Printer, BatteryCharging, AlertCircle, Minus, UserCheck } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import api from '../../services/api';
@@ -197,7 +197,9 @@ const ModalActivo = ({ isOpen, onClose, onAgregarActivo, activoAEditar }) => {
                 if (!isNaN(fecha.getTime())) {
                   fechaInstalacion = fecha.toISOString().split('T')[0];
                 }
-              } catch (_) { }
+              } catch (_) {
+                // La fecha no válida se conserva sin transformarla.
+              }
             }
             return {
               nombre_software: s.nombre_software || '',

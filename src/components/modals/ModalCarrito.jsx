@@ -1,4 +1,3 @@
-import React from 'react';
 import { X, ShoppingCart, Trash2, Minus, Package } from 'lucide-react';
 
 const ModalCarrito = ({ isOpen, onClose, carrito, vaciarCarrito, eliminarDelCarrito }) => {

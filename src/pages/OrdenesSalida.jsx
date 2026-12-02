@@ -1,5 +1,5 @@
 // src/pages/OrdenesSalida.jsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, FileText, Calendar, CheckCircle, AlertTriangle, Search, Download, Eye, Filter } from 'lucide-react';
 import ModalOrdenSalida from '../components/modals/ModalOrdenSalida';
 import ModalActaEntrega from '../components/modals/ModalActaEntrega';

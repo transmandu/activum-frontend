@@ -624,7 +624,7 @@ const Activos = () => {
                           <span className="text-xs bg-slate-900 px-2 py-1 rounded text-slate-300">{tipoNombre || 'Tipo N/A'}</span>
                         </div>
                         <div className="flex justify-between items-start gap-4"><span className="text-slate-400 shrink-0">Interfaz:</span> <span className="font-medium text-slate-200 text-right">{interfazNombre || 'N/A'}</span></div>
-                        {disco.tamano && <div className="flex justify-between items-start gap-4"><span className="text-slate-400 shrink-0">Tamaño Físico:</span> <span className="font-medium text-slate-200 text-right">{disco.tamano}"</span></div>}
+                        {disco.tamano && <div className="flex justify-between items-start gap-4"><span className="text-slate-400 shrink-0">Tamaño Físico:</span> <span className="font-medium text-slate-200 text-right">{disco.tamano}&quot;</span></div>}
                         {disco.capacidad && <div className="flex justify-between items-start gap-4"><span className="text-slate-400 shrink-0">Capacidad:</span> <span className="font-bold text-white text-right">{formatearCapacidad(disco.capacidad)}</span></div>}
                         {disco.particiones && <div className="flex justify-between items-start gap-4"><span className="text-slate-400 shrink-0">Particiones:</span> <span className="font-medium text-slate-200 text-right">{disco.particiones}</span></div>}
                       </div>

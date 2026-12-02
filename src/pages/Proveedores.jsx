@@ -1,5 +1,5 @@
 // src/pages/Proveedores.jsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, Building2, Phone, Mail, Search, Filter, Edit2, Trash2 } from 'lucide-react';
 import ModalProveedor from '../components/modals/ModalProveedor';
 import { useData } from '../context/DataContext';

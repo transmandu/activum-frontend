@@ -1,5 +1,4 @@
 // src/components/modals/ModalActaEntrega.jsx
-import React from 'react';
 import { X, Printer, FileText } from 'lucide-react';
 import ActaEntregaContent from '../common/ActaEntregaContent';
 import ActaDesincorporacionContent from '../common/ActaDesincorporacionContent';

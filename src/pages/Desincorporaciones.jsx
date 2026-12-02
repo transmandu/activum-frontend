@@ -1,5 +1,5 @@
 // src/pages/Desincorporaciones.jsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, Trash2, FileText, Calendar, Search, Download, CheckCircle, XCircle, Eye, Filter } from 'lucide-react';
 import ModalDesincorporacion from '../components/modals/ModalDesincorporacion';
 import ModalActaEntrega from '../components/modals/ModalActaEntrega';

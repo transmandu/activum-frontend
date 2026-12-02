@@ -1,5 +1,5 @@
 // src/pages/AdminCategorias.jsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, Search, Edit2, Trash2, Tag, AlertCircle, CheckCircle, Package } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import TableEmptyState from '../components/common/TableEmptyState';

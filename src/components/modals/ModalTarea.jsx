@@ -1,5 +1,5 @@
 // src/components/modals/ModalTarea.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, CheckSquare, Briefcase, Loader2 } from 'lucide-react';
 
 const ModalTarea = ({ isOpen, onClose, tareaAEditar = null, onGuardar, soloRutinaria = false }) => {

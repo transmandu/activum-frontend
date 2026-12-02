@@ -1,5 +1,5 @@
 // src/components/modals/ModalTipoDisco.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Save, Tag, AlertCircle, Loader2 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 

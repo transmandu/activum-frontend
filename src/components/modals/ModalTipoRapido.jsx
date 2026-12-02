@@ -1,5 +1,5 @@
 // src/components/modals/ModalTipoRapido.jsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { X, Save, Tag, Loader2 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 

@@ -486,7 +486,9 @@ const Cronogramas = () => {
       if (horaParse.ampm === 'PM' && horas !== 12) horas += 12;
       if (horaParse.ampm === 'AM' && horas === 12) horas = 0;
       fechaPlanificacion.setHours(horas, parseInt(horaParse.minuto, 10), 0, 0);
-    } catch (e) {}
+    } catch (e) {
+      // Si el horario no tiene formato reconocido, se conserva la fecha original.
+    }
 
     const yyyy = fechaPlanificacion.getFullYear();
     const mm = String(fechaPlanificacion.getMonth() + 1).padStart(2, '0');
@@ -858,7 +860,7 @@ const Cronogramas = () => {
           <LoadingState label="Cargando cronogramas..." className="min-h-[12rem] rounded-2xl border border-slate-200 bg-white" />
         ) : (
           <div className="bg-white rounded-2xl shadow-md border border-slate-200/80 p-8 text-center">
-            <p className="text-slate-400 text-sm">No hay planificaciones registradas. Crea una nueva usando el botón "Crear Planificación".</p>
+            <p className="text-slate-400 text-sm">No hay planificaciones registradas. Crea una nueva usando el botón &quot;Crear Planificación&quot;.</p>
           </div>
         )
       ) : (

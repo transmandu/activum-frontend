@@ -37,7 +37,6 @@ import Inventario from './pages/Inventario';
 
 import { DataProvider, useData } from './context/DataContext';
 
-// eslint-disable-next-line react/prop-types
 function RutaProtegida({ permiso, children }) {
   const {
     userPermissions,

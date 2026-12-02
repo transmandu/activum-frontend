@@ -1,5 +1,5 @@
 // src/components/modals/ModalOrdenSalida.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, FileText, Calendar, MapPin, User, AlertCircle, HardDrive, Loader2, Laptop, Plus, Trash2, IdCard, Briefcase } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import api from '../../services/api';

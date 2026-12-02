@@ -1,4 +1,3 @@
-import React from 'react';
 import { Server, Laptop, Monitor, Printer, BatteryCharging, Radio, Network, HardDrive, Key, Package, Eye, Edit2 } from 'lucide-react';
 import TableEmptyState from '../common/TableEmptyState';
 

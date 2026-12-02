@@ -1,5 +1,5 @@
 // src/components/modals/ModalMarcaRapida.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Save, Tag, Loader2, AlertCircle } from 'lucide-react';
 import { useData } from '../../context/DataContext';

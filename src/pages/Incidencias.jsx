@@ -1,5 +1,5 @@
 // src/pages/Incidencias.jsx
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { 
   Plus, Search, Filter, Clock, ShieldAlert, CheckCircle2, 
   Laptop, Monitor, Wrench, AlertTriangle, Eye, Edit2 

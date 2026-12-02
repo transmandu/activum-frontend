@@ -1,5 +1,5 @@
 // src/components/modals/ModalDepartamento.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Save, Building2, AlertCircle, Loader2, GitMerge } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 

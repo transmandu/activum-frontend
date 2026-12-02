@@ -1,5 +1,5 @@
 // src/components/modals/ModalDisco.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Save, HardDrive, AlertCircle, Loader2 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 

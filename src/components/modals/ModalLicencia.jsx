@@ -1,5 +1,5 @@
 // src/components/modals/ModalLicencia.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Save, Key, AlertCircle, Loader2, Calendar, Users } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 

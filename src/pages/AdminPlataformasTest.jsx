@@ -1,5 +1,5 @@
 // src/pages/AdminPlataformasTest.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Search, Activity, X, Save, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import TableEmptyState from '../components/common/TableEmptyState';

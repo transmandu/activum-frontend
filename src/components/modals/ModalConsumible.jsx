@@ -1,5 +1,5 @@
 // src/components/modals/ModalConsumible.jsx
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { X, Save, Package, Loader2, AlertCircle, Plus, Trash2 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import ModalTipoRapido from './ModalTipoRapido';

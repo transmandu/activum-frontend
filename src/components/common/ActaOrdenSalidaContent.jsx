@@ -1,4 +1,3 @@
-import React from 'react';
 import logoEmpresa from '../../assets/Logo Transmandu.png';
 
 const ActaOrdenSalidaContent = ({ datos, id }) => {

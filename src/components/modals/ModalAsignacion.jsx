@@ -1,5 +1,5 @@
 // src/components/modals/ModalAsignacion.jsx
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { X, UserCheck, Loader2, Laptop, User, Briefcase, FileCheck, ClipboardList, Trash2, Layers, Search } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import api from '../../services/api';
@@ -603,7 +603,7 @@ const ModalAsignacion = ({ isOpen, onClose, asignacionAEditar = null }) => {
             </div>
             {!puedeAutorizar && (
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-700">
-                ℹ️ Como no eres administrador, esta asignación quedará en estado <strong>"Pendiente"</strong> hasta que un administrador la autorice.
+                ℹ️ Como no eres administrador, esta asignación quedará en estado <strong>&quot;Pendiente&quot;</strong> hasta que un administrador la autorice.
               </div>
             )}
           </div>

@@ -1,5 +1,5 @@
 // src/pages/AdminUsuarios.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   Users, Plus, Search, Edit2, Trash2, Shield, Mail, User, Key,
   X, Save, Loader2, AlertCircle, CheckCircle

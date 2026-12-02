@@ -1,6 +1,5 @@
 import { Loader2 } from 'lucide-react';
 
-// eslint-disable-next-line react/prop-types
 const LoadingState = ({ label = 'Cargando...', className = 'min-h-[50vh]' }) => (
   <div
     role="status"

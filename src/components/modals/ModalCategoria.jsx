@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Save, Tag, AlertCircle, Loader2, Cpu, HardDrive, Network, ShieldCheck } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 

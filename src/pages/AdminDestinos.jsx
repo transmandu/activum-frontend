@@ -1,5 +1,5 @@
 // src/pages/AdminDestinos.jsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, Edit2, Trash2, Search, MapPin, X, Save, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import TableEmptyState from '../components/common/TableEmptyState';

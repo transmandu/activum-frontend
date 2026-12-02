@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Save, Package, Plus, Loader2 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import ModalMarcaRapida from './ModalMarcaRapida';

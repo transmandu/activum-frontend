@@ -1,5 +1,5 @@
 // src/components/modals/ModalAgregarItem.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Plus } from 'lucide-react';
 
 const ModalAgregarItem = ({ isOpen, onClose, onConfirm, titulo, valorInicial = '', placeholder = 'Ej: Servidor NAS-01' }) => {
