@@ -8,6 +8,7 @@ import {
   Tag, Building2, Activity, MapPin, Globe, HardDrive, Server
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
+import logoTransmandu from '../../assets/Logo Transmandu.png';
 
 const Sidebar = ({ isOpen, onClose }) => {
   const { cerrarSesion, userPermissions, permissionsLoaded } = useData();
@@ -297,6 +298,13 @@ const Sidebar = ({ isOpen, onClose }) => {
       </div>
 
       <div className="border-t border-slate-800 p-4">
+        <div className="mb-3 rounded-xl bg-white px-3 py-1.5">
+          <img
+            src={logoTransmandu}
+            alt="Transmandu, C.A."
+            className="mx-auto block h-auto w-full max-w-[180px]"
+          />
+        </div>
         <div className="mb-3 flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2.5">
           <span className="relative flex h-2.5 w-2.5 shrink-0">
             <span className="absolute inline-flex h-full w-full rounded-full bg-cyan-400/40" />

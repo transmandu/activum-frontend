@@ -9,7 +9,7 @@ import { useData } from '../context/DataContext';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import logoEmpresa from '../assets/logo-empresa.png'; // Importar logo
+import logoEmpresa from '../assets/Logo Transmandu.png';
 
 // ============================================================
 // FUNCIÓN AUXILIAR PARA EXTRAER NOMBRE DE OBJETO O STRING

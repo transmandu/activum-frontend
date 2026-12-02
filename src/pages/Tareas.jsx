@@ -3,7 +3,7 @@ import { useData } from '../context/DataContext';
 import { Calendar, Clock, Plus, Edit2, Trash2, X } from 'lucide-react';
 import ModalTarea from '../components/modals/ModalTarea';
 import ModalAgregarItem from '../components/modals/ModalAgregarItem';
-import logoEmpresa from '../assets/logo-empresa.png'; // LOGO IMPORTADO
+import logoEmpresa from '../assets/Logo Transmandu.png';
 
 // IDs de las secciones fijas (solo para referencia)
 const IDS_FIJOS = [
@@ -1408,18 +1408,18 @@ export default function Tareas() {
                                             <div className="space-y-2">
                                               {plataformasRutina.map(plat => (
                                                 <div key={plat} className="p-1.5 bg-slate-50 border border-slate-200 rounded shadow-sm">
-                                                  <div className="text-[8px] font-extrabold text-slate-500 tracking-wider uppercase border-b border-slate-200 pb-0.5 mb-1 text-left">{plat.toUpperCase()}</div>
+                                                  <div className="text-[9px] font-extrabold text-slate-500 tracking-wider uppercase border-b border-slate-200 pb-0.5 mb-1 text-left">{plat.toUpperCase()}</div>
                                                   <div className="grid grid-cols-3 gap-1">
                                                     <div className="flex flex-col items-center">
-                                                      <span className="text-[7px] font-bold text-blue-600 mb-0.5">Baj. (↓)</span>
+                                                      <span className="text-[9px] font-bold text-blue-600 mb-0.5">Baj. (↓)</span>
                                                       <input type="text" placeholder="Mbps" className="w-full text-[9px] px-1 py-0.5 border border-slate-300 rounded text-center focus:outline-none focus:border-blue-500 bg-white" value={valoresVisibles[`${cellKey}_${plat}_bajada`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, `${plat}_bajada`, e.target.value)} />
                                                     </div>
                                                     <div className="flex flex-col items-center">
-                                                      <span className="text-[7px] font-bold text-emerald-600 mb-0.5">Sub. (↑)</span>
+                                                      <span className="text-[9px] font-bold text-emerald-600 mb-0.5">Sub. (↑)</span>
                                                       <input type="text" placeholder="Mbps" className="w-full text-[9px] px-1 py-0.5 border border-slate-300 rounded text-center focus:outline-none focus:border-blue-500 bg-white" value={valoresVisibles[`${cellKey}_${plat}_subida`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, `${plat}_subida`, e.target.value)} />
                                                     </div>
                                                     <div className="flex flex-col items-center">
-                                                      <span className="text-[7px] font-bold text-amber-600 mb-0.5">Lat. (ms)</span>
+                                                      <span className="text-[9px] font-bold text-amber-600 mb-0.5">Lat. (ms)</span>
                                                       <input type="text" placeholder="Ping" className="w-full text-[9px] px-1 py-0.5 border border-slate-300 rounded text-center focus:outline-none focus:border-blue-500 bg-white" value={valoresVisibles[`${cellKey}_${plat}_ping`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, `${plat}_ping`, e.target.value)} />
                                                     </div>
                                                   </div>

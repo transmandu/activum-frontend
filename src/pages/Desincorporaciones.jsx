@@ -272,7 +272,7 @@ const Desincorporaciones = () => {
                               {isLoading ? '...' : 'Pendiente'}
                             </button>
                             {!puedeAutorizar && (
-                              <span className="text-[8px] text-slate-400">(sin permiso)</span>
+                              <span className="text-[9px] text-slate-400">(sin permiso)</span>
                             )}
                           </div>
                         ) : (

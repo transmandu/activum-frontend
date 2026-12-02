@@ -11,7 +11,7 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { useData } from '../context/DataContext';
 import api from '../services/api';
-import logoEmpresa from '../assets/logo-empresa.png';
+import logoEmpresa from '../assets/Logo Transmandu.png';
 
 // ============================================================
 // AUXILIARES
@@ -1211,7 +1211,7 @@ const Cronogramas = () => {
                           eventosDia.map((ev, idx) => (
                             <div key={`ev-${idx}`} onClick={() => { setEventoSeleccionado(ev); setMostrarDetalleEvento(true); }} className="p-1.5 bg-blue-50 border-l-2 border-blue-500 rounded cursor-pointer hover:bg-blue-100">
                               <div className="text-[9px] font-bold text-blue-700 truncate">{ev.titulo}</div>
-                              <div className="text-[8px] text-slate-500 truncate">{ev.departamento}</div>
+                              <div className="text-[9px] text-slate-500 truncate">{ev.departamento}</div>
                             </div>
                           ))
                         ) : (

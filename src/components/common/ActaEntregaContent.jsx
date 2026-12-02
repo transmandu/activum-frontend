@@ -1,6 +1,6 @@
 // src/components/common/ActaEntregaContent.jsx
 import React from 'react';
-import logoEmpresa from '../../assets/logo-empresa.png';
+import logoEmpresa from '../../assets/Logo Transmandu.png';
 
 const ActaEntregaContent = ({ datos, id }) => {
   if (!datos) return null;

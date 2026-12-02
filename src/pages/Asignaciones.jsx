@@ -5,7 +5,7 @@ import ModalActaEntrega from '../components/modals/ModalActaEntrega';
 import { useData } from '../context/DataContext';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import logoEmpresa from '../assets/logo-empresa.png';
+import logoEmpresa from '../assets/Logo Transmandu.png';
 
 // Mapeo de estados del backend a nombres mostrados
 const ESTADO_MOSTRAR = {
