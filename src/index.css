@@ -219,8 +219,9 @@ a {
     background: transparent;
     text-align: left;
     text-decoration: none;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 550;
+    line-height: 1.25rem;
     transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   }
 
@@ -302,6 +303,37 @@ a {
 
   .text-\[11px\] {
     font-size: 0.8125rem;
+  }
+}
+
+@media (min-width: 64rem) and (max-height: 55rem) {
+  .login-brand-panel {
+    gap: 1.5rem;
+    padding-block: 1.5rem;
+  }
+
+  .login-brand-panel .login-logo-card {
+    min-height: 0;
+    margin-bottom: 1.5rem;
+    padding-block: 1rem;
+  }
+
+  .login-brand-panel .login-logo-card img {
+    max-height: 11rem;
+  }
+
+  .login-brand-panel h2 {
+    font-size: clamp(1.625rem, 2vw, 1.875rem);
+    line-height: 1.15;
+  }
+
+  .login-brand-panel h2 + p {
+    margin-top: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .login-brand-panel .mt-8 {
+    margin-top: 1.25rem;
   }
 }
 
