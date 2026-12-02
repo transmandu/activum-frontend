@@ -1227,52 +1227,49 @@ export default function Tareas() {
   };
 
   return (
-    <div className="p-6 bg-slate-50 min-h-screen text-slate-800">
-      <div className="block print:hidden">
-        {/* Encabezado */}
-        <div className="bg-white p-5 border border-slate-200 rounded-t-xl shadow-sm text-center relative">
-          <div className="absolute top-2 right-4 flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-full px-3 py-1 shadow-sm">
-            <Calendar size={14} className="text-blue-500" />
-            <span className="text-xs font-bold text-blue-700">{semanaActual}</span>
+    <div className="space-y-6 text-left">
+      <div className="block print:hidden space-y-6">
+        <header className="page-header planning-page-header">
+          <div>
+            <h1 className="page-header-title">Tareas</h1>
+            <p className="page-header-description">
+              Registro y seguimiento semanal de tareas rutinarias y no rutinarias.
+            </p>
           </div>
-          <h2 className="text-xs font-bold text-slate-400 tracking-widest uppercase">Transmandu, C.A.</h2>
-          <h1 className="text-xl font-extrabold text-slate-800 mt-1.5">REGISTRO DE CONTROL DE TAREAS</h1>
-          <p className="text-sm font-semibold text-slate-500 mt-0.5 tracking-tight">Soporte Técnico</p>
-        </div>
+          <div className="page-header-actions">
+            <span className="planning-week-badge">
+              <Calendar size={14} />
+              <span>{semanaActual}</span>
+            </span>
+          </div>
+        </header>
 
-        {/* Selector de Pestañas */}
-        <div className="flex border-x border-slate-200 bg-slate-100 p-2 space-x-2">
+        <div role="group" aria-label="Tipo de tarea" className="planning-tabs">
           <button
             type="button"
+            aria-pressed={tabActiva === 'rutinarias'}
             onClick={() => setTabActiva('rutinarias')}
-            className={`flex-1 py-2.5 text-xs font-bold uppercase rounded-lg tracking-wider transition-all ${
-              tabActiva === 'rutinarias'
-                ? 'bg-blue-600 text-white shadow-md'
-                : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'
-            }`}
+            className="planning-tab-button"
           >
-            I. Tareas Rutinarias
+            Tareas rutinarias
           </button>
           <button
             type="button"
+            aria-pressed={tabActiva === 'no_rutinarias'}
             onClick={() => setTabActiva('no_rutinarias')}
-            className={`flex-1 py-2.5 text-xs font-bold uppercase rounded-lg tracking-wider transition-all ${
-              tabActiva === 'no_rutinarias'
-                ? 'bg-amber-500 text-white shadow-md'
-                : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'
-            }`}
+            className="planning-tab-button"
           >
-            II. Tareas No Rutinarias
+            Tareas no rutinarias
           </button>
         </div>
 
         {/* TAREAS RUTINARIAS */}
         {tabActiva === 'rutinarias' && (
-          <form onSubmit={handleGuardarRutinarias} onKeyDown={bloquearEnvioConEnter} className="bg-white border-x border-b border-slate-200 rounded-b-xl shadow-sm p-5 space-y-10">
+          <form onSubmit={handleGuardarRutinarias} onKeyDown={bloquearEnvioConEnter} className="planning-panel space-y-8 p-5 sm:p-6">
             <div className="space-y-10">
-              <div className="flex items-center justify-between border-b pb-2">
+              <div className="planning-section-header">
                 <div>
-                  <h2 className="text-sm font-extrabold text-blue-600 tracking-wider uppercase">I. CONTROL DE TAREAS RUTINARIAS</h2>
+                  <h2 className="planning-section-title">Tareas rutinarias</h2>
                   <p
                     role="status"
                     aria-live="polite"
@@ -1305,7 +1302,7 @@ export default function Tareas() {
                       type="button"
                       onClick={abrirModalNuevaTareaRutinaria}
                       disabled={!rutinasHidratadas}
-                      className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="page-action-button border border-blue-700 bg-blue-700 text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <Plus size={16} /> Agregar Sección
                     </button>
@@ -1313,13 +1310,13 @@ export default function Tareas() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <div className="planning-control-panel">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => seleccionarSemana(semanasDisponibles[indiceSemanaVisible + 1])}
                     disabled={indiceSemanaVisible < 0 || indiceSemanaVisible >= semanasDisponibles.length - 1}
-                    className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="planning-control-button"
                   >
                     ← Semana anterior
                   </button>
@@ -1327,7 +1324,7 @@ export default function Tareas() {
                     aria-label="Semana mostrada en tareas rutinarias"
                     value={semanaVisible}
                     onChange={(e) => seleccionarSemana(e.target.value)}
-                    className="min-w-56 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
+                    className="planning-control-select"
                   >
                     {semanasDisponibles.map(semana => (
                       <option key={semana} value={semana}>{semana}</option>
@@ -1337,7 +1334,7 @@ export default function Tareas() {
                     type="button"
                     onClick={() => seleccionarSemana(semanasDisponibles[indiceSemanaVisible - 1])}
                     disabled={indiceSemanaVisible <= 0}
-                    className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="planning-control-button"
                   >
                     Semana siguiente →
                   </button>
@@ -1345,7 +1342,7 @@ export default function Tareas() {
                     <button
                       type="button"
                       onClick={() => seleccionarSemana(semanaActual)}
-                      className="rounded-md px-2 py-2 text-xs font-bold text-blue-700 hover:bg-blue-50"
+                      className="planning-control-link"
                     >
                       Volver a semana actual
                     </button>
@@ -1362,13 +1359,13 @@ export default function Tareas() {
                       )}
                       disabled={!rutinasHidratadas || loading}
                       aria-pressed={edicionHistoricaActiva}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="planning-control-button planning-control-button-accent"
                     >
                       <Edit2 size={14} />
                       {edicionHistoricaActiva ? 'Cancelar edición' : 'Editar semana'}
                     </button>
                   )}
-                  <span className={`text-xs font-bold ${esSemanaActualSeleccionada ? 'text-emerald-700' : 'text-amber-700'}`}>
+                  <span className={`text-xs font-semibold ${esSemanaActualSeleccionada ? 'text-emerald-700' : 'text-slate-600'}`}>
                     {esSemanaActualSeleccionada
                       ? 'Semana actual · editable'
                       : edicionHistoricaActiva ? 'Histórico · edición' : 'Histórico · solo lectura'}
@@ -1411,7 +1408,7 @@ export default function Tareas() {
                                   {NOMBRES_TIPOS_SECCION[seccion.tipoContenido] || 'Personalizada'}
                                 </span>
                                 {puedeCrear && esSemanaActualSeleccionada && (
-                                  <button type="button" onClick={() => abrirModalEditarSeccion(seccion)} className="text-slate-400 hover:text-amber-600 transition-colors p-1 rounded hover:bg-amber-50" title="Editar sección">
+                                  <button type="button" onClick={() => abrirModalEditarSeccion(seccion)} className="text-slate-400 hover:text-blue-600 transition-colors p-1 rounded hover:bg-blue-50" title="Editar sección">
                                     <Edit2 size={14} />
                                   </button>
                                 )}
@@ -1447,7 +1444,7 @@ export default function Tareas() {
                                     <span>{item.nombre}</span>
                                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                       {puedeCrear && esSemanaActualSeleccionada && (
-                                        <button type="button" onClick={() => abrirModalEditar(seccion.id, item.id, item.nombre)} className="p-1 text-slate-400 hover:text-amber-600 rounded" title="Editar"><Edit2 size={12} /></button>
+                                        <button type="button" onClick={() => abrirModalEditar(seccion.id, item.id, item.nombre)} className="p-1 text-slate-400 hover:text-blue-600 rounded" title="Editar"><Edit2 size={12} /></button>
                                       )}
                                       {puedeEliminar && esSemanaActualSeleccionada && (
                                         <button type="button" onClick={() => eliminarItem(seccion.id, item.id)} className="p-1 text-slate-400 hover:text-rose-600 rounded" title="Eliminar"><Trash2 size={12} /></button>
@@ -1507,7 +1504,7 @@ export default function Tareas() {
                                                       <input type="text" placeholder="Mbps" className="w-full text-[9px] px-1 py-0.5 border border-slate-300 rounded text-center focus:outline-none focus:border-blue-500 bg-white" value={valoresVisibles[`${cellKey}_${plat}_subida`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, `${plat}_subida`, e.target.value)} />
                                                     </div>
                                                     <div className="flex flex-col items-center">
-                                                      <span className="text-[9px] font-bold text-amber-600 mb-0.5">Lat. (ms)</span>
+                                                      <span className="text-[9px] font-bold text-blue-700 mb-0.5">Lat. (ms)</span>
                                                       <input type="text" placeholder="Ping" className="w-full text-[9px] px-1 py-0.5 border border-slate-300 rounded text-center focus:outline-none focus:border-blue-500 bg-white" value={valoresVisibles[`${cellKey}_${plat}_ping`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, `${plat}_ping`, e.target.value)} />
                                                     </div>
                                                   </div>
@@ -1537,7 +1534,7 @@ export default function Tareas() {
                                       <div className="flex items-center justify-between">
                                         <span>{item.nombre}</span>
                                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                          {puedeCrear && esSemanaActualSeleccionada && <button type="button" onClick={() => abrirModalEditar(seccion.id, item.id, item.nombre)} className="p-1 text-slate-400 hover:text-amber-600 rounded" title="Editar"><Edit2 size={12} /></button>}
+                                          {puedeCrear && esSemanaActualSeleccionada && <button type="button" onClick={() => abrirModalEditar(seccion.id, item.id, item.nombre)} className="p-1 text-slate-400 hover:text-blue-600 rounded" title="Editar"><Edit2 size={12} /></button>}
                                           {puedeEliminar && esSemanaActualSeleccionada && <button type="button" onClick={() => eliminarItem(seccion.id, item.id)} className="p-1 text-slate-400 hover:text-rose-600 rounded" title="Eliminar"><Trash2 size={12} /></button>}
                                         </div>
                                       </div>
@@ -1631,65 +1628,65 @@ export default function Tareas() {
 
         {/* TAREAS NO RUTINARIAS */}
         {tabActiva === 'no_rutinarias' && (
-          <form onSubmit={handleGuardarNoRutinarias} onKeyDown={bloquearEnvioConEnter} className="bg-white border-x border-b border-slate-200 rounded-b-xl shadow-sm p-5 space-y-6">
-            <div className="flex justify-between items-center border-b pb-2">
-              <h2 className="text-sm font-extrabold text-amber-600 tracking-wider uppercase">II. REGISTRO DE TAREAS NO RUTINARIAS</h2>
-              <span className="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-bold">{tareasNoRutinarias.length} registradas</span>
+          <form onSubmit={handleGuardarNoRutinarias} onKeyDown={bloquearEnvioConEnter} className="planning-panel space-y-6 p-5 sm:p-6">
+            <div className="planning-section-header">
+              <h2 className="planning-section-title">Tareas no rutinarias</h2>
+              <span className="planning-count-badge">{tareasNoRutinarias.length} registradas</span>
             </div>
 
-            <div className="bg-slate-100 p-4 rounded-xl border border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div className="md:col-span-3">
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Descripción de la Tarea No Rutinaria</label>
-                <input type="text" placeholder="Ej: Mantenimiento preventivo rack de compras o cambio de cableado estructurado..." className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-amber-500 bg-white" value={nuevaTarea.descripcion} onChange={(e) => setNuevaTarea(prev => ({ ...prev, descripcion: e.target.value }))} />
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Descripción de la tarea</label>
+                <input type="text" placeholder="Ej.: Mantenimiento preventivo del rack de Compras o cambio de cableado estructurado" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-blue-500 bg-white" value={nuevaTarea.descripcion} onChange={(e) => setNuevaTarea(prev => ({ ...prev, descripcion: e.target.value }))} />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Día de Ejecución Primaria</label>
-                <select className="w-full px-2 py-2 border border-slate-300 rounded-lg bg-white uppercase font-semibold" value={nuevaTarea.diaAsignado} onChange={(e) => setNuevaTarea(prev => ({ ...prev, diaAsignado: e.target.value }))}>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Día de ejecución</label>
+                <select className="w-full px-2 py-2 border border-slate-300 rounded-lg bg-white font-semibold focus:border-blue-500" value={nuevaTarea.diaAsignado} onChange={(e) => setNuevaTarea(prev => ({ ...prev, diaAsignado: e.target.value }))}>
                   {DIAS_SEMANA.map(d => <option key={d.clave} value={d.clave}>{d.nombre}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Fecha de Inicio</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Fecha de inicio</label>
                 <input type="date" className="w-full px-2 py-1.5 border border-slate-300 rounded-lg bg-white" value={nuevaTarea.fechaInicio} onChange={(e) => setNuevaTarea(prev => ({ ...prev, fechaInicio: e.target.value }))} />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Fecha de Fin (Varianza de días)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Fecha de finalización</label>
                 <input type="date" className="w-full px-2 py-1.5 border border-slate-300 rounded-lg bg-white" value={nuevaTarea.fechaFin} onChange={(e) => setNuevaTarea(prev => ({ ...prev, fechaFin: e.target.value }))} />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Prioridad asignada</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Prioridad</label>
                 <div className="flex space-x-4 mt-1.5">
                   {['baja', 'media', 'alta'].map(p => (
                     <label key={p} className="flex items-center space-x-1 cursor-pointer capitalize font-medium">
-                      <input type="radio" name="prioridad_nr" checked={nuevaTarea.prioridad === p} onChange={() => setNuevaTarea(prev => ({ ...prev, prioridad: p }))} className="text-amber-600" />
+                      <input type="radio" name="prioridad_nr" checked={nuevaTarea.prioridad === p} onChange={() => setNuevaTarea(prev => ({ ...prev, prioridad: p }))} className="text-blue-600" />
                       <span>{p}</span>
                     </label>
                   ))}
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Personal Asignado</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Equipo asignado</label>
                 <input type="text" disabled className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-200 font-bold text-slate-500" value="SOPORTE IT" />
               </div>
 
               <div className="md:col-span-3">
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Responsable(s) específico(s)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Responsables</label>
                 <div className="flex gap-2 items-center">
-                  <select value={responsableSeleccionado} onChange={(e) => setResponsableSeleccionado(e.target.value)} className="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:border-amber-500 font-semibold">
+                  <select value={responsableSeleccionado} onChange={(e) => setResponsableSeleccionado(e.target.value)} className="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:border-blue-500 font-semibold">
                     <option value="">-- Seleccione un responsable --</option>
                     {analistasSoporte.map(p => <option key={p.id} value={p.id}>{p.nombre_completo}</option>)}
                   </select>
                   {puedeCrear && (
-                    <button type="button" onClick={agregarResponsable} className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 whitespace-nowrap"><Plus size={14} /> Agregar</button>
+                    <button type="button" onClick={agregarResponsable} className="page-action-button border border-blue-700 bg-blue-700 text-white transition-colors hover:border-blue-800 hover:bg-blue-800"><Plus size={14} /> Agregar</button>
                   )}
                 </div>
                 {analistasSoporte.length === 0 && <p className="text-[10px] text-amber-500 mt-1">⚠️ No hay analistas de soporte registrados en la Jefatura de Soporte.</p>}
                 {nuevaTarea.responsables.length > 0 && (
                   <div className="flex flex-col gap-1.5 mt-2">
                     {nuevaTarea.responsables.map((r) => (
-                      <span key={r.id} className="inline-flex items-center justify-between px-3 py-1.5 bg-amber-100 text-amber-800 border border-amber-200 rounded-md text-xs font-medium w-full max-w-xs">
+                      <span key={r.id} className="inline-flex items-center justify-between px-3 py-1.5 bg-blue-50 text-blue-800 border border-blue-200 rounded-lg text-xs font-medium w-full max-w-xs">
                         <span>{r.nombre}</span>
-                        <button type="button" onClick={() => eliminarResponsable(r.id)} className="text-amber-500 hover:text-amber-700 transition-colors ml-2"><X size={14} /></button>
+                        <button type="button" onClick={() => eliminarResponsable(r.id)} className="text-blue-500 hover:text-blue-700 transition-colors ml-2"><X size={14} /></button>
                       </span>
                     ))}
                   </div>
@@ -1698,7 +1695,7 @@ export default function Tareas() {
 
               <div className="md:col-span-3 flex justify-end pt-2">
                 {puedeCrear && (
-                  <button type="button" onClick={handleAgregarTareaNoRutinaria} className="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2 rounded-lg shadow transition-all text-xs">+ Agregar Tarea No Rutinaria</button>
+                  <button type="button" onClick={handleAgregarTareaNoRutinaria} className="page-action-button border border-blue-700 bg-blue-700 text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800"><Plus size={15} /> Agregar tarea</button>
                 )}
               </div>
             </div>
@@ -1723,8 +1720,8 @@ export default function Tareas() {
                   ) : (
                     tareasNoRutinarias.map((t) => (
                       <tr key={t.id} className="hover:bg-slate-50/60 transition-colors font-medium">
-                        <td className="p-2.5 text-slate-800 uppercase">{t.descripcion}</td>
-                        <td className="p-2.5 text-center uppercase text-slate-500 font-bold">{t.dia_asignado ? t.dia_asignado.charAt(0).toUpperCase() + t.dia_asignado.slice(1) : 'N/R'}</td>
+                        <td className="p-2.5 text-slate-800">{t.descripcion}</td>
+                        <td className="p-2.5 text-center text-slate-500 font-semibold">{t.dia_asignado ? t.dia_asignado.charAt(0).toUpperCase() + t.dia_asignado.slice(1) : 'N/R'}</td>
                         <td className="p-2.5 text-center text-slate-600">
                           {t.fecha_inicio ? new Date(t.fecha_inicio).toLocaleDateString('es-ES') : 'N/R'} 
                           al {t.fecha_fin ? new Date(t.fecha_fin).toLocaleDateString('es-ES') : 'N/R'}
@@ -1732,9 +1729,9 @@ export default function Tareas() {
                         <td className="p-2.5 text-center">
                           <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${t.prioridad === 'alta' ? 'bg-rose-100 text-rose-800' : t.prioridad === 'media' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}`}>{t.prioridad}</span>
                         </td>
-                        <td className="p-2.5 text-center uppercase text-slate-700 font-bold">
+                        <td className="p-2.5 text-center text-slate-700 font-semibold">
                           {t.responsables ? t.responsables.split(',').map((r, i) => (
-                            <span key={i} className="inline-block px-2 py-0.5 bg-amber-50 text-amber-700 rounded text-[9px] font-medium border border-amber-200 mr-1 mb-0.5">{r.trim()}</span>
+                            <span key={i} className="inline-block px-2 py-0.5 bg-blue-50 text-blue-700 rounded-md text-[10px] font-medium border border-blue-100 mr-1 mb-0.5">{r.trim()}</span>
                           )) : '-'}
                         </td>
                         <td className="p-2.5 text-center">
@@ -1748,7 +1745,7 @@ export default function Tareas() {
             </div>
 
             <div className="flex justify-end pt-3">
-              <button type="submit" disabled={loading || !rutinasHidratadas} className={`text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow-md transition-all flex items-center space-x-2 ${loading || !rutinasHidratadas ? 'bg-amber-400 cursor-not-allowed' : 'bg-amber-600 hover:bg-amber-700 active:scale-[0.98]'}`}>
+              <button type="submit" disabled={loading || !rutinasHidratadas} className="page-action-button border border-blue-700 bg-blue-700 text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50">
                 {loading ? <span>Guardando...</span> : <span>Guardar Reporte No Rutinario</span>}
               </button>
             </div>
@@ -1756,8 +1753,8 @@ export default function Tareas() {
         )}
 
         {/* Historial */}
-        <div className="mt-8 bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-          <h3 className="text-base font-bold text-slate-800 mb-4">Historial de Reportes Semanales</h3>
+        <div className="planning-panel p-5 sm:p-6">
+          <h3 className="planning-section-title mb-4">Historial de reportes semanales</h3>
           {historicoReportes.length === 0 ? (
             <div className="text-sm text-slate-400 bg-slate-50 border border-dashed border-slate-200 p-8 rounded-xl text-center">No hay registros completados guardados en esta sesión.</div>
           ) : (
@@ -1769,15 +1766,15 @@ export default function Tareas() {
                     <div>
                       <div className="flex items-center space-x-2">
                         <p className={`text-sm font-bold ${esSemanaActual ? 'text-blue-700' : 'text-slate-700'}`}>{reporte.semanaTexto}</p>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${reporte.tipoReporte === 'rutinarias' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}`}>
-                          {reporte.tipoReporte === 'rutinarias' ? 'Rutinario' : 'No Rutinario'}
+                        <span className="planning-count-badge">
+                          {reporte.tipoReporte === 'rutinarias' ? 'Rutinario' : 'No rutinario'}
                         </span>
                         {esSemanaActual && <span className="text-[10px] bg-blue-600 text-white px-2 py-0.5 rounded-full font-bold">Semana Actual</span>}
                       </div>
                       <p className="text-xs text-slate-400">Procesado a las {reporte.hora}</p>
                       {reporte.tipoReporte === 'no_rutinarias' && (
-                        <div className="mt-2 bg-amber-50/50 border border-amber-100 p-2 rounded-lg max-w-xl">
-                          <ul className="list-disc pl-4 text-[11px] text-slate-600 uppercase space-y-0.5">
+                        <div className="mt-2 bg-blue-50/70 border border-blue-100 p-2 rounded-lg max-w-xl">
+                          <ul className="list-disc pl-4 text-xs text-slate-600 space-y-0.5">
                             {reporte.tareasNoRutinarias.map((tnr, idx) => (
                               <li key={idx}><strong>[{tnr.prioridad}]</strong> {tnr.descripcion} - {tnr.dia_asignado} ({tnr.responsables || 'Soporte IT'})</li>
                             ))}
@@ -1786,11 +1783,11 @@ export default function Tareas() {
                       )}
                     </div>
                     <div className="flex items-center gap-2 self-start md:self-center">
-                      <button type="button" onClick={() => lanzarDescargaPDF(reporte)} className="text-xs font-semibold text-white bg-emerald-600 px-4 py-2 rounded-lg shadow-sm hover:bg-emerald-700 transition-colors">
+                      <button type="button" onClick={() => lanzarDescargaPDF(reporte)} className="page-action-button border border-blue-700 bg-blue-700 text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800">
                         Descargar PDF
                       </button>
                       {puedeEliminar && (
-                        <button type="button" onClick={() => handleEliminarReporte(reporte.id)} disabled={loading} className="text-xs font-semibold text-white bg-rose-600 px-4 py-2 rounded-lg shadow-sm hover:bg-rose-700 transition-colors disabled:cursor-not-allowed disabled:opacity-50">
+                        <button type="button" onClick={() => handleEliminarReporte(reporte.id)} disabled={loading} className="page-action-button border border-rose-600 bg-rose-600 text-white shadow-sm transition-colors hover:border-rose-700 hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50">
                           Eliminar
                         </button>
                       )}

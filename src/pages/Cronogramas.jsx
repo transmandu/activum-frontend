@@ -1,7 +1,7 @@
 // src/pages/Cronogramas.jsx
 import { useState, useEffect, useMemo } from 'react';
 import {
-  Plus, Calendar, Clock, ChevronRight, Search,
+  Plus, Clock, ChevronRight, Search,
   CheckCircle2, ChevronDown, FileText, AlertCircle,
   ClipboardList, X, CalendarDays, Filter, BarChart3, ListChecks,
   Edit2, Trash2
@@ -883,7 +883,7 @@ const Cronogramas = () => {
                 </div>
                 <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
                   {puedeEditar && (
-                    <button onClick={() => abrirModalEditar(cronograma)} className="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors">
+                    <button onClick={() => abrirModalEditar(cronograma)} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
                       <Edit2 size={15} />
                     </button>
                   )}
@@ -1255,36 +1255,32 @@ const Cronogramas = () => {
   // ============================================================
   return (
     <div className="space-y-6 text-left">
-      <section className="flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm md:flex-row md:items-center md:justify-between sm:p-6">
+      <header className="page-header planning-page-header">
         <div>
-          <div className="mb-1.5 flex items-center gap-2">
-            <Calendar className="text-blue-700" size={16} />
-            <p className="m-0 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Planificación · Mantenimiento</p>
-          </div>
-          <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Cronogramas de mantenimiento</h1>
-          <p className="mb-0 mt-1.5 text-xs leading-5 text-slate-500 sm:text-sm">
+          <h1 className="page-header-title">Cronogramas de mantenimiento</h1>
+          <p className="page-header-description">
             Programa inspecciones de infraestructura, mantenimiento preventivo y soporte técnico.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 md:justify-end">
-          <div role="group" aria-label="Cambiar vista del cronograma" className="flex rounded-xl border border-slate-200 bg-slate-50 p-1">
-            <button type="button" aria-pressed={vistaActual === 'semanal'} onClick={() => setVistaActual('semanal')} className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${vistaActual === 'semanal' ? 'bg-white text-blue-800 shadow-sm ring-1 ring-slate-200' : 'text-slate-500 hover:text-slate-800'}`}>
+        <div className="page-header-actions">
+          <div role="group" aria-label="Cambiar vista del cronograma" className="planning-tabs">
+            <button type="button" aria-pressed={vistaActual === 'semanal'} onClick={() => setVistaActual('semanal')} className="planning-tab-button">
               <BarChart3 size={14} className="inline mr-1" /> Vista Semanal
             </button>
-            <button type="button" aria-pressed={vistaActual === 'departamental'} onClick={() => setVistaActual('departamental')} className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${vistaActual === 'departamental' ? 'bg-white text-blue-800 shadow-sm ring-1 ring-slate-200' : 'text-slate-500 hover:text-slate-800'}`}>
+            <button type="button" aria-pressed={vistaActual === 'departamental'} onClick={() => setVistaActual('departamental')} className="planning-tab-button">
               <ListChecks size={14} className="inline mr-1" /> Por Departamentos
             </button>
           </div>
-          <button type="button" onClick={() => setIsHistoryOpen(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-            <Clock size={15} className="text-slate-500" /> Ver Historial
+          <button type="button" onClick={() => setIsHistoryOpen(true)} className="page-action-button border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+            <Clock size={15} className="text-slate-500" /> Ver historial
           </button>
           {puedeCrear && (
-            <button type="button" onClick={abrirModalCrear} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-blue-700 bg-blue-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-              <Plus size={15} /> Crear Planificación
+            <button type="button" onClick={abrirModalCrear} className="page-action-button border border-blue-700 bg-blue-700 text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+              <Plus size={15} /> Crear planificación
             </button>
           )}
         </div>
-      </section>
+      </header>
 
       {noHayDepartamentos && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-amber-700 text-sm flex items-center gap-3">

@@ -394,6 +394,159 @@ a {
   font-size: 0.8125rem;
 }
 
+.workspace-content .page-header-description {
+  max-width: 42rem;
+  margin: 0.375rem 0 0;
+  color: var(--app-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.workspace-content .planning-tabs {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--app-line);
+  border-radius: 0.875rem;
+  background: var(--app-canvas);
+}
+
+.workspace-content .planning-tab-button {
+  display: inline-flex;
+  min-height: 2.375rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.625rem;
+  background: transparent;
+  color: var(--app-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.workspace-content .planning-tab-button[aria-pressed="true"] {
+  border-color: var(--app-line);
+  background: var(--app-surface);
+  color: var(--color-blue-800);
+  box-shadow: var(--shadow-sm);
+}
+
+.workspace-content .planning-tab-button:not([aria-pressed="true"]):hover {
+  color: var(--app-ink);
+}
+
+.workspace-content .planning-week-badge,
+.workspace-content .planning-count-badge {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--color-blue-200);
+  border-radius: 999px;
+  background: var(--color-blue-50);
+  color: var(--color-blue-800);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+}
+
+.workspace-content .planning-panel {
+  min-width: 0;
+  border: 1px solid var(--app-line);
+  border-radius: 1rem;
+  background: var(--app-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.workspace-content .planning-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--app-line);
+}
+
+.workspace-content .planning-section-title {
+  color: var(--app-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.workspace-content .planning-control-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  border: 1px solid var(--app-line);
+  border-radius: 0.875rem;
+  background: var(--app-canvas);
+}
+
+.workspace-content .planning-control-button,
+.workspace-content .planning-control-select,
+.workspace-content .planning-control-link {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--app-line);
+  border-radius: 0.75rem;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.workspace-content .planning-control-button:hover:not(:disabled),
+.workspace-content .planning-control-select:hover {
+  border-color: var(--color-blue-200);
+  background: var(--color-blue-50);
+}
+
+.workspace-content .planning-control-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.workspace-content .planning-control-button-accent {
+  border-color: var(--color-blue-200);
+  color: var(--color-blue-800);
+}
+
+.workspace-content .planning-control-link {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-blue-700);
+}
+
+.workspace-content .planning-control-link:hover {
+  background: var(--color-blue-50);
+}
+
+.workspace-content .planning-control-select {
+  min-width: 14rem;
+  cursor: pointer;
+}
+
 @media (min-width: 40rem) {
   .workspace-content .page-header {
     flex-direction: row;
@@ -403,6 +556,37 @@ a {
   .workspace-content .page-header-actions {
     width: auto;
     justify-content: flex-end;
+  }
+}
+
+@media (max-width: 40rem) {
+  .workspace-content .planning-tabs {
+    width: 100%;
+  }
+
+  .workspace-content .planning-tab-button {
+    flex: 1;
+    white-space: normal;
+  }
+
+  .workspace-content .planning-control-panel > div {
+    width: 100%;
+  }
+
+  .workspace-content .planning-control-select {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 80rem) {
+  .workspace-content .planning-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .workspace-content .planning-page-header .page-header-actions {
+    width: 100%;
+    justify-content: flex-start;
   }
 }
 
