@@ -50,17 +50,23 @@ function RutaProtegida({ permiso, children }) {
   }
 
   if (permissionsError) {
+    const tone = permissionsError.retryable
+      ? 'border-amber-200 bg-amber-50'
+      : 'border-rose-200 bg-rose-50';
+
     return (
-      <section role="alert" className="mx-auto mt-12 max-w-lg rounded-xl border border-amber-200 bg-amber-50 p-6 text-center">
-        <h1 className="text-lg font-semibold text-slate-800">No se pudo verificar el acceso</h1>
-        <p className="mt-2 text-sm text-slate-600">{permissionsError}</p>
-        <button
-          type="button"
-          onClick={cargarPermisosUsuario}
-          className="mt-4 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-        >
-          Reintentar
-        </button>
+      <section role="alert" className={`mx-auto mt-12 max-w-lg rounded-xl border p-6 text-center ${tone}`}>
+        <h1 className="text-lg font-semibold text-slate-800">{permissionsError.title}</h1>
+        <p className="mt-2 text-sm text-slate-600">{permissionsError.message}</p>
+        {permissionsError.retryable && (
+          <button
+            type="button"
+            onClick={cargarPermisosUsuario}
+            className="mt-4 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          >
+            Reintentar
+          </button>
+        )}
       </section>
     );
   }

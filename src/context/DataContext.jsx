@@ -8,6 +8,7 @@ import { createCatalogOperations } from './data/catalogOperations';
 import { createAdministrationOperations } from './data/administrationOperations';
 import { createProfileOperations } from './data/profileOperations';
 import { createInventoryOperations } from './data/inventoryOperations';
+import { describeApiError } from '../utils/apiError';
 
 const DataContext = createContext();
 
@@ -204,7 +205,7 @@ export const DataProvider = ({ children }) => {
           }
         } catch (error) {
           console.error(' Error cargando datos iniciales:', error);
-          setErrorGlobal('No se pudieron cargar algunos datos. Verifique su conexión al servidor.');
+          setErrorGlobal(describeApiError(error));
         } finally {
           setLoading(false);
           setCargaInicialCompleta(true);
@@ -257,11 +258,16 @@ export const DataProvider = ({ children }) => {
       const fallos = resultados.filter((resultado) => resultado.status === 'rejected');
       if (fallos.length > 0) {
         fallos.forEach((fallo) => console.error('Error cargando datos autorizados:', fallo.reason));
-        setErrorGlobal('No se pudieron cargar algunos datos. Verifique su conexión al servidor.');
+        const errores = fallos.map((fallo) => describeApiError(fallo.reason));
+        setErrorGlobal({
+          title: errores[0].title,
+          message: [...new Set(errores.map((error) => error.message))].join(' '),
+          retryable: errores.some((error) => error.retryable),
+        });
       }
     } catch (error) {
       console.error(' Error cargando datos:', error);
-      setErrorGlobal('No se pudieron cargar algunos datos. Verifique su conexión al servidor.');
+      setErrorGlobal(describeApiError(error));
     } finally {
       setLoading(false);
     }
@@ -355,10 +361,15 @@ export const DataProvider = ({ children }) => {
     } catch (error) {
       console.error(' Error cargando permisos del usuario:', error);
       setUserPermissions([]);
-      setPermissionsError('No fue posible verificar tus permisos. Intenta nuevamente.');
+      setPermissionsError(describeApiError(error));
       setPermissionsLoaded(true);
       return null;
     }
+  };
+
+  const reintentarCargaInicial = () => {
+    setErrorGlobal(null);
+    setCargaInicialCompleta(false);
   };
 
   // ============================================================
@@ -383,8 +394,8 @@ export const DataProvider = ({ children }) => {
     
     return { exito: true };
   } catch (error) {
-    const mensaje = error.response?.data?.message || 'Credenciales incorrectas';
-    return { exito: false, mensaje };
+    const { message } = describeApiError(error, { login: true });
+    return { exito: false, mensaje: message };
   }
  };
 
@@ -499,6 +510,7 @@ export const DataProvider = ({ children }) => {
     cerrarSesion,
     cargarDatosIniciales,
     cargarPermisosUsuario,
+    reintentarCargaInicial,
     cargarUsuarios,
     cargarRoles,
     cargarModelos,
