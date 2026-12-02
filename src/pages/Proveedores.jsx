@@ -1,9 +1,10 @@
 // src/pages/Proveedores.jsx
 import { useState } from 'react';
-import { Plus, Building2, Phone, Mail, Search, Filter, Edit2, Trash2 } from 'lucide-react';
+import { Plus, Building2, Phone, Mail, Search, Filter, Edit2, Trash2, AlertCircle } from 'lucide-react';
 import ModalProveedor from '../components/modals/ModalProveedor';
 import { useData } from '../context/DataContext';
 import LoadingState from '../components/common/LoadingState';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 
 const Proveedores = () => {
   const { 
@@ -21,8 +22,11 @@ const Proveedores = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [proveedorAEditar, setProveedorAEditar] = useState(null);
+  const [proveedorAEliminar, setProveedorAEliminar] = useState(null);
+  const [eliminandoProveedor, setEliminandoProveedor] = useState(false);
   const [busqueda, setBusqueda] = useState('');
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState('');
+  const [mensaje, setMensaje] = useState(null);
 
   const dataProveedores = Array.isArray(proveedores) ? proveedores : [];
 
@@ -33,16 +37,22 @@ const Proveedores = () => {
       await actualizarProveedor(proveedor.codigo, { ...proveedor, estado: nuevoEstado });
     } catch (error) {
       console.error('Error actualizando estado:', error);
+      setMensaje({ tipo: 'error', texto: error.response?.data?.message || 'No se pudo actualizar el estado del proveedor.' });
     }
   };
 
-  const handleEliminar = async (proveedor) => {
-    if (!window.confirm(`¿Está seguro de eliminar el proveedor "${proveedor.nombre}"? Esta acción no se puede deshacer.`)) return;
+  const handleEliminar = async () => {
+    if (!proveedorAEliminar) return;
+    setEliminandoProveedor(true);
     try {
-      await eliminarProveedor(proveedor.codigo);
+      await eliminarProveedor(proveedorAEliminar.codigo);
+      setMensaje({ tipo: 'success', texto: 'Proveedor eliminado.' });
     } catch (error) {
       console.error('Error eliminando proveedor:', error);
-      alert('Ocurrió un error al eliminar el proveedor.');
+      setMensaje({ tipo: 'error', texto: error.response?.data?.message || 'No se pudo eliminar el proveedor.' });
+    } finally {
+      setProveedorAEliminar(null);
+      setEliminandoProveedor(false);
     }
   };
 
@@ -81,103 +91,161 @@ const Proveedores = () => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Cabecera */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h3 className="text-xl font-bold text-slate-800 m-0">Directorio de Proveedores</h3>
+    <div className="space-y-6 text-left">
+      <header className="page-header">
+        <h1 className="page-header-title">Proveedores</h1>
+        <div className="page-header-actions">
+          {puedeCrear && (
+            <button type="button" onClick={() => setIsModalOpen(true)} className="page-action-button border border-blue-700 bg-blue-700 text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+              <Plus size={16} /> Nuevo proveedor
+            </button>
+          )}
         </div>
-        {/* ✅ BOTÓN "Nuevo Proveedor" - solo si tiene permiso */}
-        {puedeCrear && (
-          <button onClick={() => setIsModalOpen(true)} className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg shadow-md shadow-blue-600/10 transition-all border-0 cursor-pointer">
-            <Plus size={18} /> Nuevo Proveedor
-          </button>
-        )}
-      </div>
+      </header>
+
+      {mensaje && (
+        <div
+          role={mensaje.tipo === 'error' ? 'alert' : 'status'}
+          className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm ${
+            mensaje.tipo === 'error'
+              ? 'border-rose-200 bg-rose-50 text-rose-700'
+              : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+          }`}
+        >
+          <AlertCircle size={16} aria-hidden="true" />
+          <span>{mensaje.texto}</span>
+        </div>
+      )}
 
       {/* Filtros */}
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="relative w-full md:w-96">
-          <Search className="absolute left-3 top-2.5 text-slate-400" size={18} />
-          <input type="text" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por nombre, RIF, especialidad, tipo o contacto..." className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-solid border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:bg-white transition-colors" />
+      <section aria-label="Filtros de proveedores" className="operation-filter-panel flex flex-wrap items-center gap-3">
+        <div className="relative min-w-[220px] flex-1 sm:max-w-sm">
+          <Search aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+          <input
+            type="search"
+            aria-label="Buscar proveedores"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            placeholder="Buscar por nombre, RIF o contacto"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+          />
         </div>
-        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 bg-slate-50 border border-solid border-slate-200 px-3 py-2 rounded-lg">
-            <Filter size={14} /> <span>Filtrar por:</span>
-          </div>
-          <select value={categoriaSeleccionada} onChange={(e) => setCategoriaSeleccionada(e.target.value)} className="bg-white border border-slate-200 text-sm rounded-lg px-3 py-2 text-slate-600 focus:outline-none focus:border-blue-500 cursor-pointer font-medium">
-            <option value="">Todas las Especialidades</option>
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+          <label htmlFor="proveedor-especialidad" className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+            <Filter size={14} aria-hidden="true" /> Especialidad
+          </label>
+          <select
+            id="proveedor-especialidad"
+            value={categoriaSeleccionada}
+            onChange={(e) => setCategoriaSeleccionada(e.target.value)}
+            className="min-h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 sm:w-auto"
+          >
+            <option value="">Todas</option>
             {especialidadesDisponibles.map(esp => <option key={esp} value={esp}>{esp}</option>)}
           </select>
         </div>
-      </div>
+      </section>
 
       {/* Grid de tarjetas */}
       {proveedoresFiltrados.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {proveedoresFiltrados.map((prov) => {
             const isInactive = prov.estado === "Inactivo";
             return (
-              <div key={prov.codigo} className={`bg-white border border-slate-200 rounded-xl shadow-sm p-5 hover:shadow-md transition-all relative overflow-hidden group text-left ${isInactive ? 'opacity-70 bg-slate-50/50' : ''}`}>
+              <article key={prov.codigo} className={`relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition-shadow hover:shadow-md ${isInactive ? 'bg-slate-50/70' : ''}`}>
                 <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className={`p-2.5 bg-slate-50 border border-slate-100 text-slate-600 rounded-xl transition-colors ${isInactive ? '' : 'group-hover:border-blue-200 group-hover:bg-blue-50/30'}`}>
-                      <Building2 size={22} />
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className={`flex shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 p-2.5 text-blue-700 ${isInactive ? 'opacity-70' : ''}`}>
+                      <Building2 size={20} />
                     </div>
-                    <div>
-                      <h4 className={`text-base font-bold m-0 leading-tight ${isInactive ? 'text-slate-500 line-through' : 'text-slate-800'}`}>{prov.nombre}</h4>
-                      <span className="text-[11px] font-bold text-blue-600 uppercase tracking-wider bg-blue-50/60 border border-blue-100 px-2 py-0.5 rounded-md inline-block mt-1">{prov.rif}</span>
-                      <span className={`ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full border ${getTipoBadge(prov.tipo)}`}>
-                        {prov.tipo || 'Sin clasificar'}
-                      </span>
+                    <div className="min-w-0">
+                      <h2 className={`m-0 truncate text-sm font-semibold ${isInactive ? 'text-slate-500' : 'text-slate-800'}`}>{prov.nombre}</h2>
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <span className="inline-block rounded-md border border-blue-100 bg-blue-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-blue-800">{prov.rif}</span>
+                        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getTipoBadge(prov.tipo)}`}>
+                          {prov.tipo || 'Sin clasificar'}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex gap-1">
-                    {/* ✅ BOTÓN EDITAR - solo si tiene permiso */}
+                  <div className="flex shrink-0 items-center gap-1">
                     {puedeEditar && (
-                      <button onClick={() => abrirEditar(prov)} className="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors" title="Editar proveedor">
-                        <Edit2 size={15} />
+                      <button
+                        type="button"
+                        onClick={() => abrirEditar(prov)}
+                        aria-label={`Editar proveedor ${prov.nombre}`}
+                        className="page-action-button page-action-icon-button border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                      >
+                        <Edit2 size={16} />
                       </button>
                     )}
-                    {/* ✅ BOTÓN ELIMINAR - solo si tiene permiso */}
                     {puedeEliminar && (
-                      <button onClick={() => handleEliminar(prov)} className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Eliminar proveedor">
-                        <Trash2 size={15} />
+                      <button
+                        type="button"
+                        onClick={() => setProveedorAEliminar(prov)}
+                        aria-label={`Eliminar proveedor ${prov.nombre}`}
+                        className="page-action-button page-action-icon-button border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+                      >
+                        <Trash2 size={16} />
                       </button>
                     )}
-                    {/* ✅ TOGGLE DE ESTADO - solo si tiene permiso de editar */}
                     {puedeEditar && (
-                      <button onClick={() => toggleEstadoProveedor(prov)} className={`px-2.5 py-0.5 text-xs font-bold rounded-full border cursor-pointer transition-colors ${prov.estado === 'Activo' ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}`}>
+                      <button
+                        type="button"
+                        onClick={() => toggleEstadoProveedor(prov)}
+                        aria-label={`Cambiar estado de ${prov.nombre}`}
+                        aria-pressed={prov.estado === 'Activo'}
+                        className={`min-h-10 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${prov.estado === 'Activo' ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                      >
                         {prov.estado || 'Activo'}
                       </button>
                     )}
                   </div>
                 </div>
 
-                <hr className="border-slate-100 my-4 border-0 border-b" />
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between items-center"><span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Especialidad:</span><span className="font-bold text-slate-700 text-xs">{prov.categoria}</span></div>
-                  <div className="flex justify-between items-center"><span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Contacto:</span><span className="font-semibold text-slate-600 text-xs">{prov.contacto}</span></div>
+                <div className="my-4 space-y-2 border-y border-slate-100 py-4 text-sm">
+                  <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+                    <span className="text-xs font-medium text-slate-500">Especialidad</span>
+                    <span className="text-right text-xs font-semibold text-slate-700">{prov.categoria || '—'}</span>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+                    <span className="text-xs font-medium text-slate-500">Contacto</span>
+                    <span className="text-right text-xs font-semibold text-slate-700">{prov.contacto || '—'}</span>
+                  </div>
                 </div>
 
-                <hr className="border-slate-100 my-4 border-0 border-b-dashed" />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-medium text-slate-500">
-                  <div className="flex items-center gap-2 bg-slate-50 border border-slate-100 rounded-lg p-2"><Phone size={14} className="text-slate-400" /><span className="truncate">{prov.telefono}</span></div>
-                  <div className="flex items-center gap-2 bg-slate-50 border border-slate-100 rounded-lg p-2"><Mail size={14} className="text-slate-400" /><span className="truncate underline cursor-pointer hover:text-blue-600">{prov.correo}</span></div>
+                <div className="grid grid-cols-1 gap-2 text-xs font-medium text-slate-600 sm:grid-cols-2">
+                  <div className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                    <Phone size={14} className="shrink-0 text-slate-400" aria-hidden="true" />
+                    <span className="truncate">{prov.telefono || '—'}</span>
+                  </div>
+                  <div className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                    <Mail size={14} className="shrink-0 text-slate-400" aria-hidden="true" />
+                    <span className="truncate">{prov.correo || '—'}</span>
+                  </div>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
       ) : !cargaInicialCompleta ? (
-        <LoadingState label="Cargando proveedores..." className="min-h-[12rem] rounded-xl border border-slate-200 bg-white" />
+        <LoadingState label="Cargando proveedores..." className="min-h-[12rem] rounded-2xl border border-slate-200 bg-white" />
       ) : (
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center text-sm text-slate-400 font-medium">
-          No se encontraron aliados comerciales o proveedores con los filtros seleccionados.
+        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-500 shadow-sm">
+          No hay proveedores que coincidan con los filtros.
         </div>
       )}
 
       <ModalProveedor isOpen={isModalOpen} onClose={cerrarModal} proveedorAEditar={proveedorAEditar} />
+      <ConfirmDialog
+        isOpen={Boolean(proveedorAEliminar)}
+        title="Eliminar proveedor"
+        message={`¿Eliminar a ${proveedorAEliminar?.nombre}? Esta acción no se puede deshacer.`}
+        confirmLabel="Eliminar"
+        isPending={eliminandoProveedor}
+        onCancel={() => setProveedorAEliminar(null)}
+        onConfirm={handleEliminar}
+      />
     </div>
   );
 };

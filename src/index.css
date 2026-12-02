@@ -614,6 +614,52 @@ a {
   text-transform: uppercase;
 }
 
+.workspace-content .report-download-grid > div {
+  border-color: var(--app-line);
+  border-radius: 1rem;
+  background-color: var(--app-surface);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 150ms ease;
+}
+
+.workspace-content .report-download-grid > div:hover {
+  box-shadow: var(--shadow-md);
+  transform: none;
+}
+
+.workspace-content .report-download-grid > div > div:first-child > div:first-child {
+  border-radius: 0.75rem;
+  background-color: var(--color-blue-50);
+  color: var(--color-blue-700);
+}
+
+.workspace-content .report-download-grid > div > div:last-child {
+  margin-top: auto;
+}
+
+.workspace-content .report-download-grid > div > div:last-child > button {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5625rem 0.875rem;
+  border: 1px solid var(--app-line);
+  border-radius: 0.75rem;
+  background-color: var(--app-surface);
+  color: var(--app-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.workspace-content .report-download-grid > div > div:last-child > button:hover {
+  border-color: var(--color-blue-200);
+  background-color: var(--color-blue-50);
+  color: var(--color-blue-800);
+}
+
 @layer components {
   .login-brand-panel {
     background:

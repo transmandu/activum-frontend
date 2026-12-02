@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { X, Building2, CreditCard, Briefcase, User, Phone, Mail, AlertCircle, Loader2, Globe, Trash2 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
+import ConfirmDialog from '../common/ConfirmDialog';
 import {
   validarEmail,
   validarTelefono,
@@ -17,6 +18,7 @@ const ModalProveedor = ({ isOpen, onClose, proveedorAEditar = null }) => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [confirmarEliminacion, setConfirmarEliminacion] = useState(false);
 
   const [formData, setFormData] = useState({
     nombre: '',
@@ -93,6 +95,7 @@ const ModalProveedor = ({ isOpen, onClose, proveedorAEditar = null }) => {
     }
     setErrors({});
     setErrorMsg('');
+    setConfirmarEliminacion(false);
   }, [proveedorAEditar, isOpen]);
 
   if (!isOpen) return null;
@@ -227,24 +230,27 @@ const ModalProveedor = ({ isOpen, onClose, proveedorAEditar = null }) => {
       onClose();
     } catch (error) {
       console.error('Error guardando proveedor:', error);
-      alert('Ocurrió un error al guardar el proveedor. Intente de nuevo.');
+      setErrorMsg(error.response?.data?.message || 'No se pudo guardar el proveedor. Intente de nuevo.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   // ===== ELIMINAR =====
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!proveedorAEditar) return;
-    if (!window.confirm(`¿Está seguro de eliminar el proveedor "${proveedorAEditar.nombre}"? Esta acción no se puede deshacer.`)) return;
+    setConfirmarEliminacion(true);
+  };
 
+  const confirmarEliminar = async () => {
     setIsDeleting(true);
     try {
       await eliminarProveedor(proveedorAEditar.codigo);
       onClose();
     } catch (error) {
       console.error('Error eliminando proveedor:', error);
-      alert('Ocurrió un error al eliminar el proveedor.');
+      setConfirmarEliminacion(false);
+      setErrorMsg(error.response?.data?.message || 'No se pudo eliminar el proveedor.');
     } finally {
       setIsDeleting(false);
     }
@@ -457,7 +463,7 @@ const ModalProveedor = ({ isOpen, onClose, proveedorAEditar = null }) => {
           </div>
 
           {errorMsg && (
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 flex items-center gap-2">
+            <div role="alert" className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 flex items-center gap-2">
               <AlertCircle size={14} />
               {errorMsg}
             </div>
@@ -495,6 +501,15 @@ const ModalProveedor = ({ isOpen, onClose, proveedorAEditar = null }) => {
           </div>
         </form>
       </div>
+      <ConfirmDialog
+        isOpen={confirmarEliminacion}
+        title="Eliminar proveedor"
+        message={`¿Eliminar a ${proveedorAEditar?.nombre}? Esta acción no se puede deshacer.`}
+        confirmLabel="Eliminar"
+        isPending={isDeleting}
+        onCancel={() => setConfirmarEliminacion(false)}
+        onConfirm={confirmarEliminar}
+      />
     </div>
   );
 };

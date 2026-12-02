@@ -118,6 +118,7 @@ const Reportes = () => {
   // ============================================================
   const [busqueda, setBusqueda] = useState('');
   const [filtroTipo, setFiltroTipo] = useState('');
+  const [mensajeExportacion, setMensajeExportacion] = useState('');
 
   // ============================================================
   // ESTADO PARA PAGINACIÓN DE AUDITORÍA
@@ -242,9 +243,10 @@ const Reportes = () => {
   // ============================================================
   const exportarExcelApartado = (titulo, dataset, mapeoColumnas) => {
     if (!dataset || dataset.length === 0) {
-      alert(`No hay registros en "${titulo}" para exportar.`);
+      setMensajeExportacion(`No hay registros en "${titulo}" para exportar.`);
       return;
     }
+    setMensajeExportacion('');
     const dataAcondicionada = dataset.map(mapeoColumnas);
     const hoja = XLSX.utils.json_to_sheet(dataAcondicionada);
     const libro = XLSX.utils.book_new();
@@ -254,9 +256,10 @@ const Reportes = () => {
 
   const exportarPDFApartado = (titulo, cabeceras, filas, mapeoExtra = null) => {
     if (!filas || filas.length === 0) {
-      alert(`No hay registros en "${titulo}" para generar el PDF.`);
+      setMensajeExportacion(`No hay registros en "${titulo}" para generar el PDF.`);
       return;
     }
+    setMensajeExportacion('');
 
     const doc = new jsPDF({ orientation: 'landscape' });
     const pageWidth = doc.internal.pageSize.getWidth();
@@ -297,61 +300,49 @@ const Reportes = () => {
   // RENDERIZADO
   // ============================================================
   return (
-    <div className="space-y-6 text-left antialiased">
-      {/* CABECERA */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-blue-100">
-          <div className="absolute inset-8 rounded-full border border-blue-100/80" />
-          <div className="absolute inset-16 rounded-full border border-blue-100/70" />
-        </div>
-        <div className="relative z-10 flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
-            <Database size={20} />
-          </div>
-          <div>
-            <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Reportes</h1>
-            <p className="mb-0 mt-1.5 max-w-2xl text-xs leading-5 text-slate-500 sm:text-sm">
-              Descarga informes en Excel o PDF.
-            </p>
-          </div>
-        </div>
-      </section>
+    <div className="space-y-6 text-left">
+      <header className="page-header">
+        <h1 className="page-header-title">Reportes</h1>
+      </header>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border-l-4 border-l-blue-500 border border-slate-200 p-6 flex items-center justify-between">
-          <div>
-            <span className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-1"><Database size={12} /> Activos registrados</span>
-            <p className="mt-1 text-2xl font-semibold text-slate-800 tabular-nums">{totalActivos}</p>
+      <div className="operation-stats-grid">
+        <article className="operation-stat-card">
+          <div className="min-w-0">
+            <span className="operation-stat-label flex items-center gap-1"><Database size={12} aria-hidden="true" /> Activos registrados</span>
+            <p className="operation-stat-value mt-1">{totalActivos}</p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform"><Layers size={24} /></div>
-        </div>
-        <div className="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border-l-4 border-l-emerald-500 border border-slate-200 p-6 flex items-center justify-between">
-          <div>
-            <span className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-1"><Activity size={12} /> Disponibilidad</span>
-            <p className="mt-1 text-2xl font-semibold text-emerald-600 tabular-nums">{saludActivos}%</p>
+          <div className="operation-stat-icon bg-blue-50 text-blue-700"><Layers size={22} aria-hidden="true" /></div>
+        </article>
+        <article className="operation-stat-card">
+          <div className="min-w-0">
+            <span className="operation-stat-label flex items-center gap-1"><Activity size={12} aria-hidden="true" /> Disponibilidad</span>
+            <p className="operation-stat-value mt-1">{saludActivos}%</p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform"><ShieldCheck size={24} /></div>
-        </div>
-        <div className="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border-l-4 border-l-rose-500 border border-slate-200 p-6 flex items-center justify-between">
-          <div>
-            <span className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-1"><Trash2 size={12} /> Bajas</span>
-            <p className="mt-1 text-2xl font-semibold text-rose-600 tabular-nums">{desincorporaciones.length}</p>
+          <div className="operation-stat-icon bg-blue-50 text-blue-700"><ShieldCheck size={22} aria-hidden="true" /></div>
+        </article>
+        <article className="operation-stat-card">
+          <div className="min-w-0">
+            <span className="operation-stat-label flex items-center gap-1"><Trash2 size={12} aria-hidden="true" /> Bajas</span>
+            <p className="operation-stat-value mt-1">{desincorporaciones.length}</p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center group-hover:scale-110 transition-transform"><Trash2 size={24} /></div>
-        </div>
+          <div className="operation-stat-icon bg-blue-50 text-blue-700"><Trash2 size={22} aria-hidden="true" /></div>
+        </article>
       </div>
 
       {/* CENTRO DE DESCARGAS */}
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-            <Download size={14} /> Descargas
-          </h3>
-          <span className="h-px bg-slate-200 flex-1 ml-4"></span>
-        </div>
+        <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-slate-800">
+          <Download size={16} className="text-blue-700" aria-hidden="true" /> Descargas
+        </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {mensajeExportacion && (
+          <p role="status" className="m-0 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            {mensajeExportacion}
+          </p>
+        )}
+
+        <div className="report-download-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {/* 1. ACTIVOS I.T. */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col transition-all hover:shadow-lg hover:-translate-y-0.5 group">
             <div className="flex items-center gap-3 mb-4">
@@ -494,75 +485,91 @@ const Reportes = () => {
         </div>
       </div>
 
-      {/* TABLA DE AUDITORÍA CON PAGINACIÓN */}
-      <div className="bg-white rounded-2xl shadow-lg border border-slate-200/80 overflow-hidden">
-        <div className="p-5 bg-linear-to-r from-slate-50 to-white border-b border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <h4 className="text-sm font-black text-slate-800 uppercase flex items-center gap-2"><Activity size={16} className="text-blue-500" /> Historial de Auditoría General</h4>
-            <p className="text-xs text-slate-500 mt-0.5">Línea de tiempo unificada de todos los movimientos del sistema</p>
+      <section aria-label="Auditoría" className="space-y-4">
+        <div>
+          <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-slate-800">
+            <Activity size={16} className="text-blue-700" aria-hidden="true" /> Auditoría
+          </h2>
+          <p className="mb-0 mt-1 text-xs text-slate-500">Registros de actividad del sistema.</p>
+        </div>
+
+        <div aria-label="Filtros de auditoría" className="operation-filter-panel flex flex-wrap items-center gap-3">
+          <div className="relative min-w-[220px] flex-1 sm:max-w-sm">
+            <Search aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+            <input
+              type="search"
+              aria-label="Buscar en la auditoría"
+              placeholder="Buscar registros"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+            />
           </div>
-          <div className="flex gap-3">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
-              <input type="text" placeholder="Filtrar registros..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} className="pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white w-48 md:w-56" />
-            </div>
-            <select value={filtroTipo} onChange={(e) => setFiltroTipo(e.target.value)} className="px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-              <option value="">Todos los eventos</option>
-              <option value="Alta Inventario">Activos</option>
-              <option value="Asignación">Asignaciones</option>
-              <option value="Mantenimiento">Cronogramas</option>
-              <option value="Tarea">Tareas</option>
-              <option value="Órdenes de Salida">Órdenes</option>
-              <option value="Proveedores C.A.">Proveedores</option>
-              <option value="Desincorporación">Desincorporaciones</option>
-            </select>
+          <label htmlFor="auditoria-tipo" className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+            <Filter size={14} aria-hidden="true" /> Tipo
+          </label>
+          <select
+            id="auditoria-tipo"
+            value={filtroTipo}
+            onChange={(e) => setFiltroTipo(e.target.value)}
+            className="min-h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 sm:w-auto"
+          >
+            <option value="">Todos</option>
+            <option value="Alta Inventario">Activos</option>
+            <option value="Asignación">Asignaciones</option>
+            <option value="Mantenimiento">Cronogramas</option>
+            <option value="Tarea">Tareas</option>
+            <option value="Órdenes de Salida">Órdenes</option>
+            <option value="Proveedores C.A.">Proveedores</option>
+            <option value="Desincorporación">Desincorporaciones</option>
+          </select>
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[48rem]">
+              <thead className="bg-slate-50">
+                <tr className="text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                  <th className="p-3 pl-5 text-left">Código Log</th>
+                  <th className="p-3 text-left">Activo</th>
+                  <th className="p-3 text-left">Evento</th>
+                  <th className="p-3 text-left">Detalles</th>
+                  <th className="p-3 text-center w-28">Fecha</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-sm">
+                {registrosPaginados.length > 0 ? (
+                  registrosPaginados.map((reg, idx) => (
+                    <tr key={idx} className="hover:bg-slate-50/80 transition-colors group">
+                      <td className="p-3 pl-5 text-xs font-mono font-bold text-slate-600">{reg.id}</td>
+                      <td className="p-3 text-xs font-semibold text-slate-700">{reg.equipo}</td>
+                      <td className="p-3 text-xs"><span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">{reg.tipo}</span></td>
+                      <td className="p-3 text-xs text-slate-500 max-w-md truncate">{reg.detalles}</td>
+                      <td className="p-3 text-xs text-center text-slate-500 whitespace-nowrap">{reg.fecha}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <TableEmptyState
+                    colSpan="5"
+                    emptyMessage="No hay registros que coincidan con los filtros."
+                    className="p-8 text-center text-sm text-slate-400"
+                  />
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <Paginacion
+            currentPage={paginaActual}
+            totalPages={totalPaginas}
+            onPageChange={setPaginaActual}
+          />
+
+          <div className="border-t border-slate-200 bg-slate-50/70 p-3 text-right text-xs text-slate-500">
+            Mostrando {registrosPaginados.length} de {registrosFiltrados.length} registros
           </div>
         </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-slate-100/70">
-              <tr className="text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
-                <th className="p-3 pl-5 text-left">Código Log</th>
-                <th className="p-3 text-left">Activo</th>
-                <th className="p-3 text-left">Evento</th>
-                <th className="p-3 text-left">Detalles</th>
-                <th className="p-3 text-center w-28">Fecha</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
-              {registrosPaginados.length > 0 ? (
-                registrosPaginados.map((reg, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/80 transition-colors group">
-                    <td className="p-3 pl-5 text-xs font-mono font-bold text-slate-600">{reg.id}</td>
-                    <td className="p-3 text-xs font-semibold text-slate-700">{reg.equipo}</td>
-                    <td className="p-3 text-xs"><span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">{reg.tipo}</span></td>
-                    <td className="p-3 text-xs text-slate-500 max-w-md truncate">{reg.detalles}</td>
-                    <td className="p-3 text-xs text-center text-slate-500 whitespace-nowrap">{reg.fecha}</td>
-                  </tr>
-                ))
-              ) : (
-                <TableEmptyState
-                  colSpan="5"
-                  emptyMessage="No hay registros que coincidan con los filtros."
-                  className="p-8 text-center text-sm text-slate-400"
-                />
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* PAGINACIÓN */}
-        <Paginacion
-          currentPage={paginaActual}
-          totalPages={totalPaginas}
-          onPageChange={setPaginaActual}
-        />
-
-        <div className="p-3 bg-slate-50/50 border-t border-slate-200 text-right text-[10px] text-slate-400">
-          Mostrando {registrosPaginados.length} de {registrosFiltrados.length} registros
-        </div>
-      </div>
+      </section>
     </div>
   );
 };
