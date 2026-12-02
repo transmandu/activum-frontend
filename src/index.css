@@ -48,6 +48,9 @@
   --app-ink: #172f44;
   --app-muted: #6b8093;
   --app-accent: #125fae;
+  --motion-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --motion-fast: 160ms;
+  --motion-page: 240ms;
 }
 
 html,
@@ -86,6 +89,91 @@ a {
 :focus-visible {
   outline: 3px solid rgb(38 118 201 / 0.45);
   outline-offset: 2px;
+}
+
+@keyframes ui-page-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ui-backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ui-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ui-drawer-enter {
+  from {
+    opacity: 0.8;
+    transform: translateX(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+button,
+a[href] {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--motion-ease-out);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+input:not(:disabled),
+select:not(:disabled),
+textarea:not(:disabled) {
+  transition-property: border-color, box-shadow, background-color;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--motion-ease-out);
+}
+
+.workspace-content > * {
+  animation: ui-page-enter var(--motion-page) var(--motion-ease-out) both;
+}
+
+.ui-motion-backdrop {
+  animation: ui-backdrop-enter 180ms ease-out both;
+}
+
+.ui-motion-panel {
+  animation: ui-panel-enter 220ms var(--motion-ease-out) both;
+}
+
+@media screen {
+  div.fixed.inset-0.z-50 {
+    animation: ui-backdrop-enter 180ms ease-out both;
+  }
+
+  div.fixed.inset-0.z-50 > div:not(.absolute) {
+    animation: ui-panel-enter 220ms var(--motion-ease-out) both;
+  }
+}
+
+aside[aria-label="Carrito de consumibles"] {
+  animation: ui-drawer-enter 240ms var(--motion-ease-out) both;
 }
 
 @media screen {
@@ -221,18 +309,6 @@ a {
   div.fixed.inset-0.z-50 > div:not(.absolute) > form,
   div.fixed.inset-0.z-50 > div:not(.absolute) > div:not(:first-child):not(.absolute) {
     padding: 1rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  div.fixed.inset-0.z-50,
-  div.fixed.inset-0.z-50 *,
-  div.fixed.inset-0.z-50 *::before,
-  div.fixed.inset-0.z-50 *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
   }
 }
 
@@ -888,8 +964,10 @@ a {
   *::before,
   *::after {
     scroll-behavior: auto !important;
+    animation-delay: 0ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
 }

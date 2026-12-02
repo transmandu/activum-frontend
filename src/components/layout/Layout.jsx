@@ -22,7 +22,7 @@ const Layout = ({ children }) => {
           type="button"
           aria-label="Cerrar menú de navegación"
           onClick={() => setSidebarAbierto(false)}
-          className="fixed inset-0 z-40 cursor-default border-0 bg-slate-950/55 p-0 backdrop-blur-[2px] transition-opacity duration-200 lg:hidden"
+          className="ui-motion-backdrop fixed inset-0 z-40 cursor-default border-0 bg-slate-950/55 p-0 backdrop-blur-[2px] transition-opacity duration-200 lg:hidden"
         />
       )}
       <div className="flex min-h-screen w-full min-w-0 flex-1 flex-col lg:ml-64">

@@ -74,7 +74,7 @@ const CarritoPanel = ({ isOpen, onClose }) => {
       <button
         type="button"
         aria-label="Cerrar carrito de consumibles"
-        className="fixed inset-0 z-40 cursor-default border-0 bg-slate-950/40 p-0 backdrop-blur-sm transition-opacity"
+        className="ui-motion-backdrop fixed inset-0 z-40 cursor-default border-0 bg-slate-950/40 p-0 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
       <aside aria-label="Carrito de consumibles" className="fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-sm flex-col border-l border-slate-200 bg-white shadow-2xl transition-transform duration-300 ease-in-out sm:w-96">
