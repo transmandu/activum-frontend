@@ -45,7 +45,7 @@ const Login = () => {
         <div aria-hidden="true" className="login-orbit login-orbit-one pointer-events-none absolute" />
         <div aria-hidden="true" className="login-orbit login-orbit-two pointer-events-none absolute" />
 
-        <div className="relative z-10 flex items-center justify-center gap-3">
+        <div className="relative z-10 flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center">
             <img src={logoActivum} alt="" aria-hidden="true" className="brand-logo-mark h-11 w-11 object-contain" />
           </div>
