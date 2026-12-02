@@ -1,6 +1,6 @@
 // src/components/layout/Sidebar.jsx
-import React, { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, Laptop, UserCheck, Calendar, CheckSquare, 
   FolderOutput, Trash2, Users, BarChart3, Settings, LogOut, X,
@@ -11,7 +11,6 @@ import { useData } from '../../context/DataContext';
 
 const Sidebar = ({ isOpen, onClose }) => {
   const { cerrarSesion, userPermissions, permissionsLoaded } = useData();
-  const navigate = useNavigate();
   const isAdmin = userPermissions.includes('*');
 
   // Estado para controlar la expansión del submenú de Usuarios
@@ -165,11 +164,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     setConfiguracionExpanded(!configuracionExpanded);
   };
 
-  // Función para manejar clic en subítems
-  const handleSubItemClick = (path) => {
-    if (window.innerWidth < 1024) onClose();
-    navigate(path);
-  };
+  const navLinkClass = ({ isActive }) => `app-nav-link${isActive ? ' is-active' : ''}`;
 
   // Función para renderizar un elemento del menú (puede ser padre o hijo)
   const renderMenuItem = (item) => {
@@ -179,8 +174,10 @@ const Sidebar = ({ isOpen, onClose }) => {
       return (
         <div key={item.id} className="mb-1">
           <button
+            type="button"
+            aria-expanded={usuariosExpanded}
             onClick={handleUsuariosClick}
-            className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg text-sm font-medium border-0 text-left no-underline cursor-pointer transition-all text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
+            className={`app-nav-link w-full justify-between ${usuariosExpanded ? 'is-expanded' : ''}`}
           >
             <div className="flex items-center gap-3">
               {item.icon}
@@ -195,13 +192,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                   key={sub.id}
                   to={sub.path}
                   onClick={() => { if (window.innerWidth < 1024) onClose(); }}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-4 py-2 rounded-lg text-sm font-medium border-0 text-left no-underline cursor-pointer transition-all ${
-                      isActive 
-                        ? 'bg-blue-600 text-white font-semibold shadow-md shadow-blue-600/10' 
-                        : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
-                    }`
-                  }
+                  className={navLinkClass}
                 >
                   {sub.icon}
                   <span>{sub.text}</span>
@@ -218,8 +209,10 @@ const Sidebar = ({ isOpen, onClose }) => {
       return (
         <div key={item.id} className="mb-1">
           <button
+            type="button"
+            aria-expanded={configuracionExpanded}
             onClick={handleConfiguracionClick}
-            className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg text-sm font-medium border-0 text-left no-underline cursor-pointer transition-all text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
+            className={`app-nav-link w-full justify-between ${configuracionExpanded ? 'is-expanded' : ''}`}
           >
             <div className="flex items-center gap-3">
               {item.icon}
@@ -234,13 +227,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                   key={sub.id}
                   to={sub.path}
                   onClick={() => { if (window.innerWidth < 1024) onClose(); }}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-4 py-2 rounded-lg text-sm font-medium border-0 text-left no-underline cursor-pointer transition-all ${
-                      isActive 
-                        ? 'bg-blue-600 text-white font-semibold shadow-md shadow-blue-600/10' 
-                        : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
-                    }`
-                  }
+                  className={navLinkClass}
                 >
                   {sub.icon}
                   <span>{sub.text}</span>
@@ -258,13 +245,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         key={item.id}
         to={item.path}
         onClick={() => { if (window.innerWidth < 1024) onClose(); }}
-        className={({ isActive }) =>
-          `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium border-0 text-left no-underline cursor-pointer transition-all ${
-            isActive 
-              ? 'bg-blue-600 text-white font-semibold shadow-md shadow-blue-600/10' 
-              : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
-          }`
-        }
+        className={navLinkClass}
       >
         {item.icon}
         <span>{item.text}</span>
@@ -273,35 +254,37 @@ const Sidebar = ({ isOpen, onClose }) => {
   };
 
   return (
-    <aside 
-      className={`fixed top-0 bottom-0 left-0 w-64 bg-slate-900 border-0 border-r border-solid border-slate-800 flex flex-col z-50 text-slate-400 transition-transform duration-300 ease-in-out h-full
+    <aside
+      aria-label="Navegación principal"
+      className={`app-sidebar fixed bottom-0 left-0 top-0 z-50 flex h-full w-64 flex-col border-0 border-r border-solid border-slate-800 text-slate-400 transition-transform duration-300 ease-in-out
         ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
     >
-      {/* ENCABEZADO LOGO */}
-      <div className="p-6 border-b border-slate-800 bg-slate-950/40 flex items-center justify-between gap-3">
+      <div className="app-sidebar-brand flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-5">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black shadow-lg shadow-blue-600/20">TM</div>
+          <div className="app-brand-mark flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white">
+            <Activity size={21} strokeWidth={2.2} />
+          </div>
           <div className="text-left">
-            <span className="text-sm font-black text-white block tracking-tight">Soporte I.T</span>
-            <span className="text-[10px] font-bold text-blue-500 uppercase tracking-wider block mt-0.5">Gestión de Activos</span>
+            <span className="block text-sm font-black tracking-[0.12em] text-white">ACTIVUM</span>
+            <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.16em] text-blue-300">Control tecnológico</span>
           </div>
         </div>
-        <button 
+        <button
           type="button"
           onClick={onClose}
-          className="p-1.5 text-slate-400 hover:text-white bg-slate-800/50 border-0 rounded-lg cursor-pointer lg:hidden flex items-center justify-center touch-manipulation"
+          aria-label="Cerrar menú de navegación"
+          className="flex items-center justify-center rounded-lg border-0 bg-slate-800/60 p-2 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 lg:hidden"
         >
           <X size={16} />
         </button>
       </div>
 
-      {/* ÁREA DE NAVEGACIÓN */}
-      <div className="flex-1 overflow-y-auto py-4 px-3">
-        <nav className="space-y-4">
+      <div className="flex-1 overflow-y-auto px-3 py-5">
+        <nav aria-label="Módulos" className="space-y-5">
           {seccionesFiltradas.map((seccion, idx) => (
             <div key={idx}>
               {seccion.titulo && (
-                <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-4 py-1.5">
+                <div className="px-3 py-2 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">
                   {seccion.titulo}
                 </div>
               )}
@@ -313,13 +296,23 @@ const Sidebar = ({ isOpen, onClose }) => {
         </nav>
       </div>
 
-      {/* SECCIÓN INFERIOR - solo cerrar sesión */}
-      <div className="p-4 border-t border-slate-800 bg-slate-950/20">
-        <button 
+      <div className="border-t border-slate-800 p-4">
+        <div className="mb-3 flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2.5">
+          <span className="relative flex h-2.5 w-2.5 shrink-0">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-cyan-400/40" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-cyan-400" />
+          </span>
+          <div>
+            <span className="block text-[9px] font-bold uppercase tracking-[0.14em] text-slate-300">Operaciones IT</span>
+            <span className="block text-[10px] text-slate-500">Gestión centralizada</span>
+          </div>
+        </div>
+        <button
+          type="button"
           onClick={cerrarSesion}
-          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition-all border-0 bg-transparent cursor-pointer"
+          className="flex w-full items-center gap-3 rounded-xl border border-transparent bg-transparent px-3 py-2.5 text-sm font-semibold text-slate-400 transition-colors hover:border-rose-400/10 hover:bg-rose-400/10 hover:text-rose-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
         >
-          <LogOut size={20} />
+          <LogOut size={18} />
           <span>Cerrar Sesión</span>
         </button>
       </div>

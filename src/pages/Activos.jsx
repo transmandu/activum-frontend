@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Plus, Search, Filter, Laptop, Server, Monitor, Network, Cpu,
   Package, ShieldCheck, AlertTriangle, Eye, Edit2, HardDrive, Printer, Radio, BatteryCharging, Key,
@@ -403,54 +403,61 @@ const Activos = () => {
   }, [activosMapeados, searchTerm, categoriaFilter, estadoFilter, inacFilter, tipoFiltro, sortConfig]);
 
   return (
-    <div className="p-6 space-y-6 bg-linear-to-br from-slate-50 via-white to-slate-50 min-h-screen">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/80 backdrop-blur-sm p-5 rounded-2xl shadow-md border border-slate-200/80">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <div className="p-2 bg-blue-50 text-blue-600 rounded-lg shadow-inner"><Package size={22} /></div>
-            <h1 className="text-xl font-extrabold text-slate-800 tracking-tight">Inventario de Activos</h1>
+    <div className="space-y-6 text-left">
+      <section className="flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
+            <Package size={21} />
           </div>
-          <p className="text-xs text-slate-500 font-medium ml-10">Control de hardware institucional, hojas de especificaciones técnicas, direccionamiento IP y licenciamiento.</p>
+          <div>
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Operaciones · Control patrimonial</p>
+            <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Inventario de activos</h1>
+            <p className="mb-0 mt-1.5 max-w-2xl text-xs leading-5 text-slate-500 sm:text-sm">
+              Consulta hardware, software, custodias y especificaciones técnicas institucionales.
+            </p>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           {puedeCrear && (
-            <button onClick={abrirNuevoModal} className="flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-all shadow-md shadow-blue-600/10">
-              <Plus size={16} /> Registrar Activo Físico
+            <button type="button" onClick={abrirNuevoModal} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-blue-700 bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+              <Plus size={16} /> Nuevo activo
             </button>
           )}
           {puedeCrear && (
-            <button 
-              onClick={() => { setSoftwareAEditar(null); setIsModalSoftwareOpen(true); }} 
-              className="flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-md shadow-emerald-600/10"
+            <button
+              type="button"
+              onClick={() => { setSoftwareAEditar(null); setIsModalSoftwareOpen(true); }}
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
-              <Plus size={16} /> Registrar Software
+              <Plus size={16} /> Registrar software
             </button>
           )}
         </div>
-      </div>
+      </section>
 
-      {/* Filtros */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200/80 p-4 flex flex-wrap items-center gap-3">
-        <div className="relative w-64">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+      <section aria-label="Filtros del inventario" className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+        <div className="relative min-w-[220px] flex-1 sm:max-w-sm">
+          <Search aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
           <input
             type="text"
-            placeholder="Buscar..."
+            aria-label="Buscar activos"
+            placeholder="Buscar etiqueta, equipo o responsable"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex bg-slate-100 rounded-lg p-0.5">
+          <div role="group" aria-label="Tipo de activo" className="flex rounded-xl border border-slate-200 bg-slate-50 p-1">
             {['todos', 'hardware', 'software'].map(tipo => (
               <button
+                type="button"
                 key={tipo}
                 onClick={() => setTipoFiltro(tipo)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-md transition-all capitalize ${
-                  tipoFiltro === tipo ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                aria-pressed={tipoFiltro === tipo}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${
+                  tipoFiltro === tipo ? 'bg-white text-blue-800 shadow-sm ring-1 ring-slate-200' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
                 {tipo}
@@ -458,23 +465,23 @@ const Activos = () => {
             ))}
           </div>
 
-          <select value={categoriaFilter} onChange={(e) => setCategoriaFilter(e.target.value)} className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+          <select aria-label="Filtrar por categoría" value={categoriaFilter} onChange={(e) => setCategoriaFilter(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
             <option value="">Todas las categorías</option>
             {opcionesCategorias.map(cat => <option key={cat} value={cat.toLowerCase()}>{cat}</option>)}
           </select>
 
-          <select value={estadoFilter} onChange={(e) => setEstadoFilter(e.target.value)} className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+          <select aria-label="Filtrar por estado" value={estadoFilter} onChange={(e) => setEstadoFilter(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
             <option value="">Todos los estados</option>
             {opcionesEstados.map(est => <option key={est} value={est.toLowerCase()}>{est}</option>)}
           </select>
 
-          <select value={inacFilter} onChange={(e) => setInacFilter(e.target.value)} className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+          <select aria-label="Filtrar por declaración INAC" value={inacFilter} onChange={(e) => setInacFilter(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
             <option value="">Estatus INAC (Todos)</option>
             <option value="declarado">Declarado</option>
             <option value="no declarado">No Declarado</option>
           </select>
         </div>
-      </div>
+      </section>
 
       {/* Tabla + Detalle */}
       <div className="flex-1 flex flex-col lg:flex-row gap-6 min-h-0 items-start">
@@ -495,7 +502,7 @@ const Activos = () => {
 
         {/* SIDEBAR DE DETALLE*/}
         {activoADetalle && (
-          <div className="w-full lg:w-[28rem] bg-slate-900 text-slate-200 rounded-2xl p-6 shadow-2xl border border-slate-700 space-y-6 lg:sticky lg:top-6 self-start max-h-[calc(100vh-4rem)] overflow-y-auto">
+          <div className="w-full space-y-6 self-start overflow-y-auto rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-950 to-blue-950 p-6 text-slate-200 shadow-lg lg:sticky lg:top-6 lg:max-h-[calc(100vh-4rem)] lg:w-[28rem]">
             
             {/* Header del Sidebar */}
             <div className="flex justify-between items-start pb-4 border-b border-slate-800">

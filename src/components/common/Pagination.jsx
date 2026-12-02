@@ -1,4 +1,3 @@
-import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const Pagination = ({ currentPage, lastPage, onPageChange, total, from, to }) => {
@@ -21,40 +20,46 @@ const Pagination = ({ currentPage, lastPage, onPageChange, total, from, to }) =>
   };
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-3 bg-slate-50/80 border-t border-slate-200 rounded-b-xl">
-      <div className="text-xs text-slate-500">
+    <nav aria-label="Paginación" className="flex flex-col items-center justify-between gap-4 rounded-b-xl border-t border-slate-200 bg-slate-50/80 px-4 py-3 sm:flex-row">
+      <p className="m-0 text-xs text-slate-500">
         Mostrando {from || 0} a {to || 0} de {total || 0} resultados
-      </div>
+      </p>
       <div className="flex items-center gap-1">
         <button
+          type="button"
+          aria-label="Página anterior"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1}
-          className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-transparent text-slate-500 transition-colors hover:border-slate-200 hover:bg-white hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-35"
         >
           <ChevronLeft size={16} />
         </button>
         {getPageNumbers().map((page) => (
           <button
+            type="button"
             key={page}
             onClick={() => onPageChange(page)}
-            className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${
+            aria-current={page === currentPage ? 'page' : undefined}
+            className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${
               page === currentPage
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-600 hover:bg-slate-200'
+                ? 'border-blue-700 bg-blue-700 text-white shadow-sm'
+                : 'border-transparent text-slate-600 hover:border-slate-200 hover:bg-white hover:text-blue-700'
             }`}
           >
             {page}
           </button>
         ))}
         <button
+          type="button"
+          aria-label="Página siguiente"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= lastPage}
-          className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-transparent text-slate-500 transition-colors hover:border-slate-200 hover:bg-white hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-35"
         >
           <ChevronRight size={16} />
         </button>
       </div>
-    </div>
+    </nav>
   );
 };
 

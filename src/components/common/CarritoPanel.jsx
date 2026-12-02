@@ -1,5 +1,5 @@
 // src/components/common/CarritoPanel.jsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { X, ShoppingCart, Trash2, Minus, Plus, ClipboardCheck } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 
@@ -71,21 +71,23 @@ const CarritoPanel = ({ isOpen, onClose }) => {
 
   return (
     <>
-      <div
-        className="fixed inset-0 bg-slate-900/30 backdrop-blur-sm z-40 transition-opacity"
+      <button
+        type="button"
+        aria-label="Cerrar carrito de consumibles"
+        className="fixed inset-0 z-40 cursor-default border-0 bg-slate-950/40 p-0 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
-      <div className="fixed top-0 right-0 h-full w-96 bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col border-l border-slate-200">
+      <aside aria-label="Carrito de consumibles" className="fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-sm flex-col border-l border-slate-200 bg-white shadow-2xl transition-transform duration-300 ease-in-out sm:w-96">
         {/* Cabecera */}
-        <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-linear-to-r from-blue-50 to-indigo-50">
+        <div className="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-blue-50 to-white p-4">
           <div className="flex items-center gap-2">
             <ShoppingCart size={20} className="text-blue-600" />
-            <h3 className="text-sm font-bold text-slate-800">Carrito</h3>
+            <h3 className="text-sm font-semibold text-slate-900">Carrito</h3>
             <span className="text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full">
               {totalItems}
             </span>
           </div>
-          <button onClick={onClose} className="p-1 rounded-lg hover:bg-slate-200 transition-colors">
+          <button type="button" onClick={onClose} aria-label="Cerrar carrito de consumibles" className="flex h-9 w-9 items-center justify-center rounded-lg border border-transparent text-slate-500 transition-colors hover:border-slate-200 hover:bg-white hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
             <X size={18} />
           </button>
         </div>
@@ -176,7 +178,7 @@ const CarritoPanel = ({ isOpen, onClose }) => {
             {!puedeRegistrarSalida && <p className="mt-1 text-rose-600">No tienes permiso para registrar salidas.</p>}
           </div>
         </div>
-      </div>
+      </aside>
     </>
   );
 };

@@ -1,8 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { 
-  Bell, ChevronDown, LogOut, Settings, Menu,
-  AlertTriangle, FileText, Wrench, CheckCircle2, Shield, X, User, Activity,
+  Bell, ChevronDown, LogOut, Menu,
+  AlertTriangle, FileText, Wrench, CheckCircle2, Shield, User, Activity,
   PlusCircle, Truck, Building2, AlertCircle, CheckCheck
 } from 'lucide-react';
 import { useData } from "../../context/DataContext";
@@ -17,9 +17,46 @@ const extraerNombre = (valor) => {
   return String(valor);
 };
 
+const CONTEXTO_RUTAS = {
+  '/dashboard': ['Visión general', 'Resumen operativo'],
+  '/activos': ['Operaciones', 'Inventario de activos'],
+  '/inventario': ['Operaciones', 'Consumibles'],
+  '/asignaciones': ['Operaciones', 'Asignaciones'],
+  '/desincorporaciones': ['Operaciones', 'Desincorporaciones'],
+  '/salidas': ['Operaciones', 'Órdenes de salida'],
+  '/cronogramas': ['Planificación', 'Cronogramas'],
+  '/tareas': ['Planificación', 'Bitácora de tareas'],
+  '/proveedores': ['Gestión', 'Proveedores'],
+  '/reportes': ['Gestión', 'Análisis y reportes'],
+  '/configuracion': ['Sistema', 'Parámetros generales'],
+  '/perfil': ['Cuenta', 'Mi perfil'],
+  '/admin/usuarios': ['Sistema', 'Usuarios'],
+  '/admin/roles': ['Sistema', 'Roles y permisos'],
+  '/admin/categorias': ['Catálogos', 'Categorías'],
+  '/admin/marcas': ['Catálogos', 'Marcas'],
+  '/admin/modelos': ['Catálogos', 'Modelos'],
+  '/admin/departamentos': ['Catálogos', 'Departamentos'],
+  '/admin/personal': ['Catálogos', 'Personal'],
+  '/admin/ubicaciones': ['Catálogos', 'Ubicaciones'],
+  '/admin/plataformas-test': ['Catálogos', 'Plataformas de prueba'],
+  '/admin/destinos': ['Catálogos', 'Destinos'],
+  '/admin/licencias': ['Catálogos', 'Licencias'],
+  '/admin/dominios': ['Catálogos', 'Dominios'],
+  '/admin/interfaces': ['Catálogos', 'Interfaces'],
+  '/admin/discos': ['Catálogos', 'Discos'],
+  '/admin/config-raid': ['Catálogos', 'Configuraciones RAID'],
+  '/admin/estados': ['Catálogos', 'Estados'],
+};
+
 const Header = ({ onMenuToggle }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [routeSection, routeTitle] = CONTEXTO_RUTAS[location.pathname] || ['Sistema', 'Activum'];
+  const fechaActual = new Intl.DateTimeFormat('es-ES', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+  }).format(new Date());
   
   const { 
     activos, asignaciones, desincorporaciones, ordenesSalida, proveedores, incidencias,
@@ -154,27 +191,41 @@ const Header = ({ onMenuToggle }) => {
   };
 
   return (
-    <header className="h-16 bg-white border-0 border-b border-solid border-slate-200 px-8 flex items-center justify-between sticky top-0 z-40 shadow-sm w-full shrink-0">
-      
-      {/* Izquierda - Solo menú hamburguesa */}
-      <div className="flex items-center gap-3 text-left">
-        <button 
+    <header className="app-topbar sticky top-0 z-40 flex h-[4.5rem] w-full shrink-0 items-center justify-between border-0 border-b border-solid border-slate-200 px-4 sm:px-6 lg:px-9">
+      <div className="flex min-w-0 items-center gap-3 text-left">
+        <button
           type="button"
           onClick={onMenuToggle}
-          className="p-2 text-slate-500 hover:bg-slate-50 border-0 bg-transparent rounded-lg cursor-pointer lg:hidden flex items-center justify-center shrink-0"
+          aria-label="Abrir menú de navegación"
+          className="app-icon-button shrink-0 lg:hidden"
         >
           <Menu size={20} />
         </button>
+        <div className="min-w-0">
+          <div className="hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500 sm:flex">
+            <span>Activum</span>
+            <span aria-hidden="true" className="text-slate-300">/</span>
+            <span>{routeSection}</span>
+          </div>
+          <p className="truncate text-sm font-bold tracking-tight text-slate-800 sm:mt-0.5 sm:text-base">
+            {routeTitle}
+          </p>
+        </div>
       </div>
 
-      {/* Derecha - Campana y Perfil */}
-      <div className="flex items-center gap-5 shrink-0">
-        
-        {/* Campana de Notificaciones */}
+      <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+        <div className="app-topbar-date hidden items-center gap-2 rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-[10px] font-semibold capitalize text-slate-500 xl:flex">
+          <Activity size={14} className="text-blue-600" />
+          {fechaActual}
+        </div>
+
         <div ref={notifRef} className="relative">
-          <button 
+          <button
+            type="button"
             onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-            className="p-2 text-slate-500 hover:text-blue-600 bg-slate-50 hover:bg-slate-100 border border-solid border-slate-200 rounded-xl cursor-pointer transition-all relative flex items-center justify-center"
+            aria-label={`Notificaciones${unreadCount ? `, ${unreadCount} sin leer` : ''}`}
+            aria-expanded={isNotificationsOpen}
+            className="app-icon-button relative"
           >
             <Bell size={16} />
             {unreadCount > 0 && (
@@ -185,9 +236,9 @@ const Header = ({ onMenuToggle }) => {
           </button>
 
           {isNotificationsOpen && (
-            <div className="absolute right-0 top-11 w-80 bg-white border border-solid border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden text-left max-h-[70vh] overflow-y-auto">
-              <div className="bg-slate-900 px-4 py-3 flex items-center justify-between sticky top-0">
-                <span className="text-[10px] font-black uppercase text-white tracking-wider">
+            <div className="absolute right-0 top-12 z-50 max-h-[70vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-lg">
+              <div className="sticky top-0 flex items-center justify-between bg-slate-900 px-4 py-3">
+                <span className="text-[10px] font-black uppercase tracking-wider text-white">
                   Notificaciones ({unreadCount} no leídas)
                 </span>
                 <div className="flex gap-2">
@@ -253,11 +304,13 @@ const Header = ({ onMenuToggle }) => {
 
         {/* Perfil */}
         <div ref={profileRef} className="relative">
-          <button 
+          <button
+            type="button"
             onClick={() => setIsProfileOpen(!isProfileOpen)}
-            className="flex items-center gap-2 px-2 py-1.5 hover:bg-slate-50 border border-solid border-transparent hover:border-slate-200 rounded-xl transition-all cursor-pointer bg-transparent"
+            aria-expanded={isProfileOpen}
+            className="flex items-center gap-2 rounded-xl border border-transparent bg-transparent px-2 py-1.5 transition-colors hover:border-slate-200 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            <div className="w-7 h-7 rounded-full bg-slate-900 flex items-center justify-center text-[10px] font-bold text-blue-400 border border-solid border-slate-800 shadow-sm shrink-0">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-blue-50 text-[10px] font-black text-blue-700 shadow-sm">
               {usuarioLogueado?.nombre ? usuarioLogueado.nombre.substring(0, 2).toUpperCase() : 'IT'}
             </div>
             <div className="text-left hidden md:block">
@@ -272,7 +325,7 @@ const Header = ({ onMenuToggle }) => {
           </button>
 
           {isProfileOpen && (
-            <div className="absolute right-0 top-11 w-48 bg-white border border-solid border-slate-200 rounded-xl shadow-lg z-50 py-1 text-left">
+            <div className="absolute right-0 top-12 z-50 w-52 rounded-xl border border-slate-200 bg-white py-1 text-left shadow-lg">
               <div className="px-3 py-2 border-b border-slate-100 mb-1">
                 <span className="text-[9px] font-bold text-slate-400 uppercase block tracking-wider">Nivel de Acceso</span>
                 <span className="text-xs font-bold text-emerald-600 flex items-center gap-1 mt-0.5">

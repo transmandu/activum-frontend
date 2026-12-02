@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { 
   FileText, ShieldCheck, Trash2, Search, Calendar, Layers, 
   Users, Clock, FileSpreadsheet, CheckSquare, LogOut, Briefcase, 
@@ -296,24 +296,26 @@ const Reportes = () => {
   // RENDERIZADO
   // ============================================================
   return (
-    <div className="space-y-8 text-left antialiased max-w-7xl mx-auto p-4 md:p-6 bg-linear-to-br from-slate-50 via-white to-slate-50 min-h-screen">
+    <div className="space-y-6 text-left antialiased">
       {/* CABECERA */}
-      <div className="relative overflow-hidden rounded-3xl bg-white shadow-lg border border-slate-200/80 p-6 md:p-8">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl -mr-32 -mt-32"></div>
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl -ml-32 -mb-32"></div>
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="px-3 py-1.5 bg-linear-to-r from-blue-600 to-indigo-600 rounded-xl shadow-md">
-              <Database size={16} className="text-white" />
-            </div>
-            <span className="text-[11px] font-black text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200 tracking-wider uppercase">Data Analytics Core</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-            <span className="text-[11px] font-bold text-indigo-600 uppercase tracking-wide">Enterprise Reporting Suite</span>
-          </div>
-          <h1 className="text-3xl md:text-4xl font-black bg-linear-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent tracking-tight uppercase">Consola Central de Reportes</h1>
-          <p className="text-sm font-medium text-slate-500 mt-2 max-w-2xl">Módulo maestro de exportación e inteligencia de infraestructura de Transmandu C.A. Visualice, filtre y descargue informes ejecutables en formatos Excel y PDF.</p>
+      <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-blue-100">
+          <div className="absolute inset-8 rounded-full border border-blue-100/80" />
+          <div className="absolute inset-16 rounded-full border border-blue-100/70" />
         </div>
-      </div>
+        <div className="relative z-10 flex items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
+            <Database size={20} />
+          </div>
+          <div>
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Gestión · Analítica institucional</p>
+            <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Reportes y exportaciones</h1>
+            <p className="mb-0 mt-1.5 max-w-2xl text-xs leading-5 text-slate-500 sm:text-sm">
+              Consulta indicadores y descarga información operativa en formatos Excel y PDF.
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

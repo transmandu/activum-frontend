@@ -634,24 +634,25 @@ const Inventario = () => {
   // RENDER PRINCIPAL
   // ============================================================
   return (
-    <div className="p-4 sm:p-6 space-y-6 bg-slate-50 min-h-screen">
-      <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-linear-to-br from-blue-600 to-indigo-600 rounded-xl shadow-md text-white">
-              <Package size={22} />
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight">Inventario</h1>
-              <p className="text-slate-500 text-xs font-medium mt-0.5">Insumos de I.T.</p>
-            </div>
+    <div className="space-y-6 text-left">
+      <section className="flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
+            <Package size={21} />
+          </div>
+          <div>
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Operaciones · Suministros</p>
+            <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Inventario de consumibles</h1>
+            <p className="mb-0 mt-1.5 text-xs leading-5 text-slate-500 sm:text-sm">Controla existencias, ingresos, salidas y trazabilidad de suministros de I.T.</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap w-full sm:w-auto">
           <button
+            type="button"
             onClick={toggleCarrito}
-            className="relative p-2.5 text-slate-500 hover:text-blue-600 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl cursor-pointer transition-all shadow-sm flex items-center justify-center"
+            aria-label={`Abrir carrito${totalCarritoItems > 0 ? `, ${totalCarritoItems} artículos` : ''}`}
+            className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             title="Ver carrito de asignaciones"
           >
             <ShoppingCart size={18} />
@@ -663,10 +664,10 @@ const Inventario = () => {
           </button>
 
           <div className="relative group">
-            <button className="flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-xl shadow-sm transition-all">
+            <button type="button" className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
               <Download size={16} /> Exportar
             </button>
-            <div className="absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-20 overflow-hidden">
+            <div className="invisible absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
               {tabActiva === 'inventario' ? (
                 <>
                   <button onClick={exportarPDF} className="w-full text-left px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors border-b border-slate-100">
@@ -686,14 +687,15 @@ const Inventario = () => {
 
           {tabActiva === 'inventario' && puedeCrear && (
             <button
+              type="button"
               onClick={abrirNuevo}
-              className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-md transition-all"
+              className="flex min-h-10 items-center gap-2 rounded-xl border border-blue-700 bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
-              <Plus size={16} /> Nuevo Registro
+              <Plus size={16} /> Nuevo registro
             </button>
           )}
         </div>
-      </div>
+      </section>
 
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div className="flex border-b border-slate-200">
