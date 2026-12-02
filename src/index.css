@@ -2,6 +2,8 @@
 
 @theme {
   --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
 
   --color-blue-50: #eef6ff;
   --color-blue-100: #dcecff;
@@ -107,6 +109,26 @@ a {
   min-width: 0;
   margin-inline: auto;
   animation: workspace-enter 180ms ease-out both;
+}
+
+.workspace-content h1 {
+  font-size: clamp(1.375rem, calc(1.25rem + 0.5vw), 1.75rem);
+  line-height: 1.2;
+}
+
+.workspace-content h2 {
+  font-size: clamp(1.125rem, calc(1.0625rem + 0.25vw), 1.375rem);
+  line-height: 1.3;
+}
+
+.workspace-content h3 {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.workspace-content h4 {
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
 
 .workspace-content table {
@@ -266,6 +288,20 @@ a {
     border-color: #b8d5ee;
     color: var(--app-accent);
     background: #f5faff;
+  }
+}
+
+@layer utilities {
+  .text-\[9px\] {
+    font-size: 0.6875rem;
+  }
+
+  .text-\[10px\] {
+    font-size: 0.75rem;
+  }
+
+  .text-\[11px\] {
+    font-size: 0.8125rem;
   }
 }
 
