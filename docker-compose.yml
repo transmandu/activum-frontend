@@ -1,0 +1,13 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: activum_frontend
+    restart: unless-stopped
+    networks:
+      - activum_net
+
+networks:
+  activum_net:
+    external: true

@@ -13,6 +13,7 @@ import { useData } from '../context/DataContext';
 import logoTransmandu from '../assets/Logo Transmandu.png';
 
 const COLORS_PIE = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'];
+const SYSTEM_CATEGORY_COLORS = ['#2676c9', '#125fae', '#5595df', '#8db9f1', '#0e4d8d'];
 
 const StatCard = ({ title, value, icon, detail, bgColor, linkTo }) => {
   return (
@@ -79,21 +80,27 @@ const Dashboard = () => {
     .sort((a, b) => b.cantidad - a.cantidad);
 
   // ============================================================
-  // GRÁFICO DE PASTEL (Estados) CORREGIDO
+  // GRÁFICO DE PASTEL (Estados dinámicos del catálogo)
   // ============================================================
-  const estadosMap = {
-    Operativo: activos.filter(a => extraerNombre(a.estado) === 'Operativo').length,
-    Asignado: activos.filter(a => extraerNombre(a.estado) === 'Asignado').length,
-    Mantenimiento: activos.filter(a => {
-      const estado = extraerNombre(a.estado);
-      return estado === 'Mantenimiento' || estado === 'En Mantenimiento';
-    }).length,
-    Inactivo: activos.filter(a => extraerNombre(a.estado) === 'Inactivo').length,
-    Crítico: activos.filter(a => extraerNombre(a.estado) === 'Crítico').length
-  };
+  const estadosMap = {};
+  activos.forEach(activo => {
+    let nombreEstado = extraerNombre(activo.estado);
+    if (nombreEstado === 'N/A') nombreEstado = 'Sin estado';
+
+    if (nombreEstado === 'En Mantenimiento') {
+      nombreEstado = 'Mantenimiento';
+    }
+
+    estadosMap[nombreEstado] = (estadosMap[nombreEstado] || 0) + 1;
+  });
+
   const dataEstadosPie = Object.entries(estadosMap)
-    .filter(([, value]) => value > 0)
-    .map(([name, value], idx) => ({ name, value, color: COLORS_PIE[idx % COLORS_PIE.length] }));
+    .sort(([nombreA], [nombreB]) => nombreA.localeCompare(nombreB, 'es'))
+    .map(([name, value], idx) => ({
+      name,
+      value,
+      color: COLORS_PIE[idx % COLORS_PIE.length]
+    }));
 
   // ============================================================
   // EVENTOS DE AUDITORÍA (sin cambios, ya usan extraerNombre)
@@ -230,7 +237,15 @@ const Dashboard = () => {
                   <XAxis dataKey="name" stroke="#94a3b8" tickLine={false} axisLine={false} />
                   <YAxis stroke="#94a3b8" tickLine={false} axisLine={false} />
                   <Tooltip cursor={{ fill: '#f5f8fb' }} contentStyle={{ background: '#fff', borderRadius: '10px', border: '1px solid #d8e2eb', boxShadow: '0 8px 24px rgb(16 42 67 / 0.1)' }} />
-                  <Bar dataKey="cantidad" fill="#2676c9" radius={[6, 6, 0, 0]} barSize={30} />
+                  <Bar dataKey="cantidad" radius={[6, 6, 0, 0]} barSize={30}>
+                    {dataCategoriasBar.map((item, index) => (
+                      <Cell
+                        key={`categoria-${item.name}`}
+                        fill={SYSTEM_CATEGORY_COLORS[index % SYSTEM_CATEGORY_COLORS.length]}
+                        stroke="transparent"
+                      />
+                    ))}
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             ) : (
