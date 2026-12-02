@@ -115,6 +115,7 @@ const STORAGE_KEY_VALORES = 'tareas_valores_rutinarias';
 const STORAGE_KEY_VALORES_POR_SEMANA = 'tareas_valores_rutinarias_por_semana';
 const STORAGE_KEY_SEMANA_VALORES = 'tareas_rutinarias_semana_valores';
 const STORAGE_KEY_SINCRONIZACION = 'tareas_rutinarias_backend_sincronizadas';
+const STORAGE_KEY_MIGRACION_SENTIDO_VELOCIDAD = 'tareas_rutinarias_migracion_sentido_velocidad_v1';
 const ID_RESPONSABLE_RUTINARIO = 'responsable_rutinario';
 const ID_SECCION_RESPONSABLE_LEGACY = 'respaldo_correos_avpro';
 
@@ -126,6 +127,92 @@ const leerJsonLocal = (key, fallback) => {
   } catch (error) {
     console.error(`No se pudo leer ${key} desde el almacenamiento local:`, error);
     return { value: fallback, stored: true };
+  }
+};
+
+const invertirCamposVelocidad = (valores) => {
+  if (!valores || typeof valores !== 'object' || Array.isArray(valores)) return valores;
+
+  const resultado = { ...valores };
+  const bases = new Set(
+    Object.keys(valores)
+      .filter(key => key.endsWith('_bajada') || key.endsWith('_subida'))
+      .map(key => key.slice(0, -7))
+  );
+
+  bases.forEach(base => {
+    const claveBajada = `${base}_bajada`;
+    const claveSubida = `${base}_subida`;
+    const tieneBajada = Object.prototype.hasOwnProperty.call(valores, claveBajada);
+    const tieneSubida = Object.prototype.hasOwnProperty.call(valores, claveSubida);
+
+    if (tieneSubida) resultado[claveBajada] = valores[claveSubida];
+    else delete resultado[claveBajada];
+    if (tieneBajada) resultado[claveSubida] = valores[claveBajada];
+    else delete resultado[claveSubida];
+  });
+
+  return resultado;
+};
+
+const invertirVelocidadesPorSemana = (valoresPorSemana) => {
+  if (!valoresPorSemana || typeof valoresPorSemana !== 'object' || Array.isArray(valoresPorSemana)) {
+    return valoresPorSemana;
+  }
+
+  return Object.fromEntries(
+    Object.entries(valoresPorSemana).map(([semana, valores]) => [
+      semana,
+      invertirCamposVelocidad(valores),
+    ])
+  );
+};
+
+const invertirVelocidadesEnReportes = (reportes) => (
+  Array.isArray(reportes)
+    ? reportes.map(reporte => (
+      reporte && typeof reporte === 'object' && !Array.isArray(reporte) && reporte.datos
+        ? { ...reporte, datos: invertirCamposVelocidad(reporte.datos) }
+        : reporte
+    ))
+    : reportes
+);
+
+const migrarVelocidadesLocales = () => {
+  let originales = [];
+
+  try {
+    if (localStorage.getItem(STORAGE_KEY_MIGRACION_SENTIDO_VELOCIDAD) === 'true') return;
+
+    const claves = [
+      STORAGE_KEY_VALORES,
+      STORAGE_KEY_VALORES_POR_SEMANA,
+      'tareas_historico_reportes',
+    ];
+    originales = claves.map(clave => [clave, localStorage.getItem(clave)]);
+    const valores = originales[0][1] === null ? null : JSON.parse(originales[0][1]);
+    const valoresPorSemana = originales[1][1] === null ? null : JSON.parse(originales[1][1]);
+    const reportes = originales[2][1] === null ? null : JSON.parse(originales[2][1]);
+    const migrados = [
+      [STORAGE_KEY_VALORES, valores, invertirCamposVelocidad],
+      [STORAGE_KEY_VALORES_POR_SEMANA, valoresPorSemana, invertirVelocidadesPorSemana],
+      ['tareas_historico_reportes', reportes, invertirVelocidadesEnReportes],
+    ];
+
+    migrados.forEach(([clave, datos, transformar]) => {
+      if (datos !== null) localStorage.setItem(clave, JSON.stringify(transformar(datos)));
+    });
+    localStorage.setItem(STORAGE_KEY_MIGRACION_SENTIDO_VELOCIDAD, 'true');
+  } catch (error) {
+    originales.forEach(([clave, valor]) => {
+      try {
+        if (valor === null) localStorage.removeItem(clave);
+        else localStorage.setItem(clave, valor);
+      } catch (errorAlRestaurar) {
+        console.error(`No se pudo restaurar ${clave} tras fallar la migración local:`, errorAlRestaurar);
+      }
+    });
+    console.error('No se pudieron invertir las velocidades locales de las tareas rutinarias:', error);
   }
 };
 
@@ -242,6 +329,7 @@ export default function Tareas() {
 
   const datosLocalesRef = useRef(null);
   if (datosLocalesRef.current === null) {
+    migrarVelocidadesLocales();
     const valoresLocales = leerJsonLocal(STORAGE_KEY_VALORES, {});
     const valoresPorSemanaLocales = leerJsonLocal(STORAGE_KEY_VALORES_POR_SEMANA, {});
     const semanaValoresLocal = leerJsonLocal(STORAGE_KEY_SEMANA_VALORES, '');
