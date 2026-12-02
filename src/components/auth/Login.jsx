@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
-import { Shield, Mail, Key, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
+import { Mail, Key, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
 
 import logoActivum from '../../assets/logo-mark.png';
+import logoTransmandu from '../../assets/Logo Transmandu.png';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -50,7 +51,7 @@ const Login = () => {
           </div>
           <div>
             <p className="m-0 text-xs font-black tracking-[0.22em] text-white">ACTIVUM</p>
-            <p className="m-0 mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-blue-100/70">Transmandu</p>
+            <p className="m-0 mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-blue-100/70">Transmandu · Tecnología</p>
           </div>
         </div>
 
@@ -58,26 +59,39 @@ const Login = () => {
           <h2 className="max-w-lg text-3xl font-semibold leading-tight tracking-tight text-white xl:text-4xl">
             Gestión de activos
           </h2>
+          <p className="mt-4 max-w-lg text-sm leading-7 text-blue-100/75">
+            Inventario, custodias y mantenimiento.
+          </p>
+        </div>
+
+        <div className="relative z-10 space-y-1">
+          <p className="m-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-blue-100/80">Transmandu, C.A.</p>
+          <p className="m-0 text-[10px] font-medium tracking-wide text-blue-100/60">Dirección de Informática, Tecnología y Publicaciones</p>
         </div>
       </section>
 
       <section className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8 lg:px-10">
         <div className="w-full max-w-[430px]">
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
+          <div className="mb-6 flex items-center gap-3 lg:hidden">
             <div className="flex h-12 w-12 items-center justify-center">
               <img src={logoActivum} alt="" aria-hidden="true" className="brand-logo-mark h-11 w-11 object-contain" />
             </div>
             <div>
               <p className="m-0 text-xs font-black tracking-[0.18em] text-slate-900">ACTIVUM</p>
-              <p className="m-0 mt-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-500">Transmandu</p>
+              <p className="m-0 mt-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-500">Transmandu · Tecnología</p>
             </div>
+          </div>
+
+          <div className="mb-6 flex justify-center">
+            <img
+              src={logoTransmandu}
+              alt="Transmandu, C.A."
+              className="h-auto w-48 max-w-full object-contain"
+            />
           </div>
 
           <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-lg shadow-slate-900/[0.06] sm:p-9">
             <div className="mb-7">
-              <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
-                <Shield size={21} strokeWidth={1.8} />
-              </div>
               <h1 className="m-0 text-2xl font-semibold tracking-tight text-slate-900">Inicia sesión</h1>
             </div>
 
@@ -146,6 +160,9 @@ const Login = () => {
             </form>
           </div>
 
+          <p className="mx-auto mt-5 max-w-sm text-center text-[10px] font-medium leading-5 tracking-wide text-slate-500 lg:hidden">
+            Transmandu, C.A. · Dirección de Informática, Tecnología y Publicaciones
+          </p>
         </div>
       </section>
     </div>

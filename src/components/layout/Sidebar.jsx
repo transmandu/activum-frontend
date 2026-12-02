@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import logoActivum from '../../assets/logo-mark.png';
-import logoTransmandu from '../../assets/Logo Transmandu.png';
 
 const Sidebar = ({ isOpen, onClose }) => {
   const { cerrarSesion, userPermissions, permissionsLoaded } = useData();
@@ -166,7 +165,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     setConfiguracionExpanded(!configuracionExpanded);
   };
 
-  const navLinkClass = ({ isActive }) => `app-nav-link${isActive ? ' is-active' : ''}`;
+  const navLinkClass = ({ isActive }) => `app-nav-link text-sm${isActive ? ' is-active' : ''}`;
 
   // Función para renderizar un elemento del menú (puede ser padre o hijo)
   const renderMenuItem = (item) => {
@@ -179,7 +178,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             type="button"
             aria-expanded={usuariosExpanded}
             onClick={handleUsuariosClick}
-            className={`app-nav-link w-full justify-between ${usuariosExpanded ? 'is-expanded' : ''}`}
+            className={`app-nav-link text-sm w-full justify-between ${usuariosExpanded ? 'is-expanded' : ''}`}
           >
             <div className="flex items-center gap-3">
               {item.icon}
@@ -214,7 +213,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             type="button"
             aria-expanded={configuracionExpanded}
             onClick={handleConfiguracionClick}
-            className={`app-nav-link w-full justify-between ${configuracionExpanded ? 'is-expanded' : ''}`}
+            className={`app-nav-link text-sm w-full justify-between ${configuracionExpanded ? 'is-expanded' : ''}`}
           >
             <div className="flex items-center gap-3">
               {item.icon}
@@ -298,13 +297,6 @@ const Sidebar = ({ isOpen, onClose }) => {
       </div>
 
       <div className="border-t border-slate-800 p-4">
-        <div className="mb-3 rounded-xl bg-white px-3 py-1.5">
-          <img
-            src={logoTransmandu}
-            alt="Transmandu, C.A."
-            className="mx-auto block h-auto w-full max-w-[180px]"
-          />
-        </div>
         <button
           type="button"
           onClick={cerrarSesion}

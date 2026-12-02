@@ -321,21 +321,21 @@ const Reportes = () => {
         <div className="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border-l-4 border-l-blue-500 border border-slate-200 p-6 flex items-center justify-between">
           <div>
             <span className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-1"><Database size={12} /> Activos registrados</span>
-            <h3 className="text-3xl font-black text-slate-800 mt-1">{totalActivos}</h3>
+            <p className="mt-1 text-2xl font-semibold text-slate-800 tabular-nums">{totalActivos}</p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform"><Layers size={24} /></div>
         </div>
         <div className="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border-l-4 border-l-emerald-500 border border-slate-200 p-6 flex items-center justify-between">
           <div>
             <span className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-1"><Activity size={12} /> Disponibilidad</span>
-            <h3 className="text-3xl font-black text-emerald-600 mt-1">{saludActivos}%</h3>
+            <p className="mt-1 text-2xl font-semibold text-emerald-600 tabular-nums">{saludActivos}%</p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform"><ShieldCheck size={24} /></div>
         </div>
         <div className="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border-l-4 border-l-rose-500 border border-slate-200 p-6 flex items-center justify-between">
           <div>
             <span className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-1"><Trash2 size={12} /> Bajas</span>
-            <h3 className="text-3xl font-black text-rose-600 mt-1">{desincorporaciones.length}</h3>
+            <p className="mt-1 text-2xl font-semibold text-rose-600 tabular-nums">{desincorporaciones.length}</p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center group-hover:scale-110 transition-transform"><Trash2 size={24} /></div>
         </div>

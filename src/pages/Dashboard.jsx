@@ -23,7 +23,7 @@ const StatCard = ({ title, value, icon, detail, bgColor, linkTo }) => {
     >
       <div className="min-w-0 space-y-2">
         <p className="m-0 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{title}</p>
-        <p className="m-0 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
+        <p className="m-0 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
         <p className="m-0 text-xs font-medium text-slate-500">{detail}</p>
       </div>
       <div className={`ml-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border shadow-sm transition-transform duration-200 group-hover:scale-105 sm:h-12 sm:w-12 ${bgColor}`}>{icon}</div>
@@ -186,24 +186,24 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6 sm:space-y-7">
+      <div className="flex justify-end px-1">
+        <img
+          src={logoTransmandu}
+          alt="Transmandu, C.A."
+          className="brand-logo-wordmark h-auto w-40 max-w-full object-contain sm:w-48 md:w-56"
+        />
+      </div>
       <section className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 px-6 py-7 text-left text-white shadow-lg sm:px-8 sm:py-9">
         <div aria-hidden="true" className="pointer-events-none absolute -right-14 -top-20 h-72 w-72 rounded-full border border-blue-200/10">
           <div className="absolute inset-8 rounded-full border border-blue-200/[0.08]" />
           <div className="absolute inset-16 rounded-full border border-blue-200/[0.07]" />
         </div>
         <Laptop aria-hidden="true" size={148} className="pointer-events-none absolute -bottom-11 right-4 hidden rotate-[-12deg] text-white/[0.045] sm:block" />
-        <div className="relative z-10 flex min-w-0 flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0 max-w-2xl flex-1">
-            <h1 className="mb-0 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Estado de activos</h1>
-            <Link to="/activos" className="mt-5 inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.08] px-3.5 py-2 text-xs font-semibold text-white no-underline transition-colors hover:bg-white/[0.14] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-              Abrir inventario <ArrowUpRight size={14} />
-            </Link>
-          </div>
-          <img
-            src={logoTransmandu}
-            alt="Transmandu, C.A."
-            className="brand-logo-wordmark h-auto w-40 max-w-full self-end object-contain sm:w-48 sm:self-center md:w-56"
-          />
+        <div className="relative z-10 max-w-2xl">
+          <h1 className="mb-0 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Estado de activos</h1>
+          <Link to="/activos" className="mt-5 inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.08] px-3.5 py-2 text-xs font-semibold text-white no-underline transition-colors hover:bg-white/[0.14] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            Abrir inventario <ArrowUpRight size={14} />
+          </Link>
         </div>
       </section>
 

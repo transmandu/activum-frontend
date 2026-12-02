@@ -373,8 +373,8 @@ const AdminRoles = () => {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 bg-slate-900/60 backdrop-blur-sm sm:items-center">
+          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[calc(100dvh-2rem)] min-h-0 flex flex-col">
             <div className="px-6 py-4 bg-linear-to-r from-blue-50 to-indigo-50 border-b border-slate-200 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-white rounded-xl shadow-sm text-blue-600">
@@ -392,7 +392,7 @@ const AdminRoles = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="min-h-0 flex-1 overflow-y-auto p-6 space-y-4">
               {message.text && message.type === 'error' && (
                 <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 flex items-center gap-2">
                   <AlertCircle size={14} />
@@ -441,7 +441,7 @@ const AdminRoles = () => {
                 {allPermissions.length === 0 ? (
                   <p className="text-xs text-slate-400 italic">No hay permisos disponibles.</p>
                 ) : (
-                  <div className="space-y-4 max-h-72 overflow-y-auto pr-2">
+                  <div className="space-y-4 pr-2">
                     {Object.keys(permisosAgrupados).map((modulo) => {
                       const permissions = permisosAgrupados[modulo] || [];
                       const allSelected = isModuleFullySelected(modulo);
