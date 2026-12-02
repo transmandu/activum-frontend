@@ -186,7 +186,7 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6 sm:space-y-7">
-      <div className="flex justify-end px-1">
+      <div className="flex justify-start px-1">
         <img
           src={logoTransmandu}
           alt="Transmandu, C.A."

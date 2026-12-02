@@ -360,7 +360,7 @@ const Inventario = () => {
   // ============================================================
   const renderInventario = () => (
     <div className="space-y-4">
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200/80 p-4 flex flex-wrap items-center gap-3">
+      <div className="operation-filter-panel flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-40">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
           <input
@@ -547,7 +547,7 @@ const Inventario = () => {
 
     return (
       <div className="space-y-4">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200/80 p-4 flex flex-wrap items-center gap-3">
+        <div className="operation-filter-panel flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-40">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
             <input
@@ -635,23 +635,14 @@ const Inventario = () => {
   // ============================================================
   return (
     <div className="space-y-6 text-left">
-      <section className="flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
-            <Package size={21} />
-          </div>
-          <div>
-            <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Inventario de consumibles</h1>
-            <p className="mb-0 mt-1.5 text-xs leading-5 text-slate-500 sm:text-sm">Ingresos y salidas de suministros.</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-3 flex-wrap w-full sm:w-auto">
+      <header className="page-header">
+        <h1 className="page-header-title">Inventario</h1>
+        <div className="page-header-actions">
           <button
             type="button"
             onClick={toggleCarrito}
             aria-label={`Abrir carrito${totalCarritoItems > 0 ? `, ${totalCarritoItems} artículos` : ''}`}
-            className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="page-action-button page-action-icon-button border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             title="Ver carrito de asignaciones"
           >
             <ShoppingCart size={18} />
@@ -663,7 +654,7 @@ const Inventario = () => {
           </button>
 
           <div className="relative group">
-            <button type="button" className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+            <button type="button" className="page-action-button border border-slate-800 bg-slate-900 text-white shadow-sm transition-colors hover:bg-blue-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
               <Download size={16} /> Exportar
             </button>
             <div className="invisible absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
@@ -688,13 +679,13 @@ const Inventario = () => {
             <button
               type="button"
               onClick={abrirNuevo}
-              className="flex min-h-10 items-center gap-2 rounded-xl border border-blue-700 bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              className="page-action-button border border-blue-700 bg-blue-700 text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
               <Plus size={16} /> Nuevo registro
             </button>
           )}
         </div>
-      </section>
+      </header>
 
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div className="flex border-b border-slate-200">

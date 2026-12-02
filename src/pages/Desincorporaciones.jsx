@@ -128,45 +128,44 @@ const Desincorporaciones = () => {
 
   return (
     <div className="space-y-6 text-left">
-      {/* Cabecera */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h3 className="text-xl font-bold text-slate-800 m-0">Desincorporaciones de Activos</h3>
+      <header className="page-header">
+        <h1 className="page-header-title">Desincorporaciones</h1>
+        <div className="page-header-actions">
+          {puedeCrear && (
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="page-action-button border border-slate-900 bg-slate-900 text-white shadow-sm transition-colors hover:border-rose-700 hover:bg-rose-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            >
+              <Plus size={16} />
+              Registrar desincorporación
+            </button>
+          )}
         </div>
-        {puedeCrear && (
-          <button
-            onClick={() => setIsModalOpen(true)}
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-900 hover:bg-rose-700 text-white font-semibold text-sm rounded-lg shadow-sm border-0 cursor-pointer transition-all active:scale-95"
-          >
-            <Plus size={16} />
-            Registrar Desincorporación
-          </button>
-        )}
-      </div>
+      </header>
 
       {/* Tarjetas de métricas */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 flex items-center gap-4 shadow-sm">
-          <div className="p-3 bg-rose-50 text-rose-600 rounded-lg"><Trash2 size={22} /></div>
+      <div className="operation-stats-grid">
+        <div className="operation-stat-card">
+          <div className="operation-stat-icon bg-rose-50 text-rose-600"><Trash2 size={20} /></div>
           <div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Actas de Egreso Emitidas</span>
-            <span className="text-xl font-extrabold text-slate-800">{totalBajas} Registros</span>
+            <span className="operation-stat-label">Desincorporaciones</span>
+            <span className="operation-stat-value">{totalBajas}</span>
           </div>
         </div>
-        <div className="bg-white p-4 rounded-xl border border-slate-200 flex items-center gap-4 shadow-sm">
-          <div className="p-3 bg-emerald-50 text-emerald-600 rounded-lg"><CheckCircle size={22} /></div>
+        <div className="operation-stat-card">
+          <div className="operation-stat-icon bg-emerald-50 text-emerald-600"><CheckCircle size={20} /></div>
           <div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Autorizadas</span>
-            <span className="text-xl font-extrabold text-slate-800">
+            <span className="operation-stat-label">Autorizadas</span>
+            <span className="operation-stat-value">
               {desincorporaciones.filter(e => estaAutorizada(e)).length}
             </span>
           </div>
         </div>
-        <div className="bg-white p-4 rounded-xl border border-slate-200 flex items-center gap-4 shadow-sm">
-          <div className="p-3 bg-amber-50 text-amber-600 rounded-lg"><XCircle size={22} /></div>
+        <div className="operation-stat-card">
+          <div className="operation-stat-icon bg-amber-50 text-amber-600"><XCircle size={20} /></div>
           <div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Pendientes</span>
-            <span className="text-xl font-extrabold text-slate-800">
+            <span className="operation-stat-label">Pendientes</span>
+            <span className="operation-stat-value">
               {desincorporaciones.filter(e => !estaAutorizada(e)).length}
             </span>
           </div>
@@ -174,7 +173,7 @@ const Desincorporaciones = () => {
       </div>
 
       {/* Buscador + Filtro de Estado */}
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="operation-filter-panel flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative w-full sm:w-2/3">
           <Search className="absolute left-3 top-2.5 text-slate-400" size={18} />
           <input

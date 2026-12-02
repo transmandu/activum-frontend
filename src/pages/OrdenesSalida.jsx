@@ -135,47 +135,45 @@ const OrdenesSalida = () => {
 
   return (
     <div className="space-y-6 text-left">
-      {/* Cabecera */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h3 className="text-xl font-bold text-slate-800 m-0">Órdenes de Salida (Pases de Hardware)</h3>
-          <p className="text-xs text-slate-400 m-0 mt-0.5">Control de equipos e infraestructura que se movilizan fuera de la empresa.</p>
+      <header className="page-header">
+        <h1 className="page-header-title">Órdenes de salida</h1>
+        <div className="page-header-actions">
+          {puedeCrear && <button
+            onClick={() => { setOrdenSeleccionada(null); setIsModalOpen(true); }}
+            className="page-action-button border border-blue-700 bg-blue-700 text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          >
+            <Plus size={16} /> Nueva orden
+          </button>}
         </div>
-        {puedeCrear && <button
-          onClick={() => { setOrdenSeleccionada(null); setIsModalOpen(true); }}
-          className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg shadow-md border-0 cursor-pointer transition-all"
-        >
-          <Plus size={18} /> Nueva Orden de Salida
-        </button>}
-      </div>
+      </header>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 flex items-center gap-4 shadow-sm">
-          <div className="p-3 bg-blue-50 text-blue-600 rounded-lg"><FileText size={22} /></div>
+      <div className="operation-stats-grid">
+        <div className="operation-stat-card">
+          <div className="operation-stat-icon bg-blue-50 text-blue-600"><FileText size={20} /></div>
           <div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Órdenes</span>
-            <span className="text-xl font-extrabold text-slate-800">{totalOrdenes} Pases</span>
+            <span className="operation-stat-label">Total de órdenes</span>
+            <span className="operation-stat-value">{totalOrdenes}</span>
           </div>
         </div>
-        <div className="bg-white p-4 rounded-xl border border-slate-200 flex items-center gap-4 shadow-sm">
-          <div className="p-3 bg-emerald-50 text-emerald-600 rounded-lg"><CheckCircle size={22} /></div>
+        <div className="operation-stat-card">
+          <div className="operation-stat-icon bg-emerald-50 text-emerald-600"><CheckCircle size={20} /></div>
           <div>
-            <span className="text-xl font-extrabold text-slate-800">{procesadas} Listas</span>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Procesadas</span>
+            <span className="operation-stat-label">Procesadas</span>
+            <span className="operation-stat-value">{procesadas}</span>
           </div>
         </div>
-        <div className="bg-white p-4 rounded-xl border border-slate-200 flex items-center gap-4 shadow-sm">
-          <div className="p-3 bg-amber-50 text-amber-600 rounded-lg"><AlertTriangle size={22} /></div>
+        <div className="operation-stat-card">
+          <div className="operation-stat-icon bg-amber-50 text-amber-600"><AlertTriangle size={20} /></div>
           <div>
-            <span className="text-xl font-extrabold text-slate-800">{pendientes} En Espera</span>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Pendientes</span>
+            <span className="operation-stat-label">Pendientes</span>
+            <span className="operation-stat-value">{pendientes}</span>
           </div>
         </div>
       </div>
 
       {/* Filtros */}
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="operation-filter-panel flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative w-full sm:flex-1">
           <Search className="absolute left-3 top-2.5 text-slate-400" size={18} />
           <input

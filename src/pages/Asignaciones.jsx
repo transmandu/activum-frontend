@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Search, Filter, FileText, UserCheck, ClipboardCheck, FileWarning, Layers, Download, FileX } from 'lucide-react';
+import { Plus, Search, Filter, FileText, UserCheck, FileWarning, Layers, Download, FileX } from 'lucide-react';
 import ModalAsignacion from '../components/modals/ModalAsignacion';
 import ModalActaEntrega from '../components/modals/ModalActaEntrega';
 import { useData } from '../context/DataContext';
@@ -329,39 +329,33 @@ const Asignaciones = () => {
 
   return (
     <div className="space-y-6 text-left">
-      <section className="flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
-            <ClipboardCheck size={21} />
-          </div>
-          <div>
-            <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Asignaciones y actas</h1>
-            <p className="mb-0 mt-1.5 text-xs leading-5 text-slate-500 sm:text-sm">Entregas de activos a responsables.</p>
-          </div>
-        </div>
+      <header className="page-header">
+        <h1 className="page-header-title">Asignaciones</h1>
         {puedeCrear && (
-          <button type="button" onClick={() => setIsModalOpen(true)} className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-xl border border-blue-700 bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 sm:self-center">
-            <Plus size={16} /> Nueva asignación
-          </button>
+          <div className="page-header-actions">
+            <button type="button" onClick={() => setIsModalOpen(true)} className="page-action-button border border-blue-700 bg-blue-700 text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+              <Plus size={16} /> Nueva asignación
+            </button>
+          </div>
         )}
-      </section>
+      </header>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100"><FileText size={20} /></div>
-          <div><span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Actas vigentes</span><span className="mt-1 block text-2xl font-semibold text-slate-900 tabular-nums">{totalAsignaciones}</span></div>
+      <div className="operation-stats-grid">
+        <div className="operation-stat-card">
+          <div className="operation-stat-icon bg-blue-50 text-blue-700"><FileText size={20} /></div>
+          <div><span className="operation-stat-label">Actas vigentes</span><span className="operation-stat-value">{totalAsignaciones}</span></div>
         </div>
-        <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100"><UserCheck size={20} /></div>
-          <div><span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Autorizadas</span><span className="mt-1 block text-2xl font-semibold text-slate-900 tabular-nums">{totalAutorizados}</span></div>
+        <div className="operation-stat-card">
+          <div className="operation-stat-icon bg-emerald-50 text-emerald-700"><UserCheck size={20} /></div>
+          <div><span className="operation-stat-label">Autorizadas</span><span className="operation-stat-value">{totalAutorizados}</span></div>
         </div>
-        <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-100"><FileWarning size={20} /></div>
-          <div><span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Pendientes de firma</span><span className="mt-1 block text-2xl font-semibold text-slate-900 tabular-nums">{totalPendientes}</span></div>
+        <div className="operation-stat-card">
+          <div className="operation-stat-icon bg-amber-50 text-amber-700"><FileWarning size={20} /></div>
+          <div><span className="operation-stat-label">Pendientes de firma</span><span className="operation-stat-value">{totalPendientes}</span></div>
         </div>
       </div>
 
-      <section aria-label="Filtros de asignaciones" className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+      <section aria-label="Filtros de asignaciones" className="operation-filter-panel flex flex-wrap items-center gap-3">
         <div className="relative min-w-[240px] flex-1">
           <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
           <input
