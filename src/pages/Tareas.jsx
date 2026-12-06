@@ -50,7 +50,7 @@ const PDF_EXPORT_STYLES = `
   }
   .pdf-export th,
   .pdf-export td {
-    padding: 1.2mm 1.4mm;
+    padding: 0.6mm 1.4mm 1.8mm;
     border: 0.25mm solid #b8c5e0;
     font-size: 9px;
     line-height: 1.25;
@@ -130,7 +130,7 @@ const PDF_EXPORT_STYLES = `
   }
   .pdf-export .routine-print-section-speed-test .routine-print-table th,
   .pdf-export .routine-print-section-speed-test .routine-print-table td {
-    padding: 1mm 1.1mm;
+    padding: 0.5mm 1.1mm 1.5mm;
     font-size: 10px;
   }
   .pdf-export .routine-print-section-speed-test .print-section-title {
@@ -2371,7 +2371,7 @@ export default function Tareas() {
               .routine-print-table td {
                 border-color: #b8c5e0 !important;
                 overflow-wrap: anywhere;
-                padding: 4px 5px !important;
+                padding: 2px 5px 6px !important;
                 font-size: 9px !important;
                 line-height: 1.3;
                 vertical-align: middle !important;
@@ -2487,7 +2487,7 @@ export default function Tareas() {
               }
               .routine-print-section-speed-test .routine-print-table th,
               .routine-print-section-speed-test .routine-print-table td {
-                padding: 7px 5px !important;
+                padding: 4px 5px 10px !important;
                 font-size: 10px !important;
               }
               .routine-print-section-speed-test .print-section-title {
