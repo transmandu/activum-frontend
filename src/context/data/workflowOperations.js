@@ -101,6 +101,13 @@ const cargarCronogramas = async () => {
     return response.data;
   };
 
+  const probarPingTareaRutinaria = async (itemId) => {
+    const response = await api.post(
+      `/tareas-rutinarias/items/${encodeURIComponent(itemId)}/ping`
+    );
+    return response.data;
+  };
+
   const eliminarTarea = async (id) => {
   try {
       await api.delete(`/tareas/${id}`);
@@ -274,6 +281,7 @@ const autorizarDesincorporacion = async (id) => {
     agregarTarea,
     cargarTareasRutinarias,
     guardarTareasRutinarias,
+    probarPingTareaRutinaria,
     eliminarTarea,
     agregarProveedor,
     actualizarProveedor,

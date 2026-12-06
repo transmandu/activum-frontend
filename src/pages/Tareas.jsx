@@ -620,6 +620,7 @@ export default function Tareas() {
     eliminarTarea, 
     cargarTareasRutinarias,
     guardarTareasRutinarias,
+    probarPingTareaRutinaria,
     personal,
     plataformasTest,
     userPermissions
@@ -660,6 +661,8 @@ export default function Tareas() {
   const [correlativoNoRutinarias, setCorrelativoNoRutinarias] = useState('');
   const [errorCorrelativoRutinarias, setErrorCorrelativoRutinarias] = useState('');
   const [errorCorrelativoNoRutinarias, setErrorCorrelativoNoRutinarias] = useState('');
+  const [pingEnEjecucion, setPingEnEjecucion] = useState(null);
+  const [erroresPing, setErroresPing] = useState({});
   const [semanaSeleccionada, setSemanaSeleccionada] = useState('');
   const [valoresHistoricosEnEdicion, setValoresHistoricosEnEdicion] = useState(null);
   const [estadoPersistencia, setEstadoPersistencia] = useState('cargando');
@@ -1049,6 +1052,61 @@ export default function Tareas() {
     }
     if (!valoresHistoricosEnEdicion) return;
     setValoresHistoricosEnEdicion(prev => ({ ...(prev || valoresVisibles), [key]: valor }));
+  };
+
+  const actualizarConfiguracionPing = (seccionId, itemId, campo, valor) => {
+    marcarDatosLocales();
+    setErroresPing(prev => ({ ...prev, [itemId]: '' }));
+    setSeccionesRutinarias(prev => prev.map(seccion => (
+      seccion.id !== seccionId
+        ? seccion
+        : {
+          ...seccion,
+          items: (seccion.items || []).map(item => (
+            item.id === itemId ? { ...item, [campo]: valor } : item
+          )),
+        }
+    )));
+  };
+
+  const handleProbarPing = async (itemId) => {
+    if (!rutinasHidratadas || !esSemanaActualSeleccionada) return;
+
+    const item = seccionesRutinarias
+      .filter(seccion => seccion.tipoContenido === 'status_check')
+      .flatMap(seccion => seccion.items || [])
+      .find(elemento => elemento.id === itemId);
+    if (!item || typeof item.pingHost !== 'string' || !item.pingHost.trim()) {
+      setErroresPing(prev => ({
+        ...prev,
+        [itemId]: 'Configure una IP o hostname antes de probar el ping.',
+      }));
+      return;
+    }
+
+    setPingEnEjecucion(itemId);
+    setErroresPing(prev => ({ ...prev, [itemId]: '' }));
+    try {
+      await sincronizarSnapshotRutinas({
+        secciones_rutinarias: seccionesRutinarias,
+        valores_rutinarias: valores,
+        valores_por_semana: valoresPorSemana,
+        semana_valores: obtenerRangoSemana(),
+        historico_reportes: historicoReportes,
+      });
+      const resultado = await probarPingTareaRutinaria(itemId);
+      setSeccionesRutinarias(resultado.secciones_rutinarias);
+      setValores(resultado.valores_rutinarias);
+      setValoresPorSemana(resultado.valores_por_semana);
+    } catch (error) {
+      console.error(`No se pudo ejecutar el ping para ${itemId}:`, error);
+      const mensaje = error.response?.data?.errors?.pingHost?.[0]
+        || error.response?.data?.message
+        || 'No se pudo ejecutar el ping. Verifique la conexión e intente de nuevo.';
+      setErroresPing(prev => ({ ...prev, [itemId]: mensaje }));
+    } finally {
+      setPingEnEjecucion(null);
+    }
   };
 
   const obtenerResponsableRutinario = (valoresFuente, dia) => (
@@ -2295,6 +2353,10 @@ export default function Tareas() {
     return '';
   };
 
+  const seccionesConfigurablesPing = seccionesRutinarias.filter(
+    seccion => seccion.tipoContenido === 'status_check'
+  );
+
   return (
     <div className="space-y-6 text-left">
       <div className="block print:hidden space-y-6">
@@ -2684,6 +2746,126 @@ export default function Tareas() {
                   </div>
                 );
               })}
+              {puedeEditar && (
+                <section className="space-y-4 rounded-xl border border-sky-200 bg-sky-50/50 p-4">
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-800">Automatización por ping</h3>
+                    <p className="mt-1 text-xs text-slate-600">
+                      Configure un destino por elemento. Los elementos habilitados se comprobarán todos los días a las 7:00 a. m. (hora de Caracas) y actualizarán el estado del día.
+                    </p>
+                  </div>
+                  {seccionesConfigurablesPing.length === 0 ? (
+                    <p className="rounded-lg border border-dashed border-slate-300 bg-white p-3 text-xs text-slate-500">
+                      No hay elementos de línea/fuera de línea para configurar.
+                    </p>
+                  ) : (
+                    <div className="space-y-4">
+                      {seccionesConfigurablesPing.map((seccion) => (
+                        <div key={seccion.id} className="space-y-2">
+                          <h4 className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                            {seccion.titulo}
+                          </h4>
+                          {(seccion.items || []).length === 0 ? (
+                            <p className="text-xs text-slate-500">Esta sección no tiene elementos.</p>
+                          ) : (
+                            <div className="space-y-2">
+                              {seccion.items.map((item) => {
+                                const hostConfigurado = typeof item.pingHost === 'string'
+                                  ? item.pingHost.trim()
+                                  : '';
+                                const resultadoPing = item.pingUltimoResultado === 'linea'
+                                  ? 'En línea'
+                                  : item.pingUltimoResultado === 'offline'
+                                    ? 'Fuera de línea'
+                                    : 'Sin comprobaciones';
+
+                                return (
+                                  <div key={item.id} className="grid gap-3 rounded-lg border border-slate-200 bg-white p-3 lg:grid-cols-[minmax(12rem,1fr)_minmax(16rem,1.3fr)_auto_auto] lg:items-end">
+                                    <div>
+                                      <p className="text-xs font-semibold text-slate-800">{item.nombre}</p>
+                                      <p
+                                        role="status"
+                                        aria-live="polite"
+                                        className={`mt-1 text-[11px] ${
+                                          item.pingUltimoResultado === 'linea'
+                                            ? 'text-emerald-700'
+                                            : item.pingUltimoResultado === 'offline'
+                                              ? 'text-rose-700'
+                                              : 'text-slate-500'
+                                        }`}
+                                      >
+                                        {resultadoPing}
+                                        {item.pingUltimaEjecucion && (
+                                          <span className="ml-1 text-slate-500">
+                                            · {new Date(item.pingUltimaEjecucion).toLocaleString('es-ES')}
+                                          </span>
+                                        )}
+                                      </p>
+                                    </div>
+                                    <label className="block text-[11px] font-medium text-slate-600">
+                                      IP o hostname
+                                      <input
+                                        type="text"
+                                        value={item.pingHost || ''}
+                                        onChange={(e) => actualizarConfiguracionPing(
+                                          seccion.id,
+                                          item.id,
+                                          'pingHost',
+                                          e.target.value
+                                        )}
+                                        onBlur={(e) => actualizarConfiguracionPing(
+                                          seccion.id,
+                                          item.id,
+                                          'pingHost',
+                                          e.target.value.trim()
+                                        )}
+                                        placeholder="192.168.1.10 o servidor.local"
+                                        autoComplete="off"
+                                        spellCheck={false}
+                                        aria-label={`Destino de ping para ${item.nombre}`}
+                                        disabled={!esSemanaActualSeleccionada || loading || !rutinasHidratadas || pingEnEjecucion === item.id}
+                                        className="mt-1 w-full rounded-md border border-slate-300 px-2.5 py-2 text-xs text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sky-600 disabled:bg-slate-100"
+                                      />
+                                    </label>
+                                    <label className="flex items-center gap-2 text-[11px] font-medium text-slate-700">
+                                      <input
+                                        type="checkbox"
+                                        checked={Boolean(item.pingAutomatico)}
+                                        onChange={(e) => actualizarConfiguracionPing(
+                                          seccion.id,
+                                          item.id,
+                                          'pingAutomatico',
+                                          e.target.checked
+                                        )}
+                                        disabled={!esSemanaActualSeleccionada || loading || !rutinasHidratadas || !hostConfigurado || pingEnEjecucion === item.id}
+                                        className="h-4 w-4 rounded border-slate-300 text-sky-700 focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
+                                      />
+                                      <span>Automático · 7:00 a. m.</span>
+                                    </label>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleProbarPing(item.id)}
+                                      disabled={!esSemanaActualSeleccionada || loading || !rutinasHidratadas || !hostConfigurado || pingEnEjecucion === item.id}
+                                      className="rounded-md border border-sky-700 bg-sky-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                      {pingEnEjecucion === item.id ? 'Probando…' : 'Probar ping'}
+                                    </button>
+                                    {erroresPing[item.id] && (
+                                      <p role="alert" className="text-xs text-rose-700 lg:col-start-2 lg:col-span-3">
+                                        {erroresPing[item.id]}
+                                      </p>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
               <div className="overflow-x-auto border border-slate-200 rounded-lg shadow-inner bg-white">
                 <table className="w-full min-w-[79rem] table-fixed border-collapse text-left">
                   <colgroup>
