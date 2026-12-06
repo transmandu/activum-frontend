@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useData } from '../context/DataContext';
 import { Calendar, Clock, Plus, Edit2, Trash2, X } from 'lucide-react';
-import html2pdf from 'html2pdf.js';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import ModalTarea from '../components/modals/ModalTarea';
 import ModalAgregarItem from '../components/modals/ModalAgregarItem';
 import logoEmpresa from '../assets/Logo Transmandu.png';
@@ -16,6 +17,21 @@ const dividirEnGrupos = (items, tamano) => {
     grupos.push(items.slice(indice, indice + tamano));
   }
   return grupos;
+};
+
+const extraerTextoPdf = (celda) => {
+  if (!celda) return '';
+  const texto = String(celda.innerText || celda.textContent || '')
+    .replace(/\u00a0/g, ' ')
+    .replace(/\r/g, '');
+  const lineas = texto.split('\n').map((linea) => linea.replace(/[ \t]+/g, ' ').trim());
+  while (lineas.length && !lineas[0]) lineas.shift();
+  while (lineas.length && !lineas[lineas.length - 1]) lineas.pop();
+
+  if (celda.querySelector('.print-speed-spacer') && lineas.length) {
+    lineas.unshift('');
+  }
+  return lineas.join('\n');
 };
 
 const PDF_EXPORT_STYLES = `
@@ -1423,7 +1439,6 @@ export default function Tareas() {
 
       const originalStyle = element.getAttribute('style');
       const exportStyle = document.createElement('style');
-      const sectionsWithPageBreakAfter = [];
       exportStyle.textContent = PDF_EXPORT_STYLES;
 
       try {
@@ -1431,18 +1446,11 @@ export default function Tareas() {
         element.classList.remove('hidden');
         element.classList.add('pdf-export');
         element.style.setProperty('display', 'block', 'important');
-        element.style.setProperty('visibility', 'hidden', 'important');
-
-        element.querySelectorAll('.routine-print-section-speed-test').forEach((section) => {
-          let nextSection = section.nextElementSibling;
-          while (nextSection && !nextSection.classList.contains('routine-print-section')) {
-            nextSection = nextSection.nextElementSibling;
-          }
-          if (nextSection) {
-            section.classList.add('pdf-page-break-after');
-            sectionsWithPageBreakAfter.push(section);
-          }
-        });
+        element.style.setProperty('position', 'fixed', 'important');
+        element.style.setProperty('left', '-10000px', 'important');
+        element.style.setProperty('top', '0', 'important');
+        element.style.setProperty('visibility', 'visible', 'important');
+        element.style.setProperty('opacity', '0', 'important');
 
         if (document.fonts && document.fonts.ready) {
           await document.fonts.ready;
@@ -1478,41 +1486,20 @@ export default function Tareas() {
           ? 'TMD-DIP-TRU-D-00001'
           : 'TMD-DIP-CRO-00001');
         const nombreArchivo = `${String(codigo).replace(/[<>:"/\\|?*]/g, '-')}.pdf`;
-        const opciones = {
-          margin: [30, 15, 22, 15],
-          filename: nombreArchivo,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: '#ffffff',
-            onclone: (documentoClonado) => {
-              const contenidoClonado = documentoClonado.querySelector('.html2pdf__container .pdf-export');
-              if (contenidoClonado) {
-                contenidoClonado.style.setProperty('display', 'block', 'important');
-                contenidoClonado.style.setProperty('visibility', 'visible', 'important');
-                contenidoClonado.style.setProperty('position', 'relative', 'important');
-              }
-            },
-          },
-          jsPDF: {
-            unit: 'mm',
-            format: 'letter',
-            orientation: 'landscape',
-            compress: true,
-          },
-          pagebreak: {
-            mode: ['css', 'legacy'],
-            before: '.routine-print-section-new-page',
-            after: '.pdf-page-break-after',
-            avoid: ['.routine-print-section', '.routine-print-speed-page', '.routine-print-section-speed-test tr'],
-          },
-        };
-
-        const pdf = await html2pdf().set(opciones).from(element).toPdf().get('pdf');
+        const pdf = new jsPDF({
+          unit: 'mm',
+          format: 'letter',
+          orientation: 'landscape',
+          compress: true,
+        });
         const anchoPagina = pdf.internal.pageSize.getWidth();
         const altoPagina = pdf.internal.pageSize.getHeight();
         const margen = 15;
+        const margenSuperior = 30;
+        const margenInferior = 22;
+        const anchoContenido = anchoPagina - (margen * 2);
+        const contenido = element.querySelector('.print-content-main');
+        if (!contenido) throw new Error('No se encontró el contenido del reporte.');
 
         pdf.setProperties({
           title: titulo,
@@ -1520,6 +1507,261 @@ export default function Tareas() {
           author: 'Transmandu',
           creator: 'Activum',
         });
+
+        let posicionY = margenSuperior;
+        const extraerFilas = (tabla, selector, esCuerpo, esVelocidad) => (
+          Array.from(tabla.querySelectorAll(selector), (fila) => (
+            Array.from(fila.cells, (celda) => {
+              const alineacionIzquierda = celda.classList.contains('text-left-print') ||
+                celda.cellIndex === 0;
+              const estiloCelda = {
+                halign: alineacionIzquierda || esVelocidad ? 'left' : 'center',
+                valign: 'middle',
+              };
+
+              if (esCuerpo) {
+                if (celda.classList.contains('bg-gray-50')) {
+                  estiloCelda.fillColor = [249, 250, 251];
+                } else if (celda.classList.contains('bg-gray-100') || fila.classList.contains('bg-gray-100')) {
+                  estiloCelda.fillColor = [243, 244, 246];
+                }
+                if (
+                  celda.classList.contains('font-bold') ||
+                  fila.classList.contains('font-bold') ||
+                  (esVelocidad && celda.cellIndex === 0)
+                ) {
+                  estiloCelda.fontStyle = 'bold';
+                }
+                if (celda.classList.contains('italic')) estiloCelda.fontStyle = 'italic';
+              }
+
+              const textoCelda = extraerTextoPdf(celda);
+              const celdaPdf = {
+                content: textoCelda,
+                styles: estiloCelda,
+              };
+              if (esCuerpo && esVelocidad && celda.cellIndex > 0) {
+                celdaPdf.speedArrowLines = textoCelda.split('\n').map((linea) => {
+                  const arrows = [];
+                  let espaciosInsertados = 0;
+                  const content = linea.replace(/[↓↑]/g, (arrow, posicion) => {
+                    arrows.push({
+                      position: posicion + espaciosInsertados,
+                      direction: arrow === '↓' ? 'down' : 'up',
+                    });
+                    espaciosInsertados += 1;
+                    return '  ';
+                  });
+                  return { content, arrows };
+                });
+                celdaPdf.content = celdaPdf.speedArrowLines
+                  .map((linea) => linea.content)
+                  .join('\n');
+              }
+              if (celda.colSpan > 1) celdaPdf.colSpan = celda.colSpan;
+              return celdaPdf;
+            })
+          ))
+        );
+
+        const dibujarTabla = (tabla, { tituloSeccion = '', leyenda = '', esVelocidad = false, esTablaRutinaria = true } = {}) => {
+          if (!tabla || !tabla.tHead || !tabla.tHead.rows.length) {
+            throw new Error('Una sección del reporte no contiene encabezados de tabla.');
+          }
+
+          const filasEncabezado = extraerFilas(tabla, 'thead tr', false, false);
+          const columnas = filasEncabezado[0].reduce(
+            (total, celda) => total + (celda.colSpan || 1),
+            0
+          );
+          const encabezado = tituloSeccion
+            ? [[{ content: tituloSeccion, colSpan: columnas }], ...filasEncabezado]
+            : filasEncabezado;
+          const cuerpo = extraerFilas(tabla, 'tbody tr', true, esVelocidad);
+          const anchoPrimeraColumna = anchoContenido * (esTablaRutinaria ? 0.18 : 0.28);
+          const anchosColumna = [
+            anchoPrimeraColumna,
+            ...Array.from(
+              { length: columnas - 1 },
+              () => (anchoContenido - anchoPrimeraColumna) / (columnas - 1)
+            ),
+          ];
+          const estilosColumna = Object.fromEntries(
+            anchosColumna.map((ancho, indice) => [
+              indice,
+              {
+                cellWidth: ancho,
+                halign: esVelocidad && indice > 0 ? 'left' : indice === 0 ? 'left' : 'center',
+              },
+            ])
+          );
+
+          autoTable(pdf, {
+            startY: posicionY,
+            margin: {
+              top: margenSuperior,
+              right: margen,
+              bottom: margenInferior,
+              left: margen,
+            },
+            tableWidth: anchoContenido,
+            theme: 'grid',
+            head: encabezado,
+            body: cuerpo,
+            columnStyles: estilosColumna,
+            pageBreak: 'avoid',
+            rowPageBreak: 'avoid',
+            showHead: 'everyPage',
+            styles: {
+              font: 'helvetica',
+              fontSize: esVelocidad ? 7.5 : 7,
+              textColor: [17, 24, 39],
+              lineColor: [184, 197, 224],
+              lineWidth: 0.25,
+              cellPadding: { top: 0.6, right: 1.4, bottom: 1.8, left: 1.4 },
+              overflow: 'linebreak',
+              valign: 'middle',
+              minCellHeight: 6,
+            },
+            headStyles: {
+              fillColor: [240, 243, 248],
+              textColor: PDF_REPORT_BLUE_RGB,
+              fontStyle: 'bold',
+              fontSize: 7,
+              halign: 'center',
+              valign: 'middle',
+              minCellHeight: 7,
+            },
+            didParseCell: (datosCelda) => {
+              if (datosCelda.section !== 'head') return;
+
+              if (tituloSeccion && datosCelda.row.index === 0) {
+                datosCelda.cell.styles.fillColor = PDF_REPORT_BLUE_RGB;
+                datosCelda.cell.styles.textColor = [255, 255, 255];
+                datosCelda.cell.styles.fontStyle = 'bold';
+                datosCelda.cell.styles.fontSize = esVelocidad ? 9 : 8;
+                datosCelda.cell.styles.halign = 'left';
+                datosCelda.cell.styles.valign = 'middle';
+                datosCelda.cell.styles.minCellHeight = esVelocidad ? 9 : 8;
+                datosCelda.cell.styles.cellPadding = { top: 2, right: 2.5, bottom: 2, left: 2.5 };
+              } else {
+                datosCelda.cell.styles.fillColor = [240, 243, 248];
+                datosCelda.cell.styles.textColor = PDF_REPORT_BLUE_RGB;
+                datosCelda.cell.styles.fontStyle = 'bold';
+                datosCelda.cell.styles.fontSize = esVelocidad ? 7.5 : 7;
+                datosCelda.cell.styles.halign = datosCelda.column.index === 0 ? 'left' : 'center';
+                datosCelda.cell.styles.valign = 'middle';
+                datosCelda.cell.styles.minCellHeight = 7;
+              }
+            },
+            didDrawCell: (datosCelda) => {
+              const lineasFlechas = datosCelda.cell.raw?.speedArrowLines;
+              if (datosCelda.section === 'body' && lineasFlechas) {
+                const { cell } = datosCelda;
+                const padding = cell.styles.cellPadding;
+                const factorLinea = pdf.getLineHeightFactor();
+                const altoLinea = (cell.styles.fontSize / pdf.internal.scaleFactor) * factorLinea;
+                const inicioTextoY = cell.y + padding.top + (cell.styles.fontSize / pdf.internal.scaleFactor) * 0.85;
+
+                lineasFlechas.forEach((linea, indiceLinea) => {
+                  const textoLinea = cell.text[indiceLinea] || '';
+                  linea.arrows.forEach(({ position, direction }) => {
+                    const centroX = cell.x + padding.left +
+                      pdf.getTextWidth(textoLinea.slice(0, position)) +
+                      (pdf.getTextWidth('  ') / 2);
+                    const centroY = inicioTextoY + (altoLinea * indiceLinea) -
+                      ((cell.styles.fontSize / pdf.internal.scaleFactor) * 0.34);
+                    const sentido = direction === 'down' ? 1 : -1;
+                    const color = direction === 'down' ? [37, 99, 235] : [5, 150, 105];
+                    pdf.setDrawColor(...color);
+                    pdf.setLineWidth(0.25);
+                    pdf.line(centroX, centroY - (sentido * 0.8), centroX, centroY + (sentido * 0.8));
+                    pdf.line(centroX, centroY + (sentido * 0.8), centroX - 0.55, centroY + (sentido * 0.2));
+                    pdf.line(centroX, centroY + (sentido * 0.8), centroX + 0.55, centroY + (sentido * 0.2));
+                  });
+                });
+              }
+
+              if (
+                !leyenda ||
+                datosCelda.section !== 'head' ||
+                datosCelda.row.index !== 0 ||
+                datosCelda.column.index !== 0
+              ) return;
+
+              pdf.setFont('helvetica', 'bold');
+              pdf.setFontSize(6.5);
+              pdf.setTextColor(255, 255, 255);
+              pdf.text(
+                leyenda,
+                datosCelda.cell.x + datosCelda.cell.width - 2.5,
+                datosCelda.cell.y + (datosCelda.cell.height / 2),
+                { align: 'right', baseline: 'middle' }
+              );
+            },
+          });
+          posicionY = pdf.lastAutoTable.finalY + 2;
+        };
+
+        if (esRutinario) {
+          const contenedorSecciones = contenido.querySelector('.space-y-2');
+          if (!contenedorSecciones) throw new Error('No se encontraron las secciones rutinarias.');
+          const secciones = Array.from(contenedorSecciones.children)
+            .filter((seccion) => seccion.classList.contains('routine-print-section'));
+          let nuevaPaginaAntesDeSeccion = false;
+
+          secciones.forEach((seccion, indice) => {
+            if (nuevaPaginaAntesDeSeccion) {
+              pdf.addPage();
+              posicionY = margenSuperior;
+              nuevaPaginaAntesDeSeccion = false;
+            }
+
+            if (seccion.classList.contains('routine-print-section-speed-test')) {
+              const paginasVelocidad = Array.from(seccion.querySelectorAll('.routine-print-speed-page'));
+              paginasVelocidad.forEach((paginaVelocidad) => {
+                if (paginaVelocidad.classList.contains('routine-print-section-new-page')) {
+                  pdf.addPage();
+                  posicionY = margenSuperior;
+                }
+                const tituloElemento = paginaVelocidad.querySelector('.print-section-title');
+                const nodoTitulo = tituloElemento && Array.from(tituloElemento.children)
+                  .find((hijo) => !hijo.classList.contains('print-speed-legend'));
+                const leyenda = paginaVelocidad.querySelector('.print-speed-units');
+                dibujarTabla(paginaVelocidad.querySelector('table'), {
+                  tituloSeccion: extraerTextoPdf(nodoTitulo),
+                  leyenda: extraerTextoPdf(leyenda),
+                  esVelocidad: true,
+                });
+              });
+              nuevaPaginaAntesDeSeccion = indice < secciones.length - 1;
+            } else {
+              const tituloElemento = seccion.querySelector('.print-section-title');
+              const nodoTitulo = tituloElemento && Array.from(tituloElemento.children)
+                .find((hijo) => !hijo.classList.contains('print-speed-legend'));
+              dibujarTabla(seccion.querySelector('table.routine-print-table'), {
+                tituloSeccion: extraerTextoPdf(nodoTitulo),
+              });
+            }
+          });
+        } else {
+          const tablaNoRutinaria = contenido.querySelector('.nonroutine-print-table');
+          dibujarTabla(tablaNoRutinaria, { esTablaRutinaria: false });
+        }
+
+        if (!esRutinario && pdf.lastAutoTable) {
+          const firmaY = Math.min(pdf.lastAutoTable.finalY + 14, altoPagina - 30);
+          const firmaX = anchoPagina / 2;
+          pdf.setDrawColor(17, 24, 39);
+          pdf.setLineWidth(0.3);
+          pdf.line(firmaX - 25, firmaY, firmaX + 25, firmaY);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(8);
+          pdf.setTextColor(17, 24, 39);
+          pdf.text('JONATHAN MORILLO', firmaX, firmaY + 4, { align: 'center', baseline: 'middle' });
+          pdf.setFontSize(7);
+          pdf.text('AUTORIZADO POR', firmaX, firmaY + 9, { align: 'center', baseline: 'middle' });
+        }
 
         for (let pagina = 1; pagina <= pdf.internal.getNumberOfPages(); pagina += 1) {
           pdf.setPage(pagina);
@@ -1533,15 +1775,15 @@ export default function Tareas() {
           pdf.setFont('helvetica', 'bold');
           pdf.setTextColor(0, 0, 0);
           pdf.setFontSize(16);
-          pdf.text(titulo, anchoPagina / 2, 9.5, { align: 'center' });
+          pdf.text(titulo, anchoPagina / 2, 9.5, { align: 'center', baseline: 'middle' });
           pdf.setFontSize(9);
-          pdf.text('JEFATURA DE SOPORTE TÉCNICO', anchoPagina / 2, 15.5, { align: 'center' });
+          pdf.text('JEFATURA DE SOPORTE TÉCNICO', anchoPagina / 2, 15.5, { align: 'center', baseline: 'middle' });
           pdf.setFont('helvetica', 'normal');
           pdf.setFontSize(9);
-          pdf.text(String(reporte.semanaTexto || ''), anchoPagina / 2, 21, { align: 'center' });
+          pdf.text(String(reporte.semanaTexto || ''), anchoPagina / 2, 21, { align: 'center', baseline: 'middle' });
           pdf.setFont('helvetica', 'bold');
           pdf.setFontSize(8);
-          pdf.text(String(codigo), anchoPagina - margen, 10, { align: 'right' });
+          pdf.text(String(codigo), anchoPagina - margen, 10, { align: 'right', baseline: 'middle' });
 
           pdf.setDrawColor(...PDF_REPORT_BLUE_RGB);
           pdf.setLineWidth(0.35);
@@ -1550,11 +1792,8 @@ export default function Tareas() {
           if (esRutinario) {
             const inicioFila = altoPagina - 12;
             const altoFila = 8;
-            const anchosColumnas = [
-              anchoPagina - (margen * 2),
-            ];
-            anchosColumnas[0] *= 0.18;
-            const anchoDia = (anchoPagina - (margen * 2) - anchosColumnas[0]) / DIAS_SEMANA.length;
+            const anchosColumnas = [anchoContenido * 0.18];
+            const anchoDia = (anchoContenido - anchosColumnas[0]) / DIAS_SEMANA.length;
             anchosColumnas.push(...DIAS_SEMANA.map(() => anchoDia));
 
             pdf.setDrawColor(184, 197, 224);
@@ -1570,10 +1809,7 @@ export default function Tareas() {
               pdf.setFillColor(246, 248, 251);
               pdf.rect(x, inicioFila, anchoCelda, altoFila, 'FD');
               pdf.setTextColor(48, 58, 77);
-              const lineas = pdf.splitTextToSize(
-                String(etiqueta),
-                Math.max(anchoCelda - 2, 1)
-              );
+              const lineas = pdf.splitTextToSize(String(etiqueta), Math.max(anchoCelda - 2, 1));
               pdf.text(lineas, x + (anchoCelda / 2), inicioFila + (altoFila / 2), {
                 align: 'center',
                 baseline: 'middle',
@@ -1597,9 +1833,6 @@ export default function Tareas() {
         console.error('Error al generar el PDF del reporte:', error);
         alert('No se pudo generar el PDF. Intente de nuevo.');
       } finally {
-        sectionsWithPageBreakAfter.forEach((section) => {
-          section.classList.remove('pdf-page-break-after');
-        });
         exportStyle.remove();
         if (originalStyle === null) {
           element.removeAttribute('style');
@@ -2690,7 +2923,7 @@ export default function Tareas() {
                           <div className="print-section-title">
                             <span>{seccion.titulo}</span>
                             <span className="print-speed-legend">
-                              <span className="print-speed-units">↓ BAJADA (Mbps) · ↑ SUBIDA (Mbps) · PING</span>
+                              <span className="print-speed-units">BAJADA (Mbps) · SUBIDA (Mbps) · PING</span>
                             </span>
                           </div>
                           <table className="routine-print-table w-full border-collapse border">
