@@ -1390,7 +1390,11 @@ export default function Tareas() {
                 const esSoloObservacion = seccion.tipoContenido === 'solo_observacion';
                 return (
                   <div key={seccion.id} className="overflow-x-auto border border-slate-200 rounded-lg shadow-inner bg-white">
-                    <table className="w-full text-left border-collapse min-w-212.5">
+                    <table className="w-full min-w-[79rem] table-fixed border-collapse text-left">
+                      <colgroup>
+                        <col style={{ width: '16rem' }} />
+                        {DIAS_SEMANA.map((dia) => <col key={dia.clave} style={{ width: '9rem' }} />)}
+                      </colgroup>
                       <thead>
                         <tr className="bg-slate-100 border-b border-slate-200">
                           <th colSpan={DIAS_SEMANA.length + 1} className="p-4 text-sm font-bold text-slate-700 uppercase tracking-wider">
@@ -1583,7 +1587,11 @@ export default function Tareas() {
                 );
               })}
               <div className="overflow-x-auto border border-slate-200 rounded-lg shadow-inner bg-white">
-                <table className="w-full text-left border-collapse min-w-212.5">
+                <table className="w-full min-w-[79rem] table-fixed border-collapse text-left">
+                  <colgroup>
+                    <col style={{ width: '16rem' }} />
+                    {DIAS_SEMANA.map((dia) => <col key={dia.clave} style={{ width: '9rem' }} />)}
+                  </colgroup>
                   <tbody>
                     <tr className="bg-slate-50/60 font-medium">
                       <td className="p-3 font-bold text-slate-500 bg-slate-100/30 border-r border-slate-200 text-center tracking-wide text-[10px]">RESPONSABLE</td>
