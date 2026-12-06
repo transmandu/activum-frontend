@@ -1520,6 +1520,13 @@ export default function Tareas() {
               };
 
               if (esCuerpo) {
+                if (celda.querySelector('.print-status-values')) {
+                  estiloCelda.minCellHeight = 11;
+                }
+                const lineasDisco = celda.querySelectorAll('.print-disk-lines > div').length;
+                if (lineasDisco) {
+                  estiloCelda.minCellHeight = Math.max(9, (lineasDisco * 4.5) + 2.6);
+                }
                 if (celda.classList.contains('bg-gray-50')) {
                   estiloCelda.fillColor = [249, 250, 251];
                 } else if (celda.classList.contains('bg-gray-100') || fila.classList.contains('bg-gray-100')) {
@@ -1527,8 +1534,7 @@ export default function Tareas() {
                 }
                 if (
                   celda.classList.contains('font-bold') ||
-                  fila.classList.contains('font-bold') ||
-                  (esVelocidad && celda.cellIndex === 0)
+                  fila.classList.contains('font-bold')
                 ) {
                   estiloCelda.fontStyle = 'bold';
                 }
@@ -1540,23 +1546,32 @@ export default function Tareas() {
                 content: textoCelda,
                 styles: estiloCelda,
               };
-              if (esCuerpo && esVelocidad && celda.cellIndex > 0) {
-                celdaPdf.speedArrowLines = textoCelda.split('\n').map((linea) => {
-                  const arrows = [];
-                  let espaciosInsertados = 0;
-                  const content = linea.replace(/[↓↑]/g, (arrow, posicion) => {
-                    arrows.push({
-                      position: posicion + espaciosInsertados,
-                      direction: arrow === '↓' ? 'down' : 'up',
-                    });
-                    espaciosInsertados += 1;
-                    return '  ';
-                  });
-                  return { content, arrows };
-                });
-                celdaPdf.content = celdaPdf.speedArrowLines
-                  .map((linea) => linea.content)
-                  .join('\n');
+              if (esCuerpo && esVelocidad) {
+                if (celda.cellIndex === 0) {
+                  celdaPdf.speedDevice = extraerTextoPdf(celda.querySelector('.print-speed-device'));
+                  celdaPdf.speedPlatforms = Array.from(
+                    celda.querySelectorAll('.print-speed-label'),
+                    extraerTextoPdf
+                  );
+                } else {
+                  celdaPdf.speedMeasurements = Array.from(
+                    celda.querySelectorAll('.print-speed-row'),
+                    (medicion) => {
+                      const textoMedicion = extraerTextoPdf(medicion);
+                      const valoresMedicion = textoMedicion.match(
+                        /^↓\s*(.*?)\s*\|\s*↑\s*(.*?)\s*\|\s*(.*?)$/
+                      );
+                      return valoresMedicion
+                        ? {
+                          bajada: valoresMedicion[1].trim(),
+                          subida: valoresMedicion[2].trim(),
+                          ping: valoresMedicion[3].trim(),
+                        }
+                        : null;
+                    }
+                  );
+                }
+                celdaPdf.content = '';
               }
               if (celda.colSpan > 1) celdaPdf.colSpan = celda.colSpan;
               return celdaPdf;
@@ -1564,7 +1579,13 @@ export default function Tareas() {
           ))
         );
 
-        const dibujarTabla = (tabla, { tituloSeccion = '', leyenda = '', esVelocidad = false, esTablaRutinaria = true } = {}) => {
+        const dibujarTabla = (tabla, {
+          tituloSeccion = '',
+          leyenda = '',
+          esVelocidad = false,
+          esTablaRutinaria = true,
+          altoFilaMinimo = 0,
+        } = {}) => {
           if (!tabla || !tabla.tHead || !tabla.tHead.rows.length) {
             throw new Error('Una sección del reporte no contiene encabezados de tabla.');
           }
@@ -1595,6 +1616,32 @@ export default function Tareas() {
               },
             ])
           );
+          const altoFilaVelocidad = esVelocidad
+            ? Math.min(
+              37,
+              Math.max(
+                27,
+                (altoPagina - margenSuperior - margenInferior - 18) / Math.max(cuerpo.length, 1)
+              )
+            )
+            : 0;
+
+          if (esVelocidad) {
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(8.5);
+            cuerpo.forEach((fila) => {
+              const celdaDispositivo = fila[0];
+              const lineasDispositivo = pdf.splitTextToSize(
+                String(celdaDispositivo.speedDevice || ''),
+                Math.max(anchoPrimeraColumna - 5, 1)
+              );
+              celdaDispositivo.speedDeviceLines = lineasDispositivo;
+              fila.slice(1).forEach((celda) => {
+                celda.speedDeviceLines = lineasDispositivo;
+                celda.speedPlatforms = celdaDispositivo.speedPlatforms;
+              });
+            });
+          }
 
           autoTable(pdf, {
             startY: posicionY,
@@ -1618,10 +1665,10 @@ export default function Tareas() {
               textColor: [17, 24, 39],
               lineColor: [184, 197, 224],
               lineWidth: 0.25,
-              cellPadding: { top: 0.6, right: 1.4, bottom: 1.8, left: 1.4 },
+              cellPadding: { top: 1.3, right: 1.4, bottom: 1.3, left: 1.4 },
               overflow: 'linebreak',
               valign: 'middle',
-              minCellHeight: 6,
+              minCellHeight: 7,
             },
             headStyles: {
               fillColor: [240, 243, 248],
@@ -1633,6 +1680,27 @@ export default function Tareas() {
               minCellHeight: 7,
             },
             didParseCell: (datosCelda) => {
+              if (datosCelda.section === 'body' && esVelocidad) {
+                datosCelda.cell.text = [];
+                datosCelda.cell.styles.minCellHeight = Math.max(
+                  datosCelda.cell.styles.minCellHeight,
+                  altoFilaVelocidad
+                );
+                return;
+              }
+              if (datosCelda.section === 'body' && altoFilaMinimo) {
+                datosCelda.cell.styles.minCellHeight = Math.max(
+                  datosCelda.cell.styles.minCellHeight,
+                  altoFilaMinimo
+                );
+                datosCelda.cell.styles.valign = 'top';
+                datosCelda.cell.styles.cellPadding = {
+                  top: 2.5,
+                  right: 1.4,
+                  bottom: 2.5,
+                  left: 1.4,
+                };
+              }
               if (datosCelda.section !== 'head') return;
 
               if (tituloSeccion && datosCelda.row.index === 0) {
@@ -1655,31 +1723,125 @@ export default function Tareas() {
               }
             },
             didDrawCell: (datosCelda) => {
-              const lineasFlechas = datosCelda.cell.raw?.speedArrowLines;
-              if (datosCelda.section === 'body' && lineasFlechas) {
+              if (esVelocidad && datosCelda.section === 'body') {
                 const { cell } = datosCelda;
+                const raw = cell.raw || {};
                 const padding = cell.styles.cellPadding;
-                const factorLinea = pdf.getLineHeightFactor();
-                const altoLinea = (cell.styles.fontSize / pdf.internal.scaleFactor) * factorLinea;
-                const inicioTextoY = cell.y + padding.top + (cell.styles.fontSize / pdf.internal.scaleFactor) * 0.85;
+                const lineasDispositivo = raw.speedDeviceLines || [];
+                const altoTextoDispositivo = (8.5 / pdf.internal.scaleFactor) * 1.15;
+                const inicioPlataformas = cell.y + padding.top +
+                  (lineasDispositivo.length * altoTextoDispositivo) + 1.2;
+                const finPlataformas = cell.y + cell.height - padding.bottom - 0.8;
+                const plataformas = raw.speedPlatforms || [];
+                const altoPlataforma = (finPlataformas - inicioPlataformas) /
+                  Math.max(plataformas.length, 1);
+                const anchoUtil = cell.width - padding.left - padding.right;
 
-                lineasFlechas.forEach((linea, indiceLinea) => {
-                  const textoLinea = cell.text[indiceLinea] || '';
-                  linea.arrows.forEach(({ position, direction }) => {
-                    const centroX = cell.x + padding.left +
-                      pdf.getTextWidth(textoLinea.slice(0, position)) +
-                      (pdf.getTextWidth('  ') / 2);
-                    const centroY = inicioTextoY + (altoLinea * indiceLinea) -
-                      ((cell.styles.fontSize / pdf.internal.scaleFactor) * 0.34);
-                    const sentido = direction === 'down' ? 1 : -1;
-                    const color = direction === 'down' ? [37, 99, 235] : [5, 150, 105];
+                if (Object.prototype.hasOwnProperty.call(raw, 'speedDevice')) {
+                  pdf.setFont('helvetica', 'bold');
+                  pdf.setFontSize(8.5);
+                  pdf.setTextColor(31, 41, 55);
+                  pdf.text(
+                    lineasDispositivo,
+                    cell.x + padding.left + 1,
+                    cell.y + padding.top + (8.5 / pdf.internal.scaleFactor),
+                    { lineHeightFactor: 1.15 }
+                  );
+
+                  pdf.setFont('helvetica', 'normal');
+                  pdf.setFontSize(6.5);
+                  pdf.setTextColor(...PDF_REPORT_BLUE_RGB);
+                  plataformas.forEach((plataforma, indice) => {
+                    pdf.text(
+                      String(plataforma).toUpperCase(),
+                      cell.x + padding.left + 1.5,
+                      inicioPlataformas + (altoPlataforma * (indice + 0.5)),
+                      { baseline: 'middle' }
+                    );
+                  });
+                } else {
+                  const mediciones = raw.speedMeasurements || [];
+                  const anchoSeparador = 1.8;
+                  const anchoCampo = (anchoUtil - (anchoSeparador * 2)) / 3;
+                  const inicioDescarga = cell.x + padding.left;
+                  const inicioSeparadorUno = inicioDescarga + anchoCampo;
+                  const inicioSubida = inicioSeparadorUno + anchoSeparador;
+                  const inicioSeparadorDos = inicioSubida + anchoCampo;
+                  const inicioPing = inicioSeparadorDos + anchoSeparador;
+
+                  const dibujarMedicionConFlecha = (valor, inicioCampo, centroY, direccion) => {
+                    pdf.setFont('helvetica', 'normal');
+                    pdf.setFontSize(7);
+                    const anchoFlecha = 1.5;
+                    const separacion = 0.45;
+                    const anchoValorDisponible = anchoCampo - anchoFlecha - separacion - 0.3;
+                    if (pdf.getTextWidth(valor) > anchoValorDisponible) {
+                      pdf.setFontSize(Math.max(
+                        5.5,
+                        7 * (anchoValorDisponible / pdf.getTextWidth(valor))
+                      ));
+                    }
+                    const centroFlecha = inicioCampo + (anchoFlecha / 2);
+                    const sentido = direccion === 'down' ? 1 : -1;
+                    const color = direccion === 'down' ? [37, 99, 235] : [5, 150, 105];
                     pdf.setDrawColor(...color);
                     pdf.setLineWidth(0.25);
-                    pdf.line(centroX, centroY - (sentido * 0.8), centroX, centroY + (sentido * 0.8));
-                    pdf.line(centroX, centroY + (sentido * 0.8), centroX - 0.55, centroY + (sentido * 0.2));
-                    pdf.line(centroX, centroY + (sentido * 0.8), centroX + 0.55, centroY + (sentido * 0.2));
+                    pdf.line(
+                      centroFlecha,
+                      centroY - (sentido * 0.75),
+                      centroFlecha,
+                      centroY + (sentido * 0.75)
+                    );
+                    pdf.line(
+                      centroFlecha,
+                      centroY + (sentido * 0.75),
+                      centroFlecha - 0.5,
+                      centroY + (sentido * 0.2)
+                    );
+                    pdf.line(
+                      centroFlecha,
+                      centroY + (sentido * 0.75),
+                      centroFlecha + 0.5,
+                      centroY + (sentido * 0.2)
+                    );
+                    pdf.setTextColor(17, 24, 39);
+                    pdf.text(
+                      valor,
+                      inicioCampo + anchoFlecha + separacion + (anchoValorDisponible / 2),
+                      centroY,
+                      { align: 'center', baseline: 'middle' }
+                    );
+                  };
+
+                  mediciones.forEach((medicion, indice) => {
+                    if (!medicion) return;
+                    const centroY = inicioPlataformas + (altoPlataforma * (indice + 0.5));
+                    dibujarMedicionConFlecha(medicion.bajada, inicioDescarga, centroY, 'down');
+                    dibujarMedicionConFlecha(medicion.subida, inicioSubida, centroY, 'up');
+                    pdf.setFont('helvetica', 'normal');
+                    pdf.setFontSize(7);
+                    pdf.setTextColor(17, 24, 39);
+                    pdf.text('|', inicioSeparadorUno + (anchoSeparador / 2), centroY, {
+                      align: 'center',
+                      baseline: 'middle',
+                    });
+                    pdf.text('|', inicioSeparadorDos + (anchoSeparador / 2), centroY, {
+                      align: 'center',
+                      baseline: 'middle',
+                    });
+                    const ping = medicion.ping || '—';
+                    const anchoPing = pdf.getTextWidth(ping);
+                    if (anchoPing > anchoCampo) {
+                      pdf.setFontSize(Math.max(5.5, 7 * (anchoCampo / anchoPing)));
+                    }
+                    pdf.text(
+                      ping,
+                      inicioPing + (anchoCampo / 2),
+                      centroY,
+                      { align: 'center', baseline: 'middle' }
+                    );
                   });
-                });
+                }
               }
 
               if (
@@ -1708,9 +1870,24 @@ export default function Tareas() {
           if (!contenedorSecciones) throw new Error('No se encontraron las secciones rutinarias.');
           const secciones = Array.from(contenedorSecciones.children)
             .filter((seccion) => seccion.classList.contains('routine-print-section'));
+          const seccionObservacionesGenerales = secciones.find((seccion) => {
+            if (
+              seccion.classList.contains('routine-print-section-speed-test') ||
+              !seccion.querySelector('tbody tr')
+            ) return false;
+            const titulo = seccion.querySelector('.print-section-title')?.textContent || '';
+            const dispositivos = Array.from(
+              seccion.querySelectorAll('tbody tr td:first-child'),
+              (celda) => celda.textContent || ''
+            ).join(' ');
+            return /observaciones?\s+generales?/i.test(`${titulo} ${dispositivos}`);
+          });
+          const seccionesPrincipales = secciones.filter(
+            (seccion) => seccion !== seccionObservacionesGenerales
+          );
           let nuevaPaginaAntesDeSeccion = false;
 
-          secciones.forEach((seccion, indice) => {
+          seccionesPrincipales.forEach((seccion, indice) => {
             if (nuevaPaginaAntesDeSeccion) {
               pdf.addPage();
               posicionY = margenSuperior;
@@ -1734,7 +1911,7 @@ export default function Tareas() {
                   esVelocidad: true,
                 });
               });
-              nuevaPaginaAntesDeSeccion = indice < secciones.length - 1;
+              nuevaPaginaAntesDeSeccion = indice < seccionesPrincipales.length - 1;
             } else {
               const tituloElemento = seccion.querySelector('.print-section-title');
               const nodoTitulo = tituloElemento && Array.from(tituloElemento.children)
@@ -1744,6 +1921,51 @@ export default function Tareas() {
               });
             }
           });
+
+          if (seccionObservacionesGenerales) {
+            const tituloElemento = seccionObservacionesGenerales.querySelector('.print-section-title');
+            const nodoTitulo = tituloElemento && Array.from(tituloElemento.children)
+              .find((hijo) => !hijo.classList.contains('print-speed-legend'));
+            dibujarTabla(
+              seccionObservacionesGenerales.querySelector('table.routine-print-table'),
+              {
+                tituloSeccion: extraerTextoPdf(nodoTitulo),
+                altoFilaMinimo: 90,
+              }
+            );
+          } else {
+            const altoTituloObservaciones = 8;
+            const altoCampoObservaciones = 100;
+            let inicioObservaciones = posicionY + 2;
+            if (
+              altoPagina - margenInferior - inicioObservaciones <
+              altoTituloObservaciones + altoCampoObservaciones
+            ) {
+              pdf.addPage();
+              posicionY = margenSuperior;
+              inicioObservaciones = posicionY + 2;
+            }
+
+            pdf.setFillColor(...PDF_REPORT_BLUE_RGB);
+            pdf.setDrawColor(...PDF_REPORT_BLUE_RGB);
+            pdf.rect(margen, inicioObservaciones, anchoContenido, altoTituloObservaciones, 'FD');
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(8);
+            pdf.setTextColor(255, 255, 255);
+            pdf.text(
+              'OBSERVACIONES GENERALES',
+              margen + 2.5,
+              inicioObservaciones + (altoTituloObservaciones / 2),
+              { baseline: 'middle' }
+            );
+
+            const inicioCampoObservaciones = inicioObservaciones + altoTituloObservaciones;
+            const altoDisponible = altoPagina - margenInferior - inicioCampoObservaciones;
+            pdf.setFillColor(255, 255, 255);
+            pdf.setDrawColor(184, 197, 224);
+            pdf.setLineWidth(0.25);
+            pdf.rect(margen, inicioCampoObservaciones, anchoContenido, altoDisponible, 'FD');
+          }
         } else {
           const tablaNoRutinaria = contenido.querySelector('.nonroutine-print-table');
           dibujarTabla(tablaNoRutinaria, { esTablaRutinaria: false });
@@ -1797,7 +2019,6 @@ export default function Tareas() {
             anchosColumnas.push(...DIAS_SEMANA.map(() => anchoDia));
 
             pdf.setDrawColor(184, 197, 224);
-            pdf.setFont('helvetica', 'bold');
             pdf.setFontSize(8);
 
             let x = margen;
@@ -1805,6 +2026,7 @@ export default function Tareas() {
               obtenerResponsableRutinario(reporte.datos || {}, dia.clave) || '-'
             ))];
             etiquetas.forEach((etiqueta, indice) => {
+              pdf.setFont('helvetica', indice === 0 ? 'bold' : 'normal');
               const anchoCelda = anchosColumnas[indice];
               pdf.setFillColor(246, 248, 251);
               pdf.rect(x, inicioFila, anchoCelda, altoFila, 'FD');
