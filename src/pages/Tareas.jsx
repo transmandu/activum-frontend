@@ -444,15 +444,26 @@ const normalizarMedicionVelocidad = (valor) => {
   return Number.isFinite(numero) ? numero.toFixed(1).replace('.', ',') : texto;
 };
 
+const normalizarPing = (valor) => {
+  const texto = String(valor ?? '').trim();
+  if (!texto) return '';
+  if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(texto)) return texto;
+
+  const numero = Number(texto.replace(',', '.'));
+  return Number.isFinite(numero) ? String(Math.round(numero)) : texto;
+};
+
 const normalizarValoresVelocidad = (valores) => {
   if (!valores || typeof valores !== 'object' || Array.isArray(valores)) return valores;
 
   return Object.fromEntries(
     Object.entries(valores).map(([clave, valor]) => [
       clave,
-      /_(bajada|subida|ping)$/.test(clave)
-        ? normalizarMedicionVelocidad(valor)
-        : valor,
+      clave.endsWith('_ping')
+        ? normalizarPing(valor)
+        : /_(bajada|subida)$/.test(clave)
+          ? normalizarMedicionVelocidad(valor)
+          : valor,
     ])
   );
 };
@@ -2262,7 +2273,7 @@ export default function Tareas() {
         const subida = normalizarMedicionVelocidad(
           reporteDatos[`${baseKey}_${plataforma}_subida`] || ''
         );
-        const ping = normalizarMedicionVelocidad(
+        const ping = normalizarPing(
           reporteDatos[`${baseKey}_${plataforma}_ping`] || ''
         );
         return (
@@ -2590,12 +2601,12 @@ export default function Tareas() {
                                                       <span className="text-[9px] font-bold text-blue-700 mb-0.5">Lat. (ms)</span>
                                                       <input
                                                         type="text"
-                                                        inputMode="decimal"
+                                                        inputMode="numeric"
                                                         placeholder="Ping"
                                                         className="w-full text-[9px] px-1 py-0.5 border border-slate-300 rounded text-center focus:outline-none focus:border-blue-500 bg-white"
                                                         value={valoresVisibles[`${cellKey}_${plat}_ping`] || ''}
                                                         onChange={(e) => handleInputChange(item.id, dia.clave, `${plat}_ping`, e.target.value)}
-                                                        onBlur={(e) => handleInputChange(item.id, dia.clave, `${plat}_ping`, normalizarMedicionVelocidad(e.target.value))}
+                                                        onBlur={(e) => handleInputChange(item.id, dia.clave, `${plat}_ping`, normalizarPing(e.target.value))}
                                                       />
                                                     </div>
                                                   </div>
