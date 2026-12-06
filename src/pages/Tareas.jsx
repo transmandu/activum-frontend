@@ -96,11 +96,6 @@ const DIAS_SEMANA = [
   { clave: 'domingo', nombre: 'DOMINGO' }
 ];
 
-const abreviarPlataforma = (plataforma) => (
-  ({ speedtest: 'ST', nperf: 'NP', gfiber: 'GF' })[plataforma.toLowerCase()]
-  || plataforma.slice(0, 2).toUpperCase()
-);
-
 const ChevronDownIcon = ({ className }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -1250,7 +1245,7 @@ export default function Tareas() {
         return (
           <div key={plataforma} className="print-speed-row">
             {bajada || subida || ping
-              ? `↓ ${bajada || '—'} | ↑ ${subida || '—'} | ${ping || '—'} ms`
+              ? `↓ ${bajada || '—'} | ↑ ${subida || '—'} | ${ping || '—'}`
               : ''}
           </div>
         );
@@ -1868,16 +1863,16 @@ export default function Tareas() {
                 top: 0 !important;
                 width: 100% !important;
                 background: white !important;
-                padding: 1cm !important;
+                padding: 0 !important;
                 margin: 0 !important;
                 box-sizing: border-box !important;
                 display: flex !important;
                 flex-direction: column !important;
-                min-height: 100vh !important;
+                min-height: 0 !important;
               }
               @page {
                 size: landscape;
-                margin: 0;
+                margin: 24mm 10mm 20mm;
               }
               body {
                 margin: 0;
@@ -1927,11 +1922,23 @@ export default function Tareas() {
               .routine-print-table td:first-child {
                 text-align: left !important;
                 padding-left: 5px !important;
+                white-space: normal;
+                overflow-wrap: anywhere;
               }
               .routine-print-responsible td {
                 background-color: #e8edff !important;
                 color: #172f91 !important;
                 font-weight: bold;
+              }
+              .routine-print-responsible {
+                position: fixed;
+                right: 0;
+                bottom: -16mm;
+                left: 0;
+                z-index: 1000;
+                width: 100% !important;
+                margin: 0 !important;
+                background: #fff;
               }
               .routine-print-responsible td:first-child {
                 text-align: right !important;
@@ -1941,7 +1948,8 @@ export default function Tareas() {
                 font-size: 10px;
                 font-weight: bold;
                 line-height: 1.5;
-                white-space: nowrap;
+                white-space: normal;
+                overflow-wrap: anywhere;
               }
               .print-speed-labels,
               .print-speed-values {
@@ -1963,7 +1971,8 @@ export default function Tareas() {
               }
               .print-speed-label {
                 display: flex;
-                width: max-content;
+                width: fit-content;
+                max-width: 100%;
                 min-width: 30px;
                 height: 1.5em;
                 min-height: 1.5em;
@@ -1977,6 +1986,8 @@ export default function Tareas() {
                 font-size: 9px;
                 line-height: 1.5;
                 text-align: left;
+                white-space: normal;
+                overflow-wrap: anywhere;
               }
               .print-speed-row {
                 white-space: nowrap;
@@ -2070,12 +2081,18 @@ export default function Tareas() {
                 background-color: #f3f4f6 !important;
               }
               .print-header {
+                position: fixed;
+                top: -20mm;
+                left: 0;
+                right: 0;
+                z-index: 1000;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
                 border-bottom: 2px solid #172f91;
                 padding-bottom: 10px;
                 margin-bottom: 10px;
+                background: #fff;
               }
               .print-header-left {
                 width: 20%;
@@ -2206,18 +2223,15 @@ export default function Tareas() {
                       <span>{seccion.titulo}</span>
                       {seccion.tipoContenido === 'speed_test' && (
                         <span className="print-speed-legend">
-                          {plataformasRutina.map((plataforma) => {
-                            return <span key={plataforma}>{abreviarPlataforma(plataforma)} = {plataforma}</span>;
-                          })}
-                          <span className="print-speed-units">↓ BAJADA (Mbps) · ↑ SUBIDA (Mbps) · PING (ms)</span>
+                          <span className="print-speed-units">↓ BAJADA (Mbps) · ↑ SUBIDA (Mbps) · PING</span>
                         </span>
                       )}
                     </div>
                     <table className="routine-print-table w-full border-collapse border">
                       <colgroup>
-                        <col style={{ width: '24%' }} />
+                        <col style={{ width: '18%' }} />
                         {DIAS_SEMANA.map((dia) => (
-                            <col key={dia.clave} style={{ width: `${76 / DIAS_SEMANA.length}%` }} />
+                            <col key={dia.clave} style={{ width: `${82 / DIAS_SEMANA.length}%` }} />
                         ))}
                       </colgroup>
                       <thead>
@@ -2235,7 +2249,7 @@ export default function Tareas() {
                                 <div className="print-speed-labels">
                                   {plataformasRutina.map((plataforma) => (
                                     <div key={plataforma} className="print-speed-label">
-                                      {abreviarPlataforma(plataforma)}
+                                      {plataforma.toUpperCase()}
                                     </div>
                                   ))}
                                 </div>
@@ -2286,9 +2300,9 @@ export default function Tareas() {
                 ))}
                 <table className="routine-print-table routine-print-responsible w-full border-collapse border">
                   <colgroup>
-                    <col style={{ width: '24%' }} />
+                    <col style={{ width: '18%' }} />
                     {DIAS_SEMANA.map((dia) => (
-                      <col key={dia.clave} style={{ width: `${76 / DIAS_SEMANA.length}%` }} />
+                      <col key={dia.clave} style={{ width: `${82 / DIAS_SEMANA.length}%` }} />
                     ))}
                   </colgroup>
                   <tbody>
