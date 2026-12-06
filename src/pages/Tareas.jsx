@@ -10,7 +10,7 @@ const PDF_EXPORT_STYLES = `
   .pdf-export {
     display: block !important;
     position: relative !important;
-    width: 277mm !important;
+    width: 267mm !important;
     margin: 0 !important;
     padding: 0 !important;
     box-sizing: border-box !important;
@@ -49,6 +49,10 @@ const PDF_EXPORT_STYLES = `
   }
   .pdf-export .routine-print-section {
     margin-bottom: 2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pdf-export .routine-print-section-speed-test tr {
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -109,7 +113,7 @@ const PDF_EXPORT_STYLES = `
   }
   .pdf-export .routine-print-section-speed-test .routine-print-table th,
   .pdf-export .routine-print-section-speed-test .routine-print-table td {
-    padding: 2mm 1.4mm;
+    padding: 1mm 1.1mm;
     font-size: 10px;
   }
   .pdf-export .routine-print-section-speed-test .print-section-title {
@@ -165,16 +169,16 @@ const PDF_EXPORT_STYLES = `
   }
   .pdf-export .routine-print-section-speed-test .print-speed-labels,
   .pdf-export .routine-print-section-speed-test .print-speed-values {
-    gap: 1mm;
+    gap: 0.5mm;
   }
   .pdf-export .routine-print-section-speed-test .print-speed-row,
   .pdf-export .routine-print-section-speed-test .print-speed-label {
-    min-height: 6mm;
-    line-height: 1.5;
+    min-height: 4.8mm;
+    line-height: 1.3;
     font-size: 10px;
   }
   .pdf-export .routine-print-section-speed-test .print-speed-label {
-    height: 6mm;
+    height: 4.8mm;
   }
   .pdf-export .print-status-values {
     line-height: 1.3;
@@ -1455,7 +1459,7 @@ export default function Tareas() {
           : 'TMD-DIP-CRO-00001');
         const nombreArchivo = `${String(codigo).replace(/[<>:"/\\|?*]/g, '-')}.pdf`;
         const opciones = {
-          margin: [29, 10, 19, 10],
+          margin: [30, 15, 22, 15],
           filename: nombreArchivo,
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: {
@@ -1481,14 +1485,14 @@ export default function Tareas() {
             mode: ['css', 'legacy'],
             before: '.routine-print-section-new-page',
             after: '.pdf-page-break-after',
-            avoid: ['.routine-print-section'],
+            avoid: ['.routine-print-section', '.routine-print-section-speed-test tr'],
           },
         };
 
         const pdf = await html2pdf().set(opciones).from(element).toPdf().get('pdf');
         const anchoPagina = pdf.internal.pageSize.getWidth();
         const altoPagina = pdf.internal.pageSize.getHeight();
-        const margen = 10;
+        const margen = 15;
 
         pdf.setProperties({
           title: titulo,
@@ -1502,7 +1506,7 @@ export default function Tareas() {
           pdf.setFillColor(255, 255, 255);
           pdf.rect(0, 0, anchoPagina, 27, 'F');
           const proporcionLogo = logo.naturalWidth / logo.naturalHeight;
-          const anchoLogo = Math.min(40, 18 * proporcionLogo);
+          const anchoLogo = Math.min(62, 18 * proporcionLogo);
           const altoLogo = anchoLogo / proporcionLogo;
           pdf.addImage(logoData, 'PNG', margen, 4.5, anchoLogo, altoLogo);
 
@@ -1534,10 +1538,8 @@ export default function Tareas() {
             anchosColumnas.push(...DIAS_SEMANA.map(() => anchoDia));
 
             pdf.setDrawColor(184, 197, 224);
-            pdf.setFillColor(240, 243, 248);
             pdf.setFont('helvetica', 'bold');
-            pdf.setFontSize(6.5);
-            pdf.setTextColor(82, 98, 126);
+            pdf.setFontSize(8);
 
             let x = margen;
             const etiquetas = ['RESPONSABLE:', ...DIAS_SEMANA.map((dia) => (
@@ -1545,7 +1547,9 @@ export default function Tareas() {
             ))];
             etiquetas.forEach((etiqueta, indice) => {
               const anchoCelda = anchosColumnas[indice];
+              pdf.setFillColor(246, 248, 251);
               pdf.rect(x, inicioFila, anchoCelda, altoFila, 'FD');
+              pdf.setTextColor(48, 58, 77);
               const lineas = pdf.splitTextToSize(
                 String(etiqueta),
                 Math.max(anchoCelda - 2, 1)
