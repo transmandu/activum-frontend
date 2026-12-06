@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useData } from '../context/DataContext';
-import { Calendar, Clock, Plus, Edit2, Trash2, X } from 'lucide-react';
+import { Calendar, Clock, Plus, Edit2, Trash2, X, Settings2, ChevronDown } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import ModalTarea from '../components/modals/ModalTarea';
@@ -530,6 +530,17 @@ const fusionarPorId = (remotos = [], locales = []) => {
   return [...resultado.values()];
 };
 
+const contarItemsSecciones = (secciones = []) => secciones.reduce((total, seccion) => (
+  total +
+  (Array.isArray(seccion.items) ? seccion.items.length : 0) +
+  (Array.isArray(seccion.subtablas)
+    ? seccion.subtablas.reduce(
+      (totalSubtabla, subtabla) => totalSubtabla + (Array.isArray(subtabla.items) ? subtabla.items.length : 0),
+      0
+    )
+    : 0)
+), 0);
+
 const fusionarValoresPorSemana = (remotos = {}, locales = {}) => {
   const resultado = { ...remotos };
   Object.entries(locales).forEach(([semana, valores]) => {
@@ -663,6 +674,8 @@ export default function Tareas() {
   const [errorCorrelativoNoRutinarias, setErrorCorrelativoNoRutinarias] = useState('');
   const [pingEnEjecucion, setPingEnEjecucion] = useState(null);
   const [erroresPing, setErroresPing] = useState({});
+  const [restaurandoSecciones, setRestaurandoSecciones] = useState(false);
+  const [errorRestauracionSecciones, setErrorRestauracionSecciones] = useState('');
   const [semanaSeleccionada, setSemanaSeleccionada] = useState('');
   const [valoresHistoricosEnEdicion, setValoresHistoricosEnEdicion] = useState(null);
   const [estadoPersistencia, setEstadoPersistencia] = useState('cargando');
@@ -1070,7 +1083,7 @@ export default function Tareas() {
   };
 
   const handleProbarPing = async (itemId) => {
-    if (!rutinasHidratadas || !esSemanaActualSeleccionada) return;
+    if (!rutinasHidratadas) return;
 
     const item = seccionesRutinarias
       .filter(seccion => seccion.tipoContenido === 'status_check')
@@ -1106,6 +1119,45 @@ export default function Tareas() {
       setErroresPing(prev => ({ ...prev, [itemId]: mensaje }));
     } finally {
       setPingEnEjecucion(null);
+    }
+  };
+
+  const handleRestaurarSeccionesDesdeReporte = async (reporte) => {
+    if (!reporte || restaurandoSecciones) return;
+
+    const itemsActuales = contarItemsSecciones(seccionesRutinarias);
+    const itemsDelReporte = contarItemsSecciones(reporte.seccionesSnapshot);
+    if (itemsDelReporte <= itemsActuales) {
+      setErrorRestauracionSecciones('El reporte seleccionado no contiene más elementos que la estructura actual.');
+      return;
+    }
+
+    const confirmar = window.confirm(
+      `Se restaurarán ${itemsDelReporte} elementos desde el reporte de ${reporte.semanaTexto || 'la semana seleccionada'}. Se conservarán los valores semanales y la configuración ping actual. ¿Continuar?`
+    );
+    if (!confirmar) return;
+
+    const seccionesRecuperadas = fusionarPorId(reporte.seccionesSnapshot, seccionesRutinarias);
+    setRestaurandoSecciones(true);
+    setErrorRestauracionSecciones('');
+
+    try {
+      await sincronizarSnapshotRutinas({
+        secciones_rutinarias: seccionesRecuperadas,
+        valores_rutinarias: valores,
+        valores_por_semana: valoresPorSemana,
+        semana_valores: obtenerRangoSemana(),
+        historico_reportes: historicoReportes,
+      });
+      setSeccionesRutinarias(seccionesRecuperadas);
+      marcarDatosLocales();
+    } catch (error) {
+      console.error('No se pudo restaurar la estructura desde el reporte rutinario:', error);
+      setErrorRestauracionSecciones(
+        'No se pudo guardar la estructura recuperada. La copia del reporte sigue disponible para volver a intentarlo.'
+      );
+    } finally {
+      setRestaurandoSecciones(false);
     }
   };
 
@@ -2356,6 +2408,14 @@ export default function Tareas() {
   const seccionesConfigurablesPing = seccionesRutinarias.filter(
     seccion => seccion.tipoContenido === 'status_check'
   );
+  const cantidadItemsActuales = contarItemsSecciones(seccionesRutinarias);
+  const reporteParaRestaurarSecciones = rutinasHidratadas
+    ? historicoReportes.find(reporte => (
+      reporte.tipoReporte === 'rutinarias' &&
+      Array.isArray(reporte.seccionesSnapshot) &&
+      contarItemsSecciones(reporte.seccionesSnapshot) > cantidadItemsActuales
+    ))
+    : null;
 
   return (
     <div className="space-y-6 text-left">
@@ -2393,6 +2453,183 @@ export default function Tareas() {
             Tareas no rutinarias
           </button>
         </div>
+
+        {tabActiva === 'rutinarias' && puedeEditar && reporteParaRestaurarSecciones && (
+          <section
+            aria-labelledby="restaurar-estructura-rutinaria"
+            className="rounded-xl border border-amber-300 bg-amber-50 p-4 shadow-sm sm:p-5"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 id="restaurar-estructura-rutinaria" className="text-sm font-bold text-amber-950">
+                  Falta la estructura de tareas rutinarias
+                </h2>
+                <p className="mt-1 max-w-3xl text-xs leading-relaxed text-amber-900">
+                  El reporte de {reporteParaRestaurarSecciones.semanaTexto || 'una semana anterior'} conserva {contarItemsSecciones(reporteParaRestaurarSecciones.seccionesSnapshot)} elementos; la estructura actual tiene {cantidadItemsActuales}. Puedes recuperarla sin reemplazar los valores semanales.
+                </p>
+                {errorRestauracionSecciones && (
+                  <p role="alert" className="mt-2 text-xs font-medium text-rose-700">
+                    {errorRestauracionSecciones}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => handleRestaurarSeccionesDesdeReporte(reporteParaRestaurarSecciones)}
+                disabled={restaurandoSecciones || !rutinasHidratadas}
+                className="shrink-0 rounded-md border border-amber-800 bg-amber-800 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-amber-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {restaurandoSecciones ? 'Restaurando…' : 'Restaurar desde el reporte'}
+              </button>
+            </div>
+          </section>
+        )}
+
+        {tabActiva === 'rutinarias' && puedeEditar && (
+          <details className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 bg-slate-50/80 px-4 py-4 transition-colors hover:bg-slate-100/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-slate-500 sm:px-5">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600">
+                  <Settings2 size={18} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                    Ajustes externos
+                  </p>
+                  <h2 className="mt-0.5 text-sm font-bold text-slate-800">
+                    Automatización por ping
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-600">
+                    Configuración independiente del registro semanal y del reporte.
+                  </p>
+                </div>
+              </div>
+              <span className="flex shrink-0 items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+                Configurar
+                <ChevronDown
+                  size={14}
+                  aria-hidden="true"
+                  className="transition-transform group-open:rotate-180"
+                />
+              </span>
+            </summary>
+            <div className="space-y-4 border-t border-slate-200 bg-slate-50/50 p-4 sm:p-5">
+              <p className="max-w-3xl text-xs leading-relaxed text-slate-600">
+                Configure un destino por elemento. Los elementos habilitados se comprobarán cada día a las 7:00 a. m. (hora de Caracas) y actualizarán el estado diario actual.
+              </p>
+              {seccionesConfigurablesPing.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-slate-300 bg-white p-3 text-xs text-slate-500">
+                  No hay elementos de línea/fuera de línea para configurar.
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {seccionesConfigurablesPing.map((seccion) => (
+                    <div key={seccion.id} className="space-y-2">
+                      <h3 className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                        {seccion.titulo}
+                      </h3>
+                      {(seccion.items || []).length === 0 ? (
+                        <p className="text-xs text-slate-500">Esta sección no tiene elementos.</p>
+                      ) : (
+                        <div className="space-y-2">
+                          {seccion.items.map((item) => {
+                            const hostConfigurado = typeof item.pingHost === 'string'
+                              ? item.pingHost.trim()
+                              : '';
+                            const resultadoPing = item.pingUltimoResultado === 'linea'
+                              ? 'En línea'
+                              : item.pingUltimoResultado === 'offline'
+                                ? 'Fuera de línea'
+                                : 'Sin comprobaciones';
+
+                            return (
+                              <div key={item.id} className="grid gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm lg:grid-cols-[minmax(12rem,1fr)_minmax(16rem,1.3fr)_auto_auto] lg:items-end">
+                                <div>
+                                  <p className="text-xs font-semibold text-slate-800">{item.nombre}</p>
+                                  <p
+                                    role="status"
+                                    aria-live="polite"
+                                    className={`mt-1 text-[11px] ${
+                                      item.pingUltimoResultado === 'linea'
+                                        ? 'text-emerald-700'
+                                        : item.pingUltimoResultado === 'offline'
+                                          ? 'text-rose-700'
+                                          : 'text-slate-500'
+                                    }`}
+                                  >
+                                    {resultadoPing}
+                                    {item.pingUltimaEjecucion && (
+                                      <span className="ml-1 text-slate-500">
+                                        · {new Date(item.pingUltimaEjecucion).toLocaleString('es-ES')}
+                                      </span>
+                                    )}
+                                  </p>
+                                </div>
+                                <label className="block text-[11px] font-medium text-slate-600">
+                                  IP o hostname
+                                  <input
+                                    type="text"
+                                    value={item.pingHost || ''}
+                                    onChange={(e) => actualizarConfiguracionPing(
+                                      seccion.id,
+                                      item.id,
+                                      'pingHost',
+                                      e.target.value
+                                    )}
+                                    onBlur={(e) => actualizarConfiguracionPing(
+                                      seccion.id,
+                                      item.id,
+                                      'pingHost',
+                                      e.target.value.trim()
+                                    )}
+                                    placeholder="192.168.1.10 o servidor.local"
+                                    autoComplete="off"
+                                    spellCheck={false}
+                                    aria-label={`Destino de ping para ${item.nombre}`}
+                                    disabled={loading || !rutinasHidratadas || pingEnEjecucion === item.id}
+                                    className="mt-1 w-full rounded-md border border-slate-300 px-2.5 py-2 text-xs text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-600 disabled:bg-slate-100"
+                                  />
+                                </label>
+                                <label className="flex items-center gap-2 text-[11px] font-medium text-slate-700">
+                                  <input
+                                    type="checkbox"
+                                    checked={Boolean(item.pingAutomatico)}
+                                    onChange={(e) => actualizarConfiguracionPing(
+                                      seccion.id,
+                                      item.id,
+                                      'pingAutomatico',
+                                      e.target.checked
+                                    )}
+                                    disabled={loading || !rutinasHidratadas || !hostConfigurado || pingEnEjecucion === item.id}
+                                    className="h-4 w-4 rounded border-slate-300 text-slate-700 focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2"
+                                  />
+                                  <span>Automático · 7:00 a. m.</span>
+                                </label>
+                                <button
+                                  type="button"
+                                  onClick={() => handleProbarPing(item.id)}
+                                  disabled={loading || !rutinasHidratadas || !hostConfigurado || pingEnEjecucion === item.id}
+                                  className="rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                  {pingEnEjecucion === item.id ? 'Probando…' : 'Probar ping'}
+                                </button>
+                                {erroresPing[item.id] && (
+                                  <p role="alert" className="text-xs text-rose-700 lg:col-start-2 lg:col-span-3">
+                                    {erroresPing[item.id]}
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </details>
+        )}
 
         {/* TAREAS RUTINARIAS */}
         {tabActiva === 'rutinarias' && (
@@ -2746,126 +2983,6 @@ export default function Tareas() {
                   </div>
                 );
               })}
-              {puedeEditar && (
-                <section className="space-y-4 rounded-xl border border-sky-200 bg-sky-50/50 p-4">
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-800">Automatización por ping</h3>
-                    <p className="mt-1 text-xs text-slate-600">
-                      Configure un destino por elemento. Los elementos habilitados se comprobarán todos los días a las 7:00 a. m. (hora de Caracas) y actualizarán el estado del día.
-                    </p>
-                  </div>
-                  {seccionesConfigurablesPing.length === 0 ? (
-                    <p className="rounded-lg border border-dashed border-slate-300 bg-white p-3 text-xs text-slate-500">
-                      No hay elementos de línea/fuera de línea para configurar.
-                    </p>
-                  ) : (
-                    <div className="space-y-4">
-                      {seccionesConfigurablesPing.map((seccion) => (
-                        <div key={seccion.id} className="space-y-2">
-                          <h4 className="text-xs font-bold uppercase tracking-wide text-slate-600">
-                            {seccion.titulo}
-                          </h4>
-                          {(seccion.items || []).length === 0 ? (
-                            <p className="text-xs text-slate-500">Esta sección no tiene elementos.</p>
-                          ) : (
-                            <div className="space-y-2">
-                              {seccion.items.map((item) => {
-                                const hostConfigurado = typeof item.pingHost === 'string'
-                                  ? item.pingHost.trim()
-                                  : '';
-                                const resultadoPing = item.pingUltimoResultado === 'linea'
-                                  ? 'En línea'
-                                  : item.pingUltimoResultado === 'offline'
-                                    ? 'Fuera de línea'
-                                    : 'Sin comprobaciones';
-
-                                return (
-                                  <div key={item.id} className="grid gap-3 rounded-lg border border-slate-200 bg-white p-3 lg:grid-cols-[minmax(12rem,1fr)_minmax(16rem,1.3fr)_auto_auto] lg:items-end">
-                                    <div>
-                                      <p className="text-xs font-semibold text-slate-800">{item.nombre}</p>
-                                      <p
-                                        role="status"
-                                        aria-live="polite"
-                                        className={`mt-1 text-[11px] ${
-                                          item.pingUltimoResultado === 'linea'
-                                            ? 'text-emerald-700'
-                                            : item.pingUltimoResultado === 'offline'
-                                              ? 'text-rose-700'
-                                              : 'text-slate-500'
-                                        }`}
-                                      >
-                                        {resultadoPing}
-                                        {item.pingUltimaEjecucion && (
-                                          <span className="ml-1 text-slate-500">
-                                            · {new Date(item.pingUltimaEjecucion).toLocaleString('es-ES')}
-                                          </span>
-                                        )}
-                                      </p>
-                                    </div>
-                                    <label className="block text-[11px] font-medium text-slate-600">
-                                      IP o hostname
-                                      <input
-                                        type="text"
-                                        value={item.pingHost || ''}
-                                        onChange={(e) => actualizarConfiguracionPing(
-                                          seccion.id,
-                                          item.id,
-                                          'pingHost',
-                                          e.target.value
-                                        )}
-                                        onBlur={(e) => actualizarConfiguracionPing(
-                                          seccion.id,
-                                          item.id,
-                                          'pingHost',
-                                          e.target.value.trim()
-                                        )}
-                                        placeholder="192.168.1.10 o servidor.local"
-                                        autoComplete="off"
-                                        spellCheck={false}
-                                        aria-label={`Destino de ping para ${item.nombre}`}
-                                        disabled={!esSemanaActualSeleccionada || loading || !rutinasHidratadas || pingEnEjecucion === item.id}
-                                        className="mt-1 w-full rounded-md border border-slate-300 px-2.5 py-2 text-xs text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sky-600 disabled:bg-slate-100"
-                                      />
-                                    </label>
-                                    <label className="flex items-center gap-2 text-[11px] font-medium text-slate-700">
-                                      <input
-                                        type="checkbox"
-                                        checked={Boolean(item.pingAutomatico)}
-                                        onChange={(e) => actualizarConfiguracionPing(
-                                          seccion.id,
-                                          item.id,
-                                          'pingAutomatico',
-                                          e.target.checked
-                                        )}
-                                        disabled={!esSemanaActualSeleccionada || loading || !rutinasHidratadas || !hostConfigurado || pingEnEjecucion === item.id}
-                                        className="h-4 w-4 rounded border-slate-300 text-sky-700 focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
-                                      />
-                                      <span>Automático · 7:00 a. m.</span>
-                                    </label>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleProbarPing(item.id)}
-                                      disabled={!esSemanaActualSeleccionada || loading || !rutinasHidratadas || !hostConfigurado || pingEnEjecucion === item.id}
-                                      className="rounded-md border border-sky-700 bg-sky-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
-                                    >
-                                      {pingEnEjecucion === item.id ? 'Probando…' : 'Probar ping'}
-                                    </button>
-                                    {erroresPing[item.id] && (
-                                      <p role="alert" className="text-xs text-rose-700 lg:col-start-2 lg:col-span-3">
-                                        {erroresPing[item.id]}
-                                      </p>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              )}
               <div className="overflow-x-auto border border-slate-200 rounded-lg shadow-inner bg-white">
                 <table className="w-full min-w-[79rem] table-fixed border-collapse text-left">
                   <colgroup>
