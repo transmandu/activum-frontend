@@ -623,6 +623,10 @@ export default function Tareas() {
   const [valoresPorSemana, setValoresPorSemana] = useState(datosLocalesRef.current.valores_por_semana);
   const [loading, setLoading] = useState(false);
   const [historicoReportes, setHistoricoReportes] = useState(datosLocalesRef.current.historico_reportes);
+  const [correlativoRutinarias, setCorrelativoRutinarias] = useState('');
+  const [correlativoNoRutinarias, setCorrelativoNoRutinarias] = useState('');
+  const [errorCorrelativoRutinarias, setErrorCorrelativoRutinarias] = useState('');
+  const [errorCorrelativoNoRutinarias, setErrorCorrelativoNoRutinarias] = useState('');
   const [semanaSeleccionada, setSemanaSeleccionada] = useState('');
   const [valoresHistoricosEnEdicion, setValoresHistoricosEnEdicion] = useState(null);
   const [estadoPersistencia, setEstadoPersistencia] = useState('cargando');
@@ -1276,18 +1280,45 @@ export default function Tareas() {
   // ============================================================
   // FUNCIÓN PARA GENERAR CÓDIGO CORRELATIVO
   // ============================================================
-  const generarCodigoCronograma = (tipo) => {
-    const prefijo = tipo === 'rutinarias' ? 'TMD-DIP-TRU-D' : 'TMD-DIP-CRO';
-    const numerosUsados = historicoReportes
-      .filter(r => (
-        r.tipoReporte === tipo
-        && String(r.codigo || '').startsWith(`${prefijo}-`)
-      ))
-      .map(r => Number(String(r.codigo || '').match(/(\d+)$/)?.[1] || 0))
-      .filter(Number.isFinite);
-    const siguienteNumero = Math.max(0, ...numerosUsados) + 1;
-    return `${prefijo}-${String(siguienteNumero).padStart(5, '0')}`;
+  const obtenerPrefijoCronograma = (tipo) => (
+    tipo === 'rutinarias' ? 'TMD-DIP-TRU' : 'TMD-DIP-CRO'
+  );
+
+  const obtenerCorrelativosUsados = (tipo) => {
+    const prefijo = obtenerPrefijoCronograma(tipo);
+    const prefijosValidos = tipo === 'rutinarias'
+      ? [`${prefijo}-D-`, `${prefijo}-`]
+      : [`${prefijo}-`];
+
+    return historicoReportes.flatMap((reporte) => {
+      if (reporte.tipoReporte !== tipo) return [];
+      const codigo = String(reporte.codigo || '');
+      const prefijoUsado = prefijosValidos.find((valor) => codigo.startsWith(valor));
+      if (!prefijoUsado) return [];
+      const numero = codigo.slice(prefijoUsado.length);
+      return /^\d+$/.test(numero) ? [Number(numero)] : [];
+    });
   };
+
+  const obtenerSiguienteCorrelativo = (tipo) => (
+    Math.max(0, ...obtenerCorrelativosUsados(tipo)) + 1
+  );
+
+  const validarCorrelativo = (tipo, numero) => {
+    const numeroNormalizado = String(numero).trim();
+    const numeroNumerico = Number(numeroNormalizado);
+    if (!numeroNormalizado || !Number.isSafeInteger(numeroNumerico) || numeroNumerico < 1) {
+      return 'Ingrese un número correlativo entero mayor que cero.';
+    }
+    if (obtenerCorrelativosUsados(tipo).includes(numeroNumerico)) {
+      return `El número ${numeroNumerico} ya está asignado a un reporte de este tipo.`;
+    }
+    return '';
+  };
+
+  const generarCodigoCronograma = (tipo, numero) => (
+    `${obtenerPrefijoCronograma(tipo)}-${String(Number(numero)).padStart(5, '0')}`
+  );
 
   const bloquearEnvioConEnter = (e) => {
     if (e.key === 'Enter') e.preventDefault();
@@ -1344,10 +1375,16 @@ export default function Tareas() {
       alert('Las tareas rutinarias aún no se han sincronizado. Reintente cuando se restablezca la conexión.');
       return;
     }
+    const numero = correlativoRutinarias || String(obtenerSiguienteCorrelativo('rutinarias'));
+    const errorCorrelativo = validarCorrelativo('rutinarias', numero);
+    if (errorCorrelativo) {
+      setErrorCorrelativoRutinarias(errorCorrelativo);
+      return;
+    }
     setLoading(true);
     try {
       const valoresReportados = { ...valores };
-      const codigo = generarCodigoCronograma('rutinarias');
+      const codigo = generarCodigoCronograma('rutinarias', numero);
       const nuevoReporte = {
         id: Date.now(),
         tipoReporte: 'rutinarias',
@@ -1366,6 +1403,8 @@ export default function Tareas() {
       });
       marcarDatosLocales();
       setHistoricoReportes(reportesActualizados);
+      setCorrelativoRutinarias('');
+      setErrorCorrelativoRutinarias('');
       alert("¡Reporte de Tareas Rutinarias guardado con éxito! Los valores se conservaron y el reporte quedó disponible en el historial.");
     } catch (error) {
       console.error('Error al guardar el reporte rutinario:', error);
@@ -1385,9 +1424,15 @@ export default function Tareas() {
       alert('Las tareas rutinarias aún no se han sincronizado. Reintente cuando se restablezca la conexión.');
       return;
     }
+    const numero = correlativoNoRutinarias || String(obtenerSiguienteCorrelativo('no_rutinarias'));
+    const errorCorrelativo = validarCorrelativo('no_rutinarias', numero);
+    if (errorCorrelativo) {
+      setErrorCorrelativoNoRutinarias(errorCorrelativo);
+      return;
+    }
     setLoading(true);
     try {
-      const codigo = generarCodigoCronograma('no_rutinarias');
+      const codigo = generarCodigoCronograma('no_rutinarias', numero);
       const nuevoReporte = {
         id: Date.now(),
         tipoReporte: 'no_rutinarias',
@@ -1405,6 +1450,8 @@ export default function Tareas() {
       });
       marcarDatosLocales();
       setHistoricoReportes(reportesActualizados);
+      setCorrelativoNoRutinarias('');
+      setErrorCorrelativoNoRutinarias('');
       alert("¡Reporte de Tareas No Rutinarias guardado con éxito!");
     } catch (error) {
       console.error('Error al guardar el reporte no rutinario:', error);
@@ -1495,7 +1542,7 @@ export default function Tareas() {
           ? 'REGISTRO DE TAREAS RUTINARIAS'
           : 'CRONOGRAMA DE ACTIVIDADES NO RUTINARIAS';
         const codigo = reporte.codigo || (esRutinario
-          ? 'TMD-DIP-TRU-D-00001'
+          ? 'TMD-DIP-TRU-00001'
           : 'TMD-DIP-CRO-00001');
         const nombreArchivo = `${String(codigo).replace(/[<>:"/\\|?*]/g, '-')}.pdf`;
         const pdf = new jsPDF({
@@ -2595,7 +2642,41 @@ export default function Tareas() {
               </div>
               </fieldset>
             </div>
-            <div className="flex justify-end pt-3">
+            <div className="flex flex-col gap-3 pt-3 sm:flex-row sm:items-end sm:justify-between">
+              {esSemanaActualSeleccionada && (
+                <div className="w-full max-w-sm">
+                  <label htmlFor="correlativo-reporte-rutinario" className="mb-1 block text-xs font-semibold text-slate-600">
+                    Número correlativo del reporte
+                  </label>
+                  <div className="flex overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+                    <span className="flex items-center border-r border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-600">
+                      TMD-DIP-TRU-
+                    </span>
+                    <input
+                      id="correlativo-reporte-rutinario"
+                      type="number"
+                      min="1"
+                      step="1"
+                      required
+                      value={correlativoRutinarias || String(obtenerSiguienteCorrelativo('rutinarias'))}
+                      onChange={(e) => {
+                        setCorrelativoRutinarias(e.target.value);
+                        setErrorCorrelativoRutinarias('');
+                      }}
+                      disabled={loading || !rutinasHidratadas}
+                      aria-invalid={Boolean(errorCorrelativoRutinarias)}
+                      aria-describedby={errorCorrelativoRutinarias ? 'error-correlativo-rutinario' : undefined}
+                      className="min-w-0 flex-1 px-3 py-2 text-sm text-slate-800 focus-visible:outline-none disabled:bg-slate-100"
+                    />
+                  </div>
+                  {errorCorrelativoRutinarias && (
+                    <p id="error-correlativo-rutinario" role="alert" className="mt-1 text-xs text-rose-700">
+                      {errorCorrelativoRutinarias}
+                    </p>
+                  )}
+                  <p className="mt-1 text-[11px] text-slate-500">Se propone el siguiente número disponible.</p>
+                </div>
+              )}
               {esSemanaActualSeleccionada && (
                 <button type="submit" disabled={loading || !rutinasHidratadas} className={`text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow-md transition-all flex items-center space-x-2 ${loading || !rutinasHidratadas ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 active:scale-[0.98]'}`}>
                   {loading ? <span>Guardando...</span> : <span>Guardar Reporte Rutinario</span>}
@@ -2732,7 +2813,39 @@ export default function Tareas() {
               </table>
             </div>
 
-            <div className="flex justify-end pt-3">
+            <div className="flex flex-col gap-3 pt-3 sm:flex-row sm:items-end sm:justify-between">
+              <div className="w-full max-w-sm">
+                <label htmlFor="correlativo-reporte-no-rutinario" className="mb-1 block text-xs font-semibold text-slate-600">
+                  Número correlativo del reporte
+                </label>
+                <div className="flex overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+                  <span className="flex items-center border-r border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-600">
+                    TMD-DIP-CRO-
+                  </span>
+                  <input
+                    id="correlativo-reporte-no-rutinario"
+                    type="number"
+                    min="1"
+                    step="1"
+                    required
+                    value={correlativoNoRutinarias || String(obtenerSiguienteCorrelativo('no_rutinarias'))}
+                    onChange={(e) => {
+                      setCorrelativoNoRutinarias(e.target.value);
+                      setErrorCorrelativoNoRutinarias('');
+                    }}
+                    disabled={loading || !rutinasHidratadas}
+                    aria-invalid={Boolean(errorCorrelativoNoRutinarias)}
+                    aria-describedby={errorCorrelativoNoRutinarias ? 'error-correlativo-no-rutinario' : undefined}
+                    className="min-w-0 flex-1 px-3 py-2 text-sm text-slate-800 focus-visible:outline-none disabled:bg-slate-100"
+                  />
+                </div>
+                {errorCorrelativoNoRutinarias && (
+                  <p id="error-correlativo-no-rutinario" role="alert" className="mt-1 text-xs text-rose-700">
+                    {errorCorrelativoNoRutinarias}
+                  </p>
+                )}
+                <p className="mt-1 text-[11px] text-slate-500">Se propone el siguiente número disponible.</p>
+              </div>
               <button type="submit" disabled={loading || !rutinasHidratadas} className="page-action-button border border-blue-700 bg-blue-700 text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50">
                 {loading ? <span>Guardando...</span> : <span>Guardar Reporte No Rutinario</span>}
               </button>
@@ -3153,7 +3266,7 @@ export default function Tareas() {
             <div className="print-header-right">
               {reporteParaImprimir.codigo || (
                 reporteParaImprimir.tipoReporte === 'rutinarias'
-                  ? 'TMD-DIP-TRU-D-00001'
+                  ? 'TMD-DIP-TRU-00001'
                   : 'TMD-DIP-CRO-00001'
               )}
             </div>
