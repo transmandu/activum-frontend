@@ -561,9 +561,21 @@ const obtenerRangoSemana = () => {
 const NOMBRES_TIPOS_SECCION = {
   solo_observacion: 'Observaciones',
   status_check: 'Estado',
+  success_check: 'Resultado',
   disk_space: 'Espacio en disco',
   speed_test: 'Prueba de velocidad',
   mixed_backups: 'Respaldos mixtos',
+};
+
+const OPCIONES_ESTADO_SECCION = {
+  status_check: [
+    { valor: 'linea', etiqueta: 'En línea', claseTexto: 'text-emerald-800', claseRadio: 'text-emerald-600' },
+    { valor: 'offline', etiqueta: 'Fuera de línea', claseTexto: 'text-rose-800', claseRadio: 'text-rose-600' },
+  ],
+  success_check: [
+    { valor: 'exitoso', etiqueta: 'Exitoso', claseTexto: 'text-emerald-800', claseRadio: 'text-emerald-600' },
+    { valor: 'fallido', etiqueta: 'Fallido', claseTexto: 'text-rose-800', claseRadio: 'text-rose-600' },
+  ],
 };
 
 export default function Tareas() {
@@ -1509,7 +1521,7 @@ export default function Tareas() {
         });
 
         let posicionY = margenSuperior;
-        const extraerFilas = (tabla, selector, esCuerpo, esVelocidad) => (
+        const extraerFilas = (tabla, selector, esCuerpo, esVelocidad, compactarAltura = false) => (
           Array.from(tabla.querySelectorAll(selector), (fila) => (
             Array.from(fila.cells, (celda) => {
               const alineacionIzquierda = celda.classList.contains('text-left-print') ||
@@ -1521,11 +1533,13 @@ export default function Tareas() {
 
               if (esCuerpo) {
                 if (celda.querySelector('.print-status-values')) {
-                  estiloCelda.minCellHeight = 11;
+                  estiloCelda.minCellHeight = compactarAltura ? 7.2 : 11;
                 }
                 const lineasDisco = celda.querySelectorAll('.print-disk-lines > div').length;
                 if (lineasDisco) {
-                  estiloCelda.minCellHeight = Math.max(9, (lineasDisco * 4.5) + 2.6);
+                  estiloCelda.minCellHeight = compactarAltura
+                    ? Math.max(7.2, (lineasDisco * 3) + 1.8)
+                    : Math.max(9, (lineasDisco * 4.5) + 2.6);
                 }
                 if (celda.classList.contains('bg-gray-50')) {
                   estiloCelda.fillColor = [249, 250, 251];
@@ -1585,6 +1599,7 @@ export default function Tareas() {
           esVelocidad = false,
           esTablaRutinaria = true,
           altoFilaMinimo = 0,
+          compactarPrimeraPagina = false,
         } = {}) => {
           if (!tabla || !tabla.tHead || !tabla.tHead.rows.length) {
             throw new Error('Una sección del reporte no contiene encabezados de tabla.');
@@ -1598,7 +1613,13 @@ export default function Tareas() {
           const encabezado = tituloSeccion
             ? [[{ content: tituloSeccion, colSpan: columnas }], ...filasEncabezado]
             : filasEncabezado;
-          const cuerpo = extraerFilas(tabla, 'tbody tr', true, esVelocidad);
+          const cuerpo = extraerFilas(
+            tabla,
+            'tbody tr',
+            true,
+            esVelocidad,
+            compactarPrimeraPagina
+          );
           const anchoPrimeraColumna = anchoContenido * (esTablaRutinaria ? 0.18 : 0.28);
           const anchosColumna = [
             anchoPrimeraColumna,
@@ -1918,6 +1939,7 @@ export default function Tareas() {
                 .find((hijo) => !hijo.classList.contains('print-speed-legend'));
               dibujarTabla(seccion.querySelector('table.routine-print-table'), {
                 tituloSeccion: extraerTextoPdf(nodoTitulo),
+                compactarPrimeraPagina: indice < 2,
               });
             }
           });
@@ -2133,6 +2155,10 @@ export default function Tareas() {
       const estado = s === 'linea' ? 'EN LÍNEA' : s === 'offline' ? 'FUERA DE LÍNEA' : '';
       return renderEstadoImpresion(estado, o);
     }
+    if (tipo === 'success_check') {
+      const estado = s === 'exitoso' ? 'EXITOSO' : s === 'fallido' ? 'FALLIDO' : '';
+      return renderEstadoImpresion(estado, o);
+    }
     if (tipo === 'avpro_check') {
       const estado = s === 'correcto' ? 'CORRECTO' : s === 'fallido' ? 'FALLIDO' : '';
       return renderEstadoImpresion(estado, o);
@@ -2337,6 +2363,7 @@ export default function Tareas() {
               >
               {seccionesVisibles.map((seccion) => {
                 const esSoloObservacion = seccion.tipoContenido === 'solo_observacion';
+                const opcionesEstado = OPCIONES_ESTADO_SECCION[seccion.tipoContenido];
                 return (
                   <div key={seccion.id} className="overflow-x-auto border border-slate-200 rounded-lg shadow-inner bg-white">
                     <table className="w-full min-w-[79rem] table-fixed border-collapse text-left">
@@ -2417,16 +2444,20 @@ export default function Tareas() {
                                     <td key={dia.clave} className="p-2 border-r last:border-r-0 border-slate-200 align-middle">
                                       {esSoloObservacion ? (
                                         <input type="text" placeholder="Obs..." className="w-full px-1.5 py-0.5 border border-slate-200 rounded text-[10px] focus:outline-none focus:border-blue-400 bg-white" value={valoresVisibles[`${cellKey}_obs`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, 'obs', e.target.value)} />
-                                      ) : seccion.tipoContenido === 'status_check' ? (
+                                      ) : opcionesEstado ? (
                                         <div className="flex flex-col space-y-1 py-1 text-left font-medium text-[11px]">
-                                          <label className="flex items-center space-x-2 text-emerald-800 cursor-pointer">
-                                            <input type="radio" name={cellKey} className="w-3.5 h-3.5 text-emerald-600 focus:ring-emerald-500" checked={valoresVisibles[`${cellKey}_status`] === 'linea'} onChange={() => toggleStatus(item.id, dia.clave, 'status', 'linea')} />
-                                            <span>Línea</span>
-                                          </label>
-                                          <label className="flex items-center space-x-2 text-rose-800 cursor-pointer">
-                                            <input type="radio" name={cellKey} className="w-3.5 h-3.5 text-rose-600 focus:ring-rose-500" checked={valoresVisibles[`${cellKey}_status`] === 'offline'} onChange={() => toggleStatus(item.id, dia.clave, 'status', 'offline')} />
-                                            <span>Fuera de línea</span>
-                                          </label>
+                                          {opcionesEstado.map((opcion) => (
+                                            <label key={opcion.valor} className={`flex items-center space-x-2 ${opcion.claseTexto} cursor-pointer`}>
+                                              <input
+                                                type="radio"
+                                                name={cellKey}
+                                                className={`w-3.5 h-3.5 ${opcion.claseRadio} focus-visible:ring-2 focus-visible:ring-offset-1`}
+                                                checked={valoresVisibles[`${cellKey}_status`] === opcion.valor}
+                                                onChange={() => toggleStatus(item.id, dia.clave, 'status', opcion.valor)}
+                                              />
+                                              <span>{opcion.etiqueta}</span>
+                                            </label>
+                                          ))}
                                           <input type="text" placeholder="Obs..." className="w-full mt-1 px-1.5 py-0.5 border border-slate-200 rounded text-[10px] focus:outline-none focus:border-blue-400 bg-white" value={valoresVisibles[`${cellKey}_obs`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, 'obs', e.target.value)} />
                                         </div>
                                       ) : seccion.tipoContenido === 'disk_space' ? (

@@ -162,6 +162,7 @@ const ModalTarea = ({ isOpen, onClose, tareaAEditar = null, onGuardar, soloRutin
             >
               <option value="solo_observacion">Observaciones</option>
               <option value="status_check">Estado (línea / fuera de línea)</option>
+              <option value="success_check">Resultado (exitoso / fallido)</option>
               <option value="disk_space">Espacio en disco</option>
               <option value="speed_test">Prueba de velocidad</option>
               {tareaAEditar?.tipoContenido === 'mixed_backups' && (
