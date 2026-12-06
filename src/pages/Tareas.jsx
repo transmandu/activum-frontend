@@ -6,6 +6,18 @@ import ModalTarea from '../components/modals/ModalTarea';
 import ModalAgregarItem from '../components/modals/ModalAgregarItem';
 import logoEmpresa from '../assets/Logo Transmandu.png';
 
+const PDF_REPORT_BLUE = '#3159a4';
+const PDF_REPORT_BLUE_RGB = [49, 89, 164];
+const ITEMS_VELOCIDAD_POR_PAGINA = 5;
+
+const dividirEnGrupos = (items, tamano) => {
+  const grupos = [];
+  for (let indice = 0; indice < items.length; indice += tamano) {
+    grupos.push(items.slice(indice, indice + tamano));
+  }
+  return grupos;
+};
+
 const PDF_EXPORT_STYLES = `
   .pdf-export {
     display: block !important;
@@ -44,7 +56,7 @@ const PDF_EXPORT_STYLES = `
     line-height: 1.25;
     text-align: center;
     text-transform: uppercase;
-    vertical-align: middle;
+    vertical-align: middle !important;
     overflow-wrap: anywhere;
   }
   .pdf-export .routine-print-section {
@@ -53,6 +65,11 @@ const PDF_EXPORT_STYLES = `
     page-break-inside: avoid;
   }
   .pdf-export .routine-print-section-speed-test tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pdf-export .routine-print-speed-page {
+    margin-bottom: 2mm;
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -73,7 +90,7 @@ const PDF_EXPORT_STYLES = `
   }
   .pdf-export .routine-print-table thead th {
     background: #f0f3f8;
-    color: #4f6697;
+    color: ${PDF_REPORT_BLUE};
   }
   .pdf-export .routine-print-table .bg-gray-50 {
     background: #f9fafb;
@@ -91,8 +108,8 @@ const PDF_EXPORT_STYLES = `
     justify-content: space-between;
     gap: 2mm;
     padding: 1.5mm 2mm;
-    border: 0.25mm solid #4f6697;
-    background: #4f6697;
+    border: 0.25mm solid ${PDF_REPORT_BLUE};
+    background: ${PDF_REPORT_BLUE};
     color: #fff;
     font-size: 10px;
     font-weight: bold;
@@ -121,7 +138,7 @@ const PDF_EXPORT_STYLES = `
     font-size: 12px;
   }
   .pdf-export .print-speed-device {
-    margin-bottom: 0.8mm;
+    margin-bottom: 1.4mm;
     font-size: 10px;
     font-weight: bold;
     line-height: 1.4;
@@ -146,10 +163,10 @@ const PDF_EXPORT_STYLES = `
     align-items: center;
     box-sizing: border-box;
     padding: 0 1.2mm;
-    border-left: 0.6mm solid #4f6697;
+    border-left: 0.6mm solid ${PDF_REPORT_BLUE};
     border-radius: 0.5mm;
     background: #f0f3f8;
-    color: #4f6697;
+    color: ${PDF_REPORT_BLUE};
     font-size: 9px;
     line-height: 1.35;
     white-space: normal;
@@ -170,6 +187,9 @@ const PDF_EXPORT_STYLES = `
   .pdf-export .routine-print-section-speed-test .print-speed-labels,
   .pdf-export .routine-print-section-speed-test .print-speed-values {
     gap: 0.5mm;
+  }
+  .pdf-export .routine-print-section-speed-test .print-speed-labels {
+    margin-top: 0.6mm;
   }
   .pdf-export .routine-print-section-speed-test .print-speed-row,
   .pdf-export .routine-print-section-speed-test .print-speed-label {
@@ -1485,7 +1505,7 @@ export default function Tareas() {
             mode: ['css', 'legacy'],
             before: '.routine-print-section-new-page',
             after: '.pdf-page-break-after',
-            avoid: ['.routine-print-section', '.routine-print-section-speed-test tr'],
+            avoid: ['.routine-print-section', '.routine-print-speed-page', '.routine-print-section-speed-test tr'],
           },
         };
 
@@ -1523,7 +1543,7 @@ export default function Tareas() {
           pdf.setFontSize(8);
           pdf.text(String(codigo), anchoPagina - margen, 10, { align: 'right' });
 
-          pdf.setDrawColor(79, 102, 151);
+          pdf.setDrawColor(...PDF_REPORT_BLUE_RGB);
           pdf.setLineWidth(0.35);
           pdf.line(margen, 25, anchoPagina - margen, 25);
 
@@ -2354,10 +2374,7 @@ export default function Tareas() {
                 padding: 4px 5px !important;
                 font-size: 9px !important;
                 line-height: 1.3;
-                vertical-align: middle;
-              }
-              .routine-print-table td.align-top {
-                vertical-align: top !important;
+                vertical-align: middle !important;
               }
               .routine-print-table thead th {
                 background-color: #e8edff !important;
@@ -2662,85 +2679,112 @@ export default function Tareas() {
                 {(reporteParaImprimir.seccionesSnapshot || seccionesRutinarias).map((seccion, indice) => (
                   <div
                     key={seccion.id}
-                    className={`routine-print-section ${seccion.tipoContenido === 'speed_test' ? 'routine-print-section-speed-test' : ''} ${seccion.tipoContenido === 'speed_test' && indice > 0 ? 'routine-print-section-new-page' : ''}`}
+                    className={`routine-print-section ${seccion.tipoContenido === 'speed_test' ? 'routine-print-section-speed-test' : ''}`}
                   >
-                    <div className="print-section-title">
-                      <span>{seccion.titulo}</span>
-                      {seccion.tipoContenido === 'speed_test' && (
-                        <span className="print-speed-legend">
-                          <span className="print-speed-units">↓ BAJADA (Mbps) · ↑ SUBIDA (Mbps) · PING</span>
-                        </span>
-                      )}
-                    </div>
-                    <table className="routine-print-table w-full border-collapse border">
-                      <colgroup>
-                        <col style={{ width: '18%' }} />
-                        {DIAS_SEMANA.map((dia) => (
-                            <col key={dia.clave} style={{ width: `${82 / DIAS_SEMANA.length}%` }} />
-                        ))}
-                      </colgroup>
-                      <thead>
-                        <tr>
-                          <th className="p-1 text-left font-bold">DISPOSITIVO / INDICADOR</th>
-                          {DIAS_SEMANA.map(d => <th key={d.clave} className="p-1 font-bold">{d.nombre}</th>)}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {seccion.tipoContenido === 'speed_test' ? (
-                          seccion.items.map((item) => (
-                            <tr key={item.id}>
-                              <td className="p-1 align-top text-left-print bg-gray-50">
-                                <div className="print-speed-device">{item.nombre}</div>
-                                <div className="print-speed-labels">
-                                  {plataformasRutina.map((plataforma) => (
-                                    <div key={plataforma} className="print-speed-label">
-                                      {plataforma.toUpperCase()}
-                                    </div>
-                                  ))}
-                                </div>
-                              </td>
+                    {seccion.tipoContenido === 'speed_test' ? (
+                      dividirEnGrupos(seccion.items, ITEMS_VELOCIDAD_POR_PAGINA).map((itemsPagina, indicePagina) => (
+                        <div
+                          key={`${seccion.id}-pagina-${indicePagina}`}
+                          className={`routine-print-speed-page ${indice > 0 || indicePagina > 0 ? 'routine-print-section-new-page' : ''}`}
+                        >
+                          <div className="print-section-title">
+                            <span>{seccion.titulo}</span>
+                            <span className="print-speed-legend">
+                              <span className="print-speed-units">↓ BAJADA (Mbps) · ↑ SUBIDA (Mbps) · PING</span>
+                            </span>
+                          </div>
+                          <table className="routine-print-table w-full border-collapse border">
+                            <colgroup>
+                              <col style={{ width: '18%' }} />
                               {DIAS_SEMANA.map((dia) => (
-                                <td key={dia.clave} className="p-1 align-top text-left-print whitespace-pre-wrap">
-                                  {renderDataImpresion(seccion, item, dia, null, reporteParaImprimir.datos)}
-                                </td>
+                                <col key={dia.clave} style={{ width: `${82 / DIAS_SEMANA.length}%` }} />
                               ))}
-                            </tr>
-                          ))
-                        ) : seccion.tipoContenido !== 'mixed_backups' ? (
-                          seccion.items.map((item) => (
-                            <tr key={item.id}>
-                              <td className="p-1 font-bold text-left-print bg-gray-50">{item.nombre}</td>
-                              {DIAS_SEMANA.map(dia => (
-                                <td key={dia.clave} className="p-1 whitespace-pre-wrap">
-                                  {renderDataImpresion(seccion, item, dia, null, reporteParaImprimir.datos)}
-                                </td>
-                              ))}
-                            </tr>
-                          ))
-                        ) : (
-                          // 🔹 SECCIÓN MIXED_BACKUPS en la vista de impresión: subtablas + responsable
-                          <>
-                            {seccion.subtablas.map((sub) => (
-                              <React.Fragment key={sub.id}>
-                                <tr className="bg-gray-100 font-bold">
-                                  <td colSpan={DIAS_SEMANA.length + 1} className="p-1 text-left-print">{sub.tituloSub}</td>
+                            </colgroup>
+                            <thead>
+                              <tr>
+                                <th className="p-1 text-left font-bold">DISPOSITIVO / INDICADOR</th>
+                                {DIAS_SEMANA.map(dia => <th key={dia.clave} className="p-1 font-bold">{dia.nombre}</th>)}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {itemsPagina.map((item) => (
+                                <tr key={item.id}>
+                                  <td className="p-1 text-left-print bg-gray-50">
+                                    <div className="print-speed-device">{item.nombre}</div>
+                                    <div className="print-speed-labels">
+                                      {plataformasRutina.map((plataforma) => (
+                                        <div key={plataforma} className="print-speed-label">
+                                          {plataforma.toUpperCase()}
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </td>
+                                  {DIAS_SEMANA.map((dia) => (
+                                    <td key={dia.clave} className="p-1 text-left-print whitespace-pre-wrap">
+                                      {renderDataImpresion(seccion, item, dia, null, reporteParaImprimir.datos)}
+                                    </td>
+                                  ))}
                                 </tr>
-                                {sub.items.map((item) => (
-                                  <tr key={item.id}>
-                                    <td className="p-1 font-bold text-left-print bg-gray-50 pl-4">{item.nombre}</td>
-                                    {DIAS_SEMANA.map(dia => (
-                                      <td key={dia.clave} className="p-1 whitespace-pre-wrap">
-                                        {renderDataImpresion(seccion, item, dia, sub, reporteParaImprimir.datos)}
-                                      </td>
-                                    ))}
-                                  </tr>
-                                ))}
-                              </React.Fragment>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ))
+                    ) : (
+                      <>
+                        <div className="print-section-title">
+                          <span>{seccion.titulo}</span>
+                        </div>
+                        <table className="routine-print-table w-full border-collapse border">
+                          <colgroup>
+                            <col style={{ width: '18%' }} />
+                            {DIAS_SEMANA.map((dia) => (
+                              <col key={dia.clave} style={{ width: `${82 / DIAS_SEMANA.length}%` }} />
                             ))}
-                          </>
-                        )}
-                      </tbody>
-                    </table>
+                          </colgroup>
+                          <thead>
+                            <tr>
+                              <th className="p-1 text-left font-bold">DISPOSITIVO / INDICADOR</th>
+                              {DIAS_SEMANA.map(d => <th key={d.clave} className="p-1 font-bold">{d.nombre}</th>)}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {seccion.tipoContenido !== 'mixed_backups' ? (
+                              seccion.items.map((item) => (
+                                <tr key={item.id}>
+                                  <td className="p-1 font-bold text-left-print bg-gray-50">{item.nombre}</td>
+                                  {DIAS_SEMANA.map(dia => (
+                                    <td key={dia.clave} className="p-1 whitespace-pre-wrap">
+                                      {renderDataImpresion(seccion, item, dia, null, reporteParaImprimir.datos)}
+                                    </td>
+                                  ))}
+                                </tr>
+                              ))
+                            ) : (
+                              <>
+                                {seccion.subtablas.map((sub) => (
+                                  <React.Fragment key={sub.id}>
+                                    <tr className="bg-gray-100 font-bold">
+                                      <td colSpan={DIAS_SEMANA.length + 1} className="p-1 text-left-print">{sub.tituloSub}</td>
+                                    </tr>
+                                    {sub.items.map((item) => (
+                                      <tr key={item.id}>
+                                        <td className="p-1 font-bold text-left-print bg-gray-50 pl-4">{item.nombre}</td>
+                                        {DIAS_SEMANA.map(dia => (
+                                          <td key={dia.clave} className="p-1 whitespace-pre-wrap">
+                                            {renderDataImpresion(seccion, item, dia, sub, reporteParaImprimir.datos)}
+                                          </td>
+                                        ))}
+                                      </tr>
+                                    ))}
+                                  </React.Fragment>
+                                ))}
+                              </>
+                            )}
+                          </tbody>
+                        </table>
+                      </>
+                    )}
                   </div>
                 ))}
                 <table className="routine-print-table routine-print-responsible w-full border-collapse border">
