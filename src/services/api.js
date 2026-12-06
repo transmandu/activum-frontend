@@ -15,12 +15,40 @@ const api = axios.create({
     timeout: 120000,
 });
 
+const redactSensitiveData = (value) => {
+    if (Array.isArray(value)) {
+        return value.map(redactSensitiveData);
+    }
+
+    if (!value || typeof value !== 'object') {
+        return value;
+    }
+
+    return Object.fromEntries(Object.entries(value).map(([key, nestedValue]) => (
+        [key, /password|username|token|secret|credential/i.test(key)
+            ? '[REDACTED]'
+            : redactSensitiveData(nestedValue)]
+    )));
+};
+
+const payloadSafeForLog = (payload) => {
+    if (typeof payload !== 'string') {
+        return redactSensitiveData(payload);
+    }
+
+    try {
+        return redactSensitiveData(JSON.parse(payload));
+    } catch {
+        return '[payload omitted]';
+    }
+};
+
 // Interceptor de solicitud - añade el token si existe
 api.interceptors.request.use(
     config => {
         // Solo mostramos el payload si realmente existe (POST, PUT, etc.) y estamos en desarrollo
         if (config.data && import.meta.env.DEV) {
-            console.log(`[axios] Payload enviado a ${config.url}:`, JSON.stringify(config.data, null, 2));
+            console.log(`[axios] Payload enviado a ${config.url}:`, JSON.stringify(payloadSafeForLog(config.data), null, 2));
         }
 
         const token = localStorage.getItem('token');
@@ -37,7 +65,7 @@ api.interceptors.request.use(
         return config;
     },
     error => {
-        console.error('Error en interceptor de solicitud:', error);
+        console.error('Error en interceptor de solicitud:', error?.message || 'Error desconocido');
         return Promise.reject(error);
     }
 );
@@ -53,7 +81,7 @@ api.interceptors.response.use(
     },
     error => {
         if (error.code === 'ECONNABORTED' || error.message === 'Network Error') {
-            console.error('🌐 Error de red o timeout:', error);
+            console.error('🌐 Error de red o timeout:', error.message, error.code);
         } else if (error.response) {
             console.error(`Error ${error.response.status} en ${error.config.url}`);
             const esSolicitudLogin = /(?:^|\/)login(?:[/?#]|$)/i.test(error.config?.url || '');
@@ -65,7 +93,7 @@ api.interceptors.response.use(
                 window.location.href = '/';
             }
         } else {
-            console.error('❌ Error desconocido:', error);
+            console.error('❌ Error desconocido:', error.message || 'Error desconocido');
         }
         return Promise.reject(error);
     }

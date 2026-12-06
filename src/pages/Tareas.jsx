@@ -632,6 +632,9 @@ export default function Tareas() {
     cargarTareasRutinarias,
     guardarTareasRutinarias,
     probarPingTareaRutinaria,
+    cargarDispositivoTareaRutinaria,
+    guardarDispositivoTareaRutinaria,
+    eliminarDispositivoTareaRutinaria,
     personal,
     plataformasTest,
     userPermissions
@@ -708,7 +711,8 @@ export default function Tareas() {
     seccionId: null,
     nombre: '',
     modo: 'agregar',
-    itemId: null
+    itemId: null,
+    permiteConfigurarDispositivo: false,
   });
 
   const plataforma1 = configuracion?.test_plataforma_1 || 'speedtest';
@@ -1203,7 +1207,7 @@ export default function Tareas() {
     }));
   };
 
-  const editarItem = (seccionId, itemId, nuevoNombre) => {
+  const editarItem = (seccionId, itemId, nuevoNombre, configuracionDispositivo = null) => {
     if (!nuevoNombre || !nuevoNombre.trim()) { alert('El nombre no puede estar vacío.'); return; }
     marcarDatosLocales();
     setSeccionesRutinarias(prev => prev.map(seccion => {
@@ -1217,7 +1221,19 @@ export default function Tareas() {
       } else {
         return {
           ...seccion,
-          items: seccion.items.map(item => item.id === itemId ? { ...item, nombre: nuevoNombre.trim() } : item)
+          items: seccion.items.map(item => {
+            if (item.id !== itemId) return item;
+            const itemActualizado = { ...item, nombre: nuevoNombre.trim() };
+            if (
+              item.almacenamientoOrigen === 'hikvision' &&
+              !configuracionDispositivo?.solicitar_almacenamiento
+            ) {
+              delete itemActualizado.almacenamientoAutomatico;
+              delete itemActualizado.almacenamientoUltimaLectura;
+              delete itemActualizado.almacenamientoOrigen;
+            }
+            return itemActualizado;
+          })
         };
       }
     }));
@@ -1244,17 +1260,49 @@ export default function Tareas() {
   };
 
   const abrirModalAgregar = (seccionId) => {
-    setModalAgregar({ isOpen: true, seccionId, nombre: '', modo: 'agregar', itemId: null });
+    const seccion = seccionesRutinarias.find(item => item.id === seccionId);
+    setModalAgregar({
+      isOpen: true,
+      seccionId,
+      nombre: '',
+      modo: 'agregar',
+      itemId: null,
+      permiteConfigurarDispositivo: seccion?.tipoContenido === 'disk_space',
+    });
   };
 
-  const abrirModalEditar = (seccionId, itemId, nombreActual) => {
-    setModalAgregar({ isOpen: true, seccionId, nombre: nombreActual, modo: 'editar', itemId });
+  const abrirModalEditar = (seccionId, item) => {
+    const seccion = seccionesRutinarias.find(actual => actual.id === seccionId);
+    setModalAgregar({
+      isOpen: true,
+      seccionId,
+      nombre: item.nombre,
+      modo: 'editar',
+      itemId: item.id,
+      permiteConfigurarDispositivo: seccion?.tipoContenido === 'disk_space',
+    });
   };
 
-  const confirmarAccionItem = (nombre) => {
-    const { seccionId, modo, itemId } = modalAgregar;
+  const confirmarAccionItem = async (nombre, configuracionDispositivo) => {
+    const { seccionId, modo, itemId, permiteConfigurarDispositivo } = modalAgregar;
     if (modo === 'agregar') agregarItemASeccion(seccionId, nombre);
-    else if (modo === 'editar' && itemId) editarItem(seccionId, itemId, nombre);
+    else if (modo === 'editar' && itemId) {
+      if (permiteConfigurarDispositivo) {
+        if (configuracionDispositivo.tipo_dispositivo) {
+          await guardarDispositivoTareaRutinaria(itemId, {
+            tipo_dispositivo: configuracionDispositivo.tipo_dispositivo,
+            fabricante: configuracionDispositivo.fabricante,
+            base_url: configuracionDispositivo.base_url,
+            username: configuracionDispositivo.username,
+            password: configuracionDispositivo.password,
+            solicitar_almacenamiento: configuracionDispositivo.solicitar_almacenamiento,
+          });
+        } else {
+          await eliminarDispositivoTareaRutinaria(itemId);
+        }
+      }
+      editarItem(seccionId, itemId, nombre, configuracionDispositivo);
+    }
   };
 
   const abrirModalEditarSeccion = (seccion) => {
@@ -2783,7 +2831,7 @@ export default function Tareas() {
                       Reintentar sincronización
                     </button>
                   )}
-                  {puedeCrear && esSemanaActualSeleccionada && (
+                  {puedeEditar && esSemanaActualSeleccionada && (
                     <button
                       type="button"
                       onClick={abrirModalNuevaTareaRutinaria}
@@ -2898,7 +2946,7 @@ export default function Tareas() {
                                 <span className="rounded-full bg-blue-50 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-blue-700">
                                   {NOMBRES_TIPOS_SECCION[seccion.tipoContenido] || 'Personalizada'}
                                 </span>
-                                {puedeCrear && esSemanaActualSeleccionada && (
+                                {puedeEditar && esSemanaActualSeleccionada && (
                                   <button type="button" onClick={() => abrirModalEditarSeccion(seccion)} className="text-slate-400 hover:text-blue-600 transition-colors p-1 rounded hover:bg-blue-50" title="Editar sección">
                                     <Edit2 size={14} />
                                   </button>
@@ -2935,7 +2983,7 @@ export default function Tareas() {
                                     <span>{item.nombre}</span>
                                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                       {puedeCrear && esSemanaActualSeleccionada && (
-                                        <button type="button" onClick={() => abrirModalEditar(seccion.id, item.id, item.nombre)} className="p-1 text-slate-400 hover:text-blue-600 rounded" title="Editar"><Edit2 size={12} /></button>
+                                        <button type="button" onClick={() => abrirModalEditar(seccion.id, item)} className="p-1 text-slate-400 hover:text-blue-600 rounded" title="Editar"><Edit2 size={12} /></button>
                                       )}
                                       {puedeEliminar && esSemanaActualSeleccionada && (
                                         <button type="button" onClick={() => eliminarItem(seccion.id, item.id)} className="p-1 text-slate-400 hover:text-rose-600 rounded" title="Eliminar"><Trash2 size={12} /></button>
@@ -2979,12 +3027,12 @@ export default function Tareas() {
                                               <input
                                                 type="text"
                                                 placeholder="GB/TB"
-                                                readOnly={Boolean(item.almacenamientoAutomatico) && /^[A-Z]$/i.test(disco)}
+                                                readOnly={Boolean(item.almacenamientoAutomatico) && /^[A-Z0-9_-]{1,32}$/i.test(disco)}
                                                 title={[
                                                   valoresVisibles[`${cellKey}_disk_${disco}_details`],
                                                   valoresVisibles[`${cellKey}_disk_${disco}_updated_at`],
                                                 ].filter(Boolean).join('\n')}
-                                                className={`w-full px-1.5 py-0.5 border border-slate-200 rounded text-center focus:outline-none focus:border-blue-400 ${item.almacenamientoAutomatico && /^[A-Z]$/i.test(disco) ? 'bg-slate-50 text-slate-700' : 'bg-white'}`}
+                                                className={`w-full px-1.5 py-0.5 border border-slate-200 rounded text-center focus:outline-none focus:border-blue-400 ${item.almacenamientoAutomatico && /^[A-Z0-9_-]{1,32}$/i.test(disco) ? 'bg-slate-50 text-slate-700' : 'bg-white'}`}
                                                 value={valoresVisibles[`${cellKey}_disk_${disco}`] || ''}
                                                 onChange={(e) => handleInputChange(item.id, dia.clave, `disk_${disco}`, e.target.value)}
                                               />
@@ -3082,7 +3130,7 @@ export default function Tareas() {
                                       <div className="flex items-center justify-between">
                                         <span>{item.nombre}</span>
                                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                          {puedeCrear && esSemanaActualSeleccionada && <button type="button" onClick={() => abrirModalEditar(seccion.id, item.id, item.nombre)} className="p-1 text-slate-400 hover:text-blue-600 rounded" title="Editar"><Edit2 size={12} /></button>}
+                                          {puedeEditar && esSemanaActualSeleccionada && <button type="button" onClick={() => abrirModalEditar(seccion.id, item)} className="p-1 text-slate-400 hover:text-blue-600 rounded" title="Editar"><Edit2 size={12} /></button>}
                                           {puedeEliminar && esSemanaActualSeleccionada && <button type="button" onClick={() => eliminarItem(seccion.id, item.id)} className="p-1 text-slate-400 hover:text-rose-600 rounded" title="Eliminar"><Trash2 size={12} /></button>}
                                         </div>
                                       </div>
@@ -4015,7 +4063,18 @@ export default function Tareas() {
       )}
 
       {/* Modales */}
-      <ModalAgregarItem isOpen={modalAgregar.isOpen} onClose={() => setModalAgregar(prev => ({ ...prev, isOpen: false }))} onConfirm={confirmarAccionItem} titulo={modalAgregar.modo === 'agregar' ? 'Nuevo Sistema/Dispositivo' : 'Editar Sistema/Dispositivo'} valorInicial={modalAgregar.nombre} placeholder="Ej: Servidor NAS-02" />
+      <ModalAgregarItem
+        isOpen={modalAgregar.isOpen}
+        onClose={() => setModalAgregar(prev => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmarAccionItem}
+        titulo={modalAgregar.modo === 'agregar' ? 'Nuevo Sistema/Dispositivo' : 'Editar Sistema/Dispositivo'}
+        valorInicial={modalAgregar.nombre}
+        placeholder="Ej: Servidor NAS-02"
+        modo={modalAgregar.modo}
+        itemId={modalAgregar.itemId}
+        permiteConfigurarDispositivo={modalAgregar.permiteConfigurarDispositivo}
+        cargarDispositivo={cargarDispositivoTareaRutinaria}
+      />
       <ModalTarea isOpen={modalTareaOpen} onClose={() => { setModalTareaOpen(false); setTareaAEditar(null); setModalTareaSoloRutinaria(false); }} tareaAEditar={tareaAEditar} onGuardar={handleGuardarTarea} soloRutinaria={modalTareaSoloRutinaria} />
     </div>
   );

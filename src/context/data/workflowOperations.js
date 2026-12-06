@@ -108,6 +108,28 @@ const cargarCronogramas = async () => {
     return response.data;
   };
 
+  const cargarDispositivoTareaRutinaria = async (itemId) => {
+    const response = await api.get(
+      `/tareas-rutinarias/items/${encodeURIComponent(itemId)}/dispositivo`
+    );
+    return response.data.dispositivo;
+  };
+
+  const guardarDispositivoTareaRutinaria = async (itemId, datos) => {
+    const response = await api.put(
+      `/tareas-rutinarias/items/${encodeURIComponent(itemId)}/dispositivo`,
+      datos
+    );
+    return response.data.dispositivo;
+  };
+
+  const eliminarDispositivoTareaRutinaria = async (itemId) => {
+    const response = await api.delete(
+      `/tareas-rutinarias/items/${encodeURIComponent(itemId)}/dispositivo`
+    );
+    return response.data.dispositivo;
+  };
+
   const eliminarTarea = async (id) => {
   try {
       await api.delete(`/tareas/${id}`);
@@ -282,6 +304,9 @@ const autorizarDesincorporacion = async (id) => {
     cargarTareasRutinarias,
     guardarTareasRutinarias,
     probarPingTareaRutinaria,
+    cargarDispositivoTareaRutinaria,
+    guardarDispositivoTareaRutinaria,
+    eliminarDispositivoTareaRutinaria,
     eliminarTarea,
     agregarProveedor,
     actualizarProveedor,
