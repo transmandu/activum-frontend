@@ -22,7 +22,7 @@ const PDF_EXPORT_STYLES = `
   .pdf-export {
     display: block !important;
     position: relative !important;
-    width: 267mm !important;
+    width: 249.4mm !important;
     margin: 0 !important;
     padding: 0 !important;
     box-sizing: border-box !important;
@@ -1497,7 +1497,7 @@ export default function Tareas() {
           },
           jsPDF: {
             unit: 'mm',
-            format: 'a4',
+            format: 'letter',
             orientation: 'landscape',
             compress: true,
           },
@@ -2336,7 +2336,7 @@ export default function Tareas() {
                 min-height: 0 !important;
               }
               @page {
-                size: landscape;
+                size: letter landscape;
                 margin: 24mm 10mm 20mm;
               }
               body {
