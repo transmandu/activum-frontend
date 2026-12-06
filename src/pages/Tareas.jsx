@@ -68,8 +68,8 @@ const PDF_EXPORT_STYLES = `
     overflow-wrap: anywhere;
   }
   .pdf-export .routine-print-table thead th {
-    background: #e8edff;
-    color: #172f91;
+    background: #f0f3f8;
+    color: #4f6697;
   }
   .pdf-export .routine-print-table .bg-gray-50 {
     background: #f9fafb;
@@ -87,8 +87,8 @@ const PDF_EXPORT_STYLES = `
     justify-content: space-between;
     gap: 2mm;
     padding: 1.5mm 2mm;
-    border: 0.25mm solid #172f91;
-    background: #172f91;
+    border: 0.25mm solid #4f6697;
+    background: #4f6697;
     color: #fff;
     font-size: 10px;
     font-weight: bold;
@@ -142,10 +142,10 @@ const PDF_EXPORT_STYLES = `
     align-items: center;
     box-sizing: border-box;
     padding: 0 1.2mm;
-    border-left: 0.6mm solid #172f91;
+    border-left: 0.6mm solid #4f6697;
     border-radius: 0.5mm;
-    background: #e8edff;
-    color: #172f91;
+    background: #f0f3f8;
+    color: #4f6697;
     font-size: 9px;
     line-height: 1.35;
     white-space: normal;
@@ -578,6 +578,7 @@ export default function Tareas() {
   const [intentoCargaRutinas, setIntentoCargaRutinas] = useState(0);
   const [reporteParaImprimir, setReporteParaImprimir] = useState(null);
   const [pdfGenerando, setPdfGenerando] = useState(false);
+  const [pdfPreview, setPdfPreview] = useState(null);
   const [nodosDesplegados, setNodosDesplegados] = useState({});
   const [tareasNoRutinarias, setTareasNoRutinarias] = useState([]);
   const [nuevaTarea, setNuevaTarea] = useState({
@@ -629,6 +630,20 @@ export default function Tareas() {
   const guardarTareasRutinariasRef = useRef(guardarTareasRutinarias);
   const cargarTareasRutinariasRef = useRef(cargarTareasRutinarias);
   const valoresPorSemanaRef = useRef(valoresPorSemana);
+
+  useEffect(() => {
+    if (!pdfPreview) return undefined;
+
+    const manejarEscape = (event) => {
+      if (event.key === 'Escape') setPdfPreview(null);
+    };
+    window.addEventListener('keydown', manejarEscape);
+
+    return () => {
+      window.removeEventListener('keydown', manejarEscape);
+      URL.revokeObjectURL(pdfPreview.url);
+    };
+  }, [pdfPreview]);
 
   useEffect(() => {
     valoresPorSemanaRef.current = valoresPorSemana;
@@ -1368,7 +1383,7 @@ export default function Tareas() {
     }
   };
 
-  const lanzarDescargaPDF = (reporte) => {
+  const previsualizarPDF = (reporte) => {
     if (pdfGenerando) return;
 
     setPdfGenerando(true);
@@ -1392,11 +1407,7 @@ export default function Tareas() {
         element.classList.remove('hidden');
         element.classList.add('pdf-export');
         element.style.setProperty('display', 'block', 'important');
-        element.style.position = 'fixed';
-        element.style.top = '0';
-        element.style.left = '0';
-        element.style.zIndex = '-1';
-        element.style.setProperty('opacity', '0', 'important');
+        element.style.setProperty('visibility', 'hidden', 'important');
 
         element.querySelectorAll('.routine-print-section-speed-test').forEach((section) => {
           let nextSection = section.nextElementSibling;
@@ -1452,13 +1463,11 @@ export default function Tareas() {
             useCORS: true,
             backgroundColor: '#ffffff',
             onclone: (documentoClonado) => {
-              const contenidoClonado = documentoClonado.querySelector('.pdf-export');
+              const contenidoClonado = documentoClonado.querySelector('.html2pdf__container .pdf-export');
               if (contenidoClonado) {
-                contenidoClonado.style.setProperty('opacity', '1', 'important');
+                contenidoClonado.style.setProperty('display', 'block', 'important');
+                contenidoClonado.style.setProperty('visibility', 'visible', 'important');
                 contenidoClonado.style.setProperty('position', 'relative', 'important');
-                contenidoClonado.style.removeProperty('z-index');
-                contenidoClonado.style.removeProperty('top');
-                contenidoClonado.style.removeProperty('left');
               }
             },
           },
@@ -1493,24 +1502,24 @@ export default function Tareas() {
           pdf.setFillColor(255, 255, 255);
           pdf.rect(0, 0, anchoPagina, 27, 'F');
           const proporcionLogo = logo.naturalWidth / logo.naturalHeight;
-          const anchoLogo = Math.min(25, 13 * proporcionLogo);
+          const anchoLogo = Math.min(40, 18 * proporcionLogo);
           const altoLogo = anchoLogo / proporcionLogo;
-          pdf.addImage(logoData, 'PNG', margen, 6, anchoLogo, altoLogo);
+          pdf.addImage(logoData, 'PNG', margen, 4.5, anchoLogo, altoLogo);
 
           pdf.setFont('helvetica', 'bold');
-          pdf.setTextColor(23, 47, 145);
-          pdf.setFontSize(11);
+          pdf.setTextColor(0, 0, 0);
+          pdf.setFontSize(16);
           pdf.text(titulo, anchoPagina / 2, 9.5, { align: 'center' });
-          pdf.setFontSize(8);
-          pdf.text('JEFATURA DE SOPORTE TÉCNICO', anchoPagina / 2, 15, { align: 'center' });
+          pdf.setFontSize(9);
+          pdf.text('JEFATURA DE SOPORTE TÉCNICO', anchoPagina / 2, 15.5, { align: 'center' });
           pdf.setFont('helvetica', 'normal');
-          pdf.setFontSize(8);
-          pdf.text(String(reporte.semanaTexto || ''), anchoPagina / 2, 20, { align: 'center' });
+          pdf.setFontSize(9);
+          pdf.text(String(reporte.semanaTexto || ''), anchoPagina / 2, 21, { align: 'center' });
           pdf.setFont('helvetica', 'bold');
-          pdf.setFontSize(7.5);
+          pdf.setFontSize(8);
           pdf.text(String(codigo), anchoPagina - margen, 10, { align: 'right' });
 
-          pdf.setDrawColor(23, 47, 145);
+          pdf.setDrawColor(79, 102, 151);
           pdf.setLineWidth(0.35);
           pdf.line(margen, 25, anchoPagina - margen, 25);
 
@@ -1525,10 +1534,10 @@ export default function Tareas() {
             anchosColumnas.push(...DIAS_SEMANA.map(() => anchoDia));
 
             pdf.setDrawColor(184, 197, 224);
-            pdf.setFillColor(232, 237, 255);
+            pdf.setFillColor(240, 243, 248);
             pdf.setFont('helvetica', 'bold');
             pdf.setFontSize(6.5);
-            pdf.setTextColor(23, 47, 145);
+            pdf.setTextColor(82, 98, 126);
 
             let x = margen;
             const etiquetas = ['RESPONSABLE:', ...DIAS_SEMANA.map((dia) => (
@@ -1541,8 +1550,10 @@ export default function Tareas() {
                 String(etiqueta),
                 Math.max(anchoCelda - 2, 1)
               );
-              pdf.text(lineas, x + (anchoCelda / 2), inicioFila + 3, {
+              pdf.text(lineas, x + (anchoCelda / 2), inicioFila + (altoFila / 2), {
                 align: 'center',
+                baseline: 'middle',
+                lineHeightFactor: 1.15,
                 maxWidth: anchoCelda - 2,
               });
               x += anchoCelda;
@@ -1550,7 +1561,14 @@ export default function Tareas() {
           }
         }
 
-        pdf.save(nombreArchivo);
+        const archivoPDF = pdf.output('blob');
+        if (!archivoPDF || archivoPDF.size === 0) {
+          throw new Error('El PDF generado está vacío.');
+        }
+        setPdfPreview({
+          url: URL.createObjectURL(archivoPDF),
+          nombreArchivo,
+        });
       } catch (error) {
         console.error('Error al generar el PDF del reporte:', error);
         alert('No se pudo generar el PDF. Intente de nuevo.');
@@ -2245,12 +2263,12 @@ export default function Tareas() {
                     <div className="flex items-center gap-2 self-start md:self-center">
                       <button
                         type="button"
-                        onClick={() => lanzarDescargaPDF(reporte)}
+                        onClick={() => previsualizarPDF(reporte)}
                         disabled={pdfGenerando}
                         aria-busy={pdfGenerando}
                         className="page-action-button border border-blue-700 bg-blue-700 text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60"
                       >
-                        {pdfGenerando ? 'Generando PDF...' : 'Descargar PDF'}
+                        {pdfGenerando ? 'Generando PDF...' : 'Previsualizar PDF'}
                       </button>
                       {puedeEliminar && (
                         <button type="button" onClick={() => handleEliminarReporte(reporte.id)} disabled={loading} className="page-action-button border border-rose-600 bg-rose-600 text-white shadow-sm transition-colors hover:border-rose-700 hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50">
@@ -2780,6 +2798,55 @@ export default function Tareas() {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {pdfPreview && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-3 sm:p-6">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pdf-preview-title"
+            className="flex h-[90vh] max-h-[950px] w-full max-w-6xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
+          >
+            <header className="flex items-center justify-between gap-4 border-b border-slate-200 px-4 py-3 sm:px-6">
+              <div className="min-w-0">
+                <h2 id="pdf-preview-title" className="text-sm font-bold text-slate-800 sm:text-base">
+                  Vista previa del reporte
+                </h2>
+                <p className="truncate text-xs text-slate-500">{pdfPreview.nombreArchivo}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPdfPreview(null)}
+                aria-label="Cerrar vista previa"
+                className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+              >
+                <X size={20} />
+              </button>
+            </header>
+            <iframe
+              title="Vista previa del PDF"
+              src={pdfPreview.url}
+              className="min-h-0 w-full flex-1 bg-slate-100"
+            />
+            <footer className="flex justify-end gap-3 border-t border-slate-200 px-4 py-3 sm:px-6">
+              <button
+                type="button"
+                onClick={() => setPdfPreview(null)}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+              >
+                Cerrar
+              </button>
+              <a
+                href={pdfPreview.url}
+                download={pdfPreview.nombreArchivo}
+                className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              >
+                Descargar PDF
+              </a>
+            </footer>
+          </section>
         </div>
       )}
 
