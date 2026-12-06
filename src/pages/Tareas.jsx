@@ -96,6 +96,11 @@ const DIAS_SEMANA = [
   { clave: 'domingo', nombre: 'DOMINGO' }
 ];
 
+const abreviarPlataforma = (plataforma) => (
+  ({ speedtest: 'ST', nperf: 'NP', gfiber: 'GF' })[plataforma.toLowerCase()]
+  || plataforma.slice(0, 2).toUpperCase()
+);
+
 const ChevronDownIcon = ({ className }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -1215,13 +1220,23 @@ export default function Tareas() {
       }).filter(Boolean).join('\n');
     }
     if (tipo === 'speed_test') {
-      return plataformasRutina.map(plataforma => {
+      const mediciones = plataformasRutina.map((plataforma) => {
         const bajada = reporteDatos[`${baseKey}_${plataforma}_bajada`] || '';
         const subida = reporteDatos[`${baseKey}_${plataforma}_subida`] || '';
         const ping = reporteDatos[`${baseKey}_${plataforma}_ping`] || '';
-        if (!bajada && !subida && !ping) return '';
-        return `${plataforma.toUpperCase()}:\n↓${bajada || 0} ↑${subida || 0} ${ping ? `ms ${ping}` : ''}`;
-      }).filter(Boolean).join('\n');
+        if (!bajada && !subida && !ping) return null;
+
+        return (
+          <div key={plataforma} className="print-speed-row">
+            <strong>{abreviarPlataforma(plataforma)}</strong>
+            <span>↓{bajada || '—'} ↑{subida || '—'}{ping ? ` · ${ping}ms` : ''}</span>
+          </div>
+        );
+      }).filter(Boolean);
+
+      return mediciones.length > 0
+        ? <div className="print-speed-values">{mediciones}</div>
+        : '';
     }
     return '';
   };
@@ -1850,6 +1865,66 @@ export default function Tareas() {
                 margin-top: 6px;
                 page-break-inside: auto;
               }
+              .routine-print-section {
+                margin-bottom: 5px;
+              }
+              .routine-print-table {
+                table-layout: fixed;
+                margin-top: 2px !important;
+              }
+              .routine-print-table th,
+              .routine-print-table td {
+                border-color: #b8c5e0 !important;
+                overflow-wrap: anywhere;
+                padding: 1px 3px !important;
+                font-size: 6px !important;
+                line-height: 1.1;
+              }
+              .routine-print-table thead th {
+                background-color: #e8edff !important;
+                color: #172f91 !important;
+              }
+              .routine-print-table th:first-child,
+              .routine-print-table td:first-child {
+                text-align: left !important;
+                padding-left: 5px !important;
+              }
+              .routine-print-responsible td {
+                background-color: #e8edff !important;
+                color: #172f91 !important;
+                font-weight: bold;
+              }
+              .routine-print-responsible td:first-child {
+                text-align: right !important;
+              }
+              .print-speed-values {
+                display: flex;
+                flex-direction: column;
+                gap: 1px;
+                text-transform: none;
+                line-height: 1.05;
+              }
+              .print-speed-row {
+                display: grid;
+                grid-template-columns: 12px minmax(0, 1fr);
+                align-items: baseline;
+                gap: 2px;
+                white-space: nowrap;
+                font-size: 5px !important;
+                line-height: 1.05;
+              }
+              .print-speed-row strong {
+                color: #172f91;
+                font-size: 5px !important;
+              }
+              .print-speed-legend {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 2px 6px;
+                color: #334a85;
+                font-size: 6px;
+                font-weight: 600;
+              }
               tr {
                 page-break-inside: avoid;
                 page-break-after: auto;
@@ -1882,9 +1957,9 @@ export default function Tareas() {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                border-bottom: 2px solid #000;
+                border-bottom: 2px solid #172f91;
                 padding-bottom: 6px;
-                margin-bottom: 10px;
+                margin-bottom: 6px;
               }
               .print-header-left {
                 width: 20%;
@@ -1898,6 +1973,7 @@ export default function Tareas() {
               .print-header-right {
                 width: 20%;
                 text-align: right;
+                color: #172f91;
                 font-weight: bold;
                 font-size: 9px;
               }
@@ -1923,12 +1999,17 @@ export default function Tareas() {
                 text-transform: uppercase;
               }
               .print-section-title {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 6px;
                 text-align: left;
                 font-weight: bold;
-                font-size: 8px;
-                background-color: #e5e7eb;
-                padding: 3px 6px;
-                border: 1px solid #000;
+                font-size: 7px;
+                background-color: #172f91;
+                color: #fff;
+                padding: 3px 5px;
+                border: 1px solid #172f91;
                 text-transform: uppercase;
               }
               .print-content-main {
@@ -1960,7 +2041,8 @@ export default function Tareas() {
                 word-break: break-word;
                 white-space: normal;
               }
-              th:first-child, td:first-child {
+              .nonroutine-print-table th:first-child,
+              .nonroutine-print-table td:first-child {
                 width: 28% !important;
                 text-align: left !important;
                 padding-left: 6px !important;
@@ -1989,24 +2071,39 @@ export default function Tareas() {
 
           <div className="print-content-main">
             {reporteParaImprimir.tipoReporte === 'rutinarias' ? (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {(reporteParaImprimir.seccionesSnapshot || seccionesRutinarias).map((seccion) => (
-                  <div key={seccion.id} style={{ pageBreakInside: 'avoid', marginBottom: '12px' }}>
-                    <div className="print-section-title">{seccion.titulo}</div>
-                    <table className="w-full border-collapse border border-black">
+                  <div key={seccion.id} className="routine-print-section">
+                    <div className="print-section-title">
+                      <span>{seccion.titulo}</span>
+                      {seccion.tipoContenido === 'speed_test' && (
+                        <span className="print-speed-legend">
+                          {plataformasRutina.map((plataforma) => {
+                            return <span key={plataforma}>{abreviarPlataforma(plataforma)} = {plataforma}</span>;
+                          })}
+                        </span>
+                      )}
+                    </div>
+                    <table className="routine-print-table w-full border-collapse border">
+                      <colgroup>
+                        <col style={{ width: '20%' }} />
+                        {DIAS_SEMANA.map((dia) => (
+                          <col key={dia.clave} style={{ width: `${80 / DIAS_SEMANA.length}%` }} />
+                        ))}
+                      </colgroup>
                       <thead>
                         <tr>
-                          <th className="border border-black p-1 text-left font-bold">SISTEMA / DISPOSITIVO</th>
-                          {DIAS_SEMANA.map(d => <th key={d.clave} className="border border-black p-1 font-bold">{d.nombre}</th>)}
+                          <th className="p-1 text-left font-bold">DISPOSITIVO / INDICADOR</th>
+                          {DIAS_SEMANA.map(d => <th key={d.clave} className="p-1 font-bold">{d.nombre}</th>)}
                         </tr>
                       </thead>
                       <tbody>
                         {seccion.tipoContenido !== 'mixed_backups' ? (
                           seccion.items.map((item) => (
                             <tr key={item.id}>
-                              <td className="border border-black p-1 font-bold text-left-print bg-gray-50">{item.nombre}</td>
+                              <td className="p-1 font-bold text-left-print bg-gray-50">{item.nombre}</td>
                               {DIAS_SEMANA.map(dia => (
-                                <td key={dia.clave} className="border border-black p-1 whitespace-pre-wrap">
+                                <td key={dia.clave} className={`p-1 whitespace-pre-wrap ${seccion.tipoContenido === 'speed_test' ? 'print-speed-cell' : ''}`}>
                                   {renderDataImpresion(seccion, item, dia, null, reporteParaImprimir.datos)}
                                 </td>
                               ))}
@@ -2018,13 +2115,13 @@ export default function Tareas() {
                             {seccion.subtablas.map((sub) => (
                               <React.Fragment key={sub.id}>
                                 <tr className="bg-gray-100 font-bold">
-                                  <td colSpan={DIAS_SEMANA.length + 1} className="border border-black p-1 text-left-print">{sub.tituloSub}</td>
+                                  <td colSpan={DIAS_SEMANA.length + 1} className="p-1 text-left-print">{sub.tituloSub}</td>
                                 </tr>
                                 {sub.items.map((item) => (
                                   <tr key={item.id}>
-                                    <td className="border border-black p-1 font-bold text-left-print bg-gray-50 pl-4">{item.nombre}</td>
+                                    <td className="p-1 font-bold text-left-print bg-gray-50 pl-4">{item.nombre}</td>
                                     {DIAS_SEMANA.map(dia => (
-                                      <td key={dia.clave} className="border border-black p-1 whitespace-pre-wrap">
+                                      <td key={dia.clave} className="p-1 whitespace-pre-wrap">
                                         {renderDataImpresion(seccion, item, dia, sub, reporteParaImprimir.datos)}
                                       </td>
                                     ))}
@@ -2038,12 +2135,18 @@ export default function Tareas() {
                     </table>
                   </div>
                 ))}
-                <table className="w-full border-collapse border border-black">
+                <table className="routine-print-table routine-print-responsible w-full border-collapse border">
+                  <colgroup>
+                    <col style={{ width: '20%' }} />
+                    {DIAS_SEMANA.map((dia) => (
+                      <col key={dia.clave} style={{ width: `${80 / DIAS_SEMANA.length}%` }} />
+                    ))}
+                  </colgroup>
                   <tbody>
-                    <tr className="bg-gray-50">
-                      <td className="border border-black p-1 font-bold text-right pr-2">RESPONSABLE:</td>
+                    <tr>
+                      <td className="p-1 font-bold text-right pr-2">RESPONSABLE:</td>
                       {DIAS_SEMANA.map((dia) => (
-                        <td key={dia.clave} className="border border-black p-1 font-bold italic text-[7px]">
+                        <td key={dia.clave} className="p-1 font-bold italic text-[7px]">
                           {obtenerResponsableRutinario(reporteParaImprimir.datos, dia.clave) || '-'}
                         </td>
                       ))}
@@ -2053,7 +2156,7 @@ export default function Tareas() {
               </div>
             ) : (
               <div style={{ pageBreakInside: 'avoid' }}>
-                <table className="w-full border-collapse border border-black">
+                <table className="nonroutine-print-table w-full border-collapse border border-black">
                   <thead>
                     <tr className="bg-gray-100">
                       <th className="border border-black p-1">Descripción</th>
