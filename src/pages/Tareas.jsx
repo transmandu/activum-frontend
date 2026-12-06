@@ -674,6 +674,7 @@ export default function Tareas() {
   const [errorCorrelativoNoRutinarias, setErrorCorrelativoNoRutinarias] = useState('');
   const [pingEnEjecucion, setPingEnEjecucion] = useState(null);
   const [erroresPing, setErroresPing] = useState({});
+  const [errorAlmacenamiento, setErrorAlmacenamiento] = useState('');
   const [restaurandoSecciones, setRestaurandoSecciones] = useState(false);
   const [errorRestauracionSecciones, setErrorRestauracionSecciones] = useState('');
   const [semanaSeleccionada, setSemanaSeleccionada] = useState('');
@@ -2326,6 +2327,117 @@ export default function Tareas() {
     setValoresHistoricosEnEdicion(null);
   };
 
+  useEffect(() => {
+    if (!rutinasHidratadas || !esSemanaActualSeleccionada) return undefined;
+
+    let cancelado = false;
+    let solicitudEnCurso = false;
+
+    const actualizarMediciones = async () => {
+      if (cancelado || solicitudEnCurso || document.visibilityState !== 'visible') return;
+
+      solicitudEnCurso = true;
+      try {
+        const remoto = await cargarTareasRutinariasRef.current();
+        if (cancelado) return;
+
+        const itemsAutomaticos = (remoto.secciones_rutinarias || [])
+          .flatMap(seccion => seccion.items || [])
+          .filter(item => item.almacenamientoAutomatico);
+        const idsAutomaticos = new Set(itemsAutomaticos.map(item => item.id));
+        if (idsAutomaticos.size === 0) {
+          setErrorAlmacenamiento('');
+          return;
+        }
+
+        const valoresRemotos = remoto.valores_por_semana?.[semanaActual]
+          || (remoto.semana_valores === semanaActual ? remoto.valores_rutinarias : {})
+          || {};
+        const prefijosAutomaticos = [
+          ...new Set(
+            [...idsAutomaticos].flatMap(itemId => (
+              DIAS_SEMANA.map(dia => `${itemId}_${dia.clave}_disk_`)
+            ))
+          ),
+        ];
+        const mediciones = Object.fromEntries(
+          Object.entries(valoresRemotos).filter(([clave]) => (
+            prefijosAutomaticos.some(prefijo => clave.startsWith(prefijo))
+          ))
+        );
+        if (Object.keys(mediciones).length === 0) {
+          setErrorAlmacenamiento('');
+          return;
+        }
+
+        const automaticosPorId = new Map(itemsAutomaticos.map(item => [item.id, item]));
+        setSeccionesRutinarias(actuales => {
+          let seccionesActualizadas = false;
+          const resultado = actuales.map(seccion => {
+            let itemsActualizados = false;
+            const items = (seccion.items || []).map(item => {
+              const remotoAutomatico = automaticosPorId.get(item.id);
+              if (!remotoAutomatico) return item;
+
+              const discos = [...new Set([...(item.discos || []), ...(remotoAutomatico.discos || [])])];
+              const mismaLista = discos.length === (item.discos || []).length &&
+                discos.every((disco, indice) => disco === item.discos[indice]);
+              if (
+                item.almacenamientoAutomatico &&
+                item.almacenamientoUltimaLectura === remotoAutomatico.almacenamientoUltimaLectura &&
+                mismaLista
+              ) {
+                return item;
+              }
+
+              itemsActualizados = true;
+              return {
+                ...item,
+                almacenamientoAutomatico: true,
+                almacenamientoUltimaLectura: remotoAutomatico.almacenamientoUltimaLectura,
+                discos,
+              };
+            });
+            if (!itemsActualizados) return seccion;
+            seccionesActualizadas = true;
+            return { ...seccion, items };
+          });
+          return seccionesActualizadas ? resultado : actuales;
+        });
+        setValores(actuales => {
+          const cambios = Object.fromEntries(
+            Object.entries(mediciones).filter(([clave, valor]) => actuales[clave] !== valor)
+          );
+          return Object.keys(cambios).length > 0 ? { ...actuales, ...cambios } : actuales;
+        });
+        setValoresPorSemana(actuales => {
+          const semanaGuardada = actuales[semanaActual] || {};
+          const cambios = Object.fromEntries(
+            Object.entries(mediciones).filter(([clave, valor]) => semanaGuardada[clave] !== valor)
+          );
+          return Object.keys(cambios).length > 0
+            ? { ...actuales, [semanaActual]: { ...semanaGuardada, ...cambios } }
+            : actuales;
+        });
+        setErrorAlmacenamiento('');
+      } catch (error) {
+        if (cancelado) return;
+        console.error('No se pudieron actualizar las mediciones automáticas de disco:', error);
+        setErrorAlmacenamiento(
+          'No se pudieron actualizar los discos automáticamente. Verifique la conexión y vuelva a cargar la página.'
+        );
+      } finally {
+        solicitudEnCurso = false;
+      }
+    };
+
+    const intervalo = window.setInterval(actualizarMediciones, 60000);
+    return () => {
+      cancelado = true;
+      window.clearInterval(intervalo);
+    };
+  }, [rutinasHidratadas, esSemanaActualSeleccionada, semanaActual]);
+
   const renderEstadoImpresion = (estado, observacion) => {
     if (!estado && !observacion) return '';
 
@@ -2453,6 +2565,12 @@ export default function Tareas() {
             Tareas no rutinarias
           </button>
         </div>
+
+        {errorAlmacenamiento && (
+          <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            {errorAlmacenamiento}
+          </div>
+        )}
 
         {tabActiva === 'rutinarias' && puedeEditar && reporteParaRestaurarSecciones && (
           <section
@@ -2858,9 +2976,38 @@ export default function Tareas() {
                                           {item.discos.map(disco => (
                                             <div key={disco} className="flex items-center space-x-1">
                                               <span className="font-bold text-slate-400 w-9 text-right select-none uppercase">{disco}:</span>
-                                              <input type="text" placeholder="GB/TB" className="w-full px-1.5 py-0.5 border border-slate-200 rounded text-center focus:outline-none focus:border-blue-400 bg-white" value={valoresVisibles[`${cellKey}_disk_${disco}`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, `disk_${disco}`, e.target.value)} />
+                                              <input
+                                                type="text"
+                                                placeholder="GB/TB"
+                                                readOnly={Boolean(item.almacenamientoAutomatico) && /^[A-Z]$/i.test(disco)}
+                                                title={[
+                                                  valoresVisibles[`${cellKey}_disk_${disco}_details`],
+                                                  valoresVisibles[`${cellKey}_disk_${disco}_updated_at`],
+                                                ].filter(Boolean).join('\n')}
+                                                className={`w-full px-1.5 py-0.5 border border-slate-200 rounded text-center focus:outline-none focus:border-blue-400 ${item.almacenamientoAutomatico && /^[A-Z]$/i.test(disco) ? 'bg-slate-50 text-slate-700' : 'bg-white'}`}
+                                                value={valoresVisibles[`${cellKey}_disk_${disco}`] || ''}
+                                                onChange={(e) => handleInputChange(item.id, dia.clave, `disk_${disco}`, e.target.value)}
+                                              />
                                             </div>
                                           ))}
+                                          {item.almacenamientoAutomatico && (() => {
+                                            const fechas = item.discos
+                                              .map(disco => valoresVisibles[`${cellKey}_disk_${disco}_updated_at`])
+                                              .filter(Boolean)
+                                              .sort();
+                                            const ultimaLectura = fechas[fechas.length - 1];
+                                            return (
+                                              <p className="text-[9px] text-slate-500">
+                                                {ultimaLectura
+                                                  ? `Automático · ${new Intl.DateTimeFormat('es-VE', {
+                                                    timeZone: 'America/Caracas',
+                                                    hour: '2-digit',
+                                                    minute: '2-digit',
+                                                  }).format(new Date(ultimaLectura))}`
+                                                  : 'Automático · esperando lectura'}
+                                              </p>
+                                            );
+                                          })()}
                                         </div>
                                       ) : seccion.tipoContenido === 'speed_test' ? (
                                         <div className="transition-all duration-200">
