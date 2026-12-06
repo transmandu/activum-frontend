@@ -435,6 +435,28 @@ const invertirVelocidadesEnReportes = (reportes) => (
     : reportes
 );
 
+const normalizarMedicionVelocidad = (valor) => {
+  const texto = String(valor ?? '').trim();
+  if (!texto) return '';
+  if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(texto)) return texto;
+
+  const numero = Number(texto.replace(',', '.'));
+  return Number.isFinite(numero) ? numero.toFixed(1).replace('.', ',') : texto;
+};
+
+const normalizarValoresVelocidad = (valores) => {
+  if (!valores || typeof valores !== 'object' || Array.isArray(valores)) return valores;
+
+  return Object.fromEntries(
+    Object.entries(valores).map(([clave, valor]) => [
+      clave,
+      /_(bajada|subida|ping)$/.test(clave)
+        ? normalizarMedicionVelocidad(valor)
+        : valor,
+    ])
+  );
+};
+
 const migrarVelocidadesLocales = () => {
   let originales = [];
 
@@ -1327,7 +1349,7 @@ export default function Tareas() {
   const guardarEdicionHistorica = async () => {
     if (!rutinasHidratadas || !valoresHistoricosEnEdicion) return;
 
-    const valoresActualizados = { ...valoresHistoricosEnEdicion };
+    const valoresActualizados = normalizarValoresVelocidad(valoresHistoricosEnEdicion);
     const valoresPorSemanaActualizados = {
       ...valoresPorSemana,
       [semanaVisible]: valoresActualizados,
@@ -1383,7 +1405,7 @@ export default function Tareas() {
     }
     setLoading(true);
     try {
-      const valoresReportados = { ...valores };
+      const valoresReportados = normalizarValoresVelocidad(valores);
       const codigo = generarCodigoCronograma('rutinarias', numero);
       const nuevoReporte = {
         id: Date.now(),
@@ -1398,10 +1420,11 @@ export default function Tareas() {
       const reportesActualizados = [nuevoReporte, ...historicoReportes];
       await sincronizarSnapshotRutinas({
         secciones_rutinarias: seccionesRutinarias,
-        valores_rutinarias: valores,
+        valores_rutinarias: valoresReportados,
         historico_reportes: reportesActualizados,
       });
       marcarDatosLocales();
+      setValores(valoresReportados);
       setHistoricoReportes(reportesActualizados);
       setCorrelativoRutinarias('');
       setErrorCorrelativoRutinarias('');
@@ -2054,7 +2077,8 @@ export default function Tareas() {
           pdf.text('AUTORIZADO POR', firmaX, firmaY + 9, { align: 'center', baseline: 'middle' });
         }
 
-        for (let pagina = 1; pagina <= pdf.internal.getNumberOfPages(); pagina += 1) {
+        const totalPaginas = pdf.internal.getNumberOfPages();
+        for (let pagina = 1; pagina <= totalPaginas; pagina += 1) {
           pdf.setPage(pagina);
           pdf.setFillColor(255, 255, 255);
           pdf.rect(0, 0, anchoPagina, 27, 'F');
@@ -2075,6 +2099,12 @@ export default function Tareas() {
           pdf.setFont('helvetica', 'bold');
           pdf.setFontSize(8);
           pdf.text(String(codigo), anchoPagina - margen, 10, { align: 'right', baseline: 'middle' });
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(7);
+          pdf.text(`Página ${pagina} de ${totalPaginas}`, anchoPagina - margen, 16, {
+            align: 'right',
+            baseline: 'middle',
+          });
 
           pdf.setDrawColor(...PDF_REPORT_BLUE_RGB);
           pdf.setLineWidth(0.35);
@@ -2226,9 +2256,15 @@ export default function Tareas() {
     }
     if (tipo === 'speed_test') {
       const mediciones = plataformasRutina.map((plataforma) => {
-        const bajada = reporteDatos[`${baseKey}_${plataforma}_bajada`] || '';
-        const subida = reporteDatos[`${baseKey}_${plataforma}_subida`] || '';
-        const ping = reporteDatos[`${baseKey}_${plataforma}_ping`] || '';
+        const bajada = normalizarMedicionVelocidad(
+          reporteDatos[`${baseKey}_${plataforma}_bajada`] || ''
+        );
+        const subida = normalizarMedicionVelocidad(
+          reporteDatos[`${baseKey}_${plataforma}_subida`] || ''
+        );
+        const ping = normalizarMedicionVelocidad(
+          reporteDatos[`${baseKey}_${plataforma}_ping`] || ''
+        );
         return (
           <div key={plataforma} className="print-speed-row">
             {bajada || subida || ping
@@ -2528,15 +2564,39 @@ export default function Tareas() {
                                                   <div className="grid grid-cols-3 gap-1">
                                                     <div className="flex flex-col items-center">
                                                       <span className="text-[9px] font-bold text-blue-600 mb-0.5">Baj. (↓)</span>
-                                                      <input type="text" placeholder="Mbps" className="w-full text-[9px] px-1 py-0.5 border border-slate-300 rounded text-center focus:outline-none focus:border-blue-500 bg-white" value={valoresVisibles[`${cellKey}_${plat}_bajada`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, `${plat}_bajada`, e.target.value)} />
+                                                      <input
+                                                        type="text"
+                                                        inputMode="decimal"
+                                                        placeholder="Mbps"
+                                                        className="w-full text-[9px] px-1 py-0.5 border border-slate-300 rounded text-center focus:outline-none focus:border-blue-500 bg-white"
+                                                        value={valoresVisibles[`${cellKey}_${plat}_bajada`] || ''}
+                                                        onChange={(e) => handleInputChange(item.id, dia.clave, `${plat}_bajada`, e.target.value)}
+                                                        onBlur={(e) => handleInputChange(item.id, dia.clave, `${plat}_bajada`, normalizarMedicionVelocidad(e.target.value))}
+                                                      />
                                                     </div>
                                                     <div className="flex flex-col items-center">
                                                       <span className="text-[9px] font-bold text-emerald-600 mb-0.5">Sub. (↑)</span>
-                                                      <input type="text" placeholder="Mbps" className="w-full text-[9px] px-1 py-0.5 border border-slate-300 rounded text-center focus:outline-none focus:border-blue-500 bg-white" value={valoresVisibles[`${cellKey}_${plat}_subida`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, `${plat}_subida`, e.target.value)} />
+                                                      <input
+                                                        type="text"
+                                                        inputMode="decimal"
+                                                        placeholder="Mbps"
+                                                        className="w-full text-[9px] px-1 py-0.5 border border-slate-300 rounded text-center focus:outline-none focus:border-blue-500 bg-white"
+                                                        value={valoresVisibles[`${cellKey}_${plat}_subida`] || ''}
+                                                        onChange={(e) => handleInputChange(item.id, dia.clave, `${plat}_subida`, e.target.value)}
+                                                        onBlur={(e) => handleInputChange(item.id, dia.clave, `${plat}_subida`, normalizarMedicionVelocidad(e.target.value))}
+                                                      />
                                                     </div>
                                                     <div className="flex flex-col items-center">
                                                       <span className="text-[9px] font-bold text-blue-700 mb-0.5">Lat. (ms)</span>
-                                                      <input type="text" placeholder="Ping" className="w-full text-[9px] px-1 py-0.5 border border-slate-300 rounded text-center focus:outline-none focus:border-blue-500 bg-white" value={valoresVisibles[`${cellKey}_${plat}_ping`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, `${plat}_ping`, e.target.value)} />
+                                                      <input
+                                                        type="text"
+                                                        inputMode="decimal"
+                                                        placeholder="Ping"
+                                                        className="w-full text-[9px] px-1 py-0.5 border border-slate-300 rounded text-center focus:outline-none focus:border-blue-500 bg-white"
+                                                        value={valoresVisibles[`${cellKey}_${plat}_ping`] || ''}
+                                                        onChange={(e) => handleInputChange(item.id, dia.clave, `${plat}_ping`, e.target.value)}
+                                                        onBlur={(e) => handleInputChange(item.id, dia.clave, `${plat}_ping`, normalizarMedicionVelocidad(e.target.value))}
+                                                      />
                                                     </div>
                                                   </div>
                                                 </div>
