@@ -997,12 +997,16 @@ export default function Tareas() {
   // FUNCIÓN PARA GENERAR CÓDIGO CORRELATIVO
   // ============================================================
   const generarCodigoCronograma = (tipo) => {
+    const prefijo = tipo === 'rutinarias' ? 'TMD-DIP-TRU-D' : 'TMD-DIP-CRO';
     const numerosUsados = historicoReportes
-      .filter(r => r.tipoReporte === tipo)
+      .filter(r => (
+        r.tipoReporte === tipo
+        && String(r.codigo || '').startsWith(`${prefijo}-`)
+      ))
       .map(r => Number(String(r.codigo || '').match(/(\d+)$/)?.[1] || 0))
       .filter(Number.isFinite);
     const siguienteNumero = Math.max(0, ...numerosUsados) + 1;
-    return `TMD-DIP-CRO-${String(siguienteNumero).padStart(5, '0')}`;
+    return `${prefijo}-${String(siguienteNumero).padStart(5, '0')}`;
   };
 
   const bloquearEnvioConEnter = (e) => {
@@ -1224,19 +1228,21 @@ export default function Tareas() {
         const bajada = reporteDatos[`${baseKey}_${plataforma}_bajada`] || '';
         const subida = reporteDatos[`${baseKey}_${plataforma}_subida`] || '';
         const ping = reporteDatos[`${baseKey}_${plataforma}_ping`] || '';
-        if (!bajada && !subida && !ping) return null;
-
         return (
           <div key={plataforma} className="print-speed-row">
-            <strong>{abreviarPlataforma(plataforma)}</strong>
-            <span>↓{bajada || '—'} ↑{subida || '—'}{ping ? ` · ${ping}ms` : ''}</span>
+            {bajada || subida || ping
+              ? `↓${bajada || '—'} ↑${subida || '—'}${ping ? ` · ${ping}ms` : ''}`
+              : ''}
           </div>
         );
-      }).filter(Boolean);
+      });
 
-      return mediciones.length > 0
-        ? <div className="print-speed-values">{mediciones}</div>
-        : '';
+      return (
+        <div className="print-speed-values">
+          <div className="print-speed-spacer" aria-hidden="true">&nbsp;</div>
+          {mediciones}
+        </div>
+      );
     }
     return '';
   };
@@ -1867,6 +1873,12 @@ export default function Tareas() {
               }
               .routine-print-section {
                 margin-bottom: 5px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+              }
+              .routine-print-section-new-page {
+                break-before: page;
+                page-break-before: always;
               }
               .routine-print-table {
                 table-layout: fixed;
@@ -1876,9 +1888,9 @@ export default function Tareas() {
               .routine-print-table td {
                 border-color: #b8c5e0 !important;
                 overflow-wrap: anywhere;
-                padding: 1px 3px !important;
-                font-size: 6px !important;
-                line-height: 1.1;
+                padding: 2px 4px !important;
+                font-size: 8px !important;
+                line-height: 1.2;
               }
               .routine-print-table thead th {
                 background-color: #e8edff !important;
@@ -1897,32 +1909,41 @@ export default function Tareas() {
               .routine-print-responsible td:first-child {
                 text-align: right !important;
               }
+              .print-speed-device {
+                margin-bottom: 1px;
+                font-size: 8px;
+                font-weight: bold;
+                line-height: 1.2;
+                white-space: nowrap;
+              }
+              .print-speed-labels,
               .print-speed-values {
                 display: flex;
                 flex-direction: column;
                 gap: 1px;
                 text-transform: none;
-                line-height: 1.05;
+                line-height: 1.2;
+              }
+              .print-speed-labels {
+                color: #172f91;
+                font-weight: bold;
+              }
+              .print-speed-spacer,
+              .print-speed-label,
+              .print-speed-row {
+                min-height: 1.2em;
+                line-height: 1.2;
               }
               .print-speed-row {
-                display: grid;
-                grid-template-columns: 12px minmax(0, 1fr);
-                align-items: baseline;
-                gap: 2px;
                 white-space: nowrap;
-                font-size: 5px !important;
-                line-height: 1.05;
-              }
-              .print-speed-row strong {
-                color: #172f91;
-                font-size: 5px !important;
+                font-size: 7px !important;
               }
               .print-speed-legend {
                 display: flex;
                 flex-wrap: wrap;
                 gap: 2px 6px;
                 color: #334a85;
-                font-size: 6px;
+                font-size: 7px;
                 font-weight: 600;
               }
               tr {
@@ -2005,7 +2026,7 @@ export default function Tareas() {
                 gap: 6px;
                 text-align: left;
                 font-weight: bold;
-                font-size: 7px;
+                font-size: 9px;
                 background-color: #172f91;
                 color: #fff;
                 padding: 3px 5px;
@@ -2058,22 +2079,29 @@ export default function Tareas() {
             <div className="print-header-center">
               <h1>
                 {reporteParaImprimir.tipoReporte === 'rutinarias' 
-                  ? 'CRONOGRAMA DE ACTIVIDADES RUTINARIAS' 
+                  ? 'REGISTRO DE TAREAS RUTINARIAS'
                   : 'CRONOGRAMA DE ACTIVIDADES NO RUTINARIAS'}
               </h1>
               <h2>JEFATURA DE SOPORTE TÉCNICO</h2>
               <h3>{reporteParaImprimir.semanaTexto}</h3>
             </div>
             <div className="print-header-right">
-              {reporteParaImprimir.codigo || 'TMD-DIP-CRO-00001'}
+              {reporteParaImprimir.codigo || (
+                reporteParaImprimir.tipoReporte === 'rutinarias'
+                  ? 'TMD-DIP-TRU-D-00001'
+                  : 'TMD-DIP-CRO-00001'
+              )}
             </div>
           </div>
 
           <div className="print-content-main">
             {reporteParaImprimir.tipoReporte === 'rutinarias' ? (
               <div className="space-y-2">
-                {(reporteParaImprimir.seccionesSnapshot || seccionesRutinarias).map((seccion) => (
-                  <div key={seccion.id} className="routine-print-section">
+                {(reporteParaImprimir.seccionesSnapshot || seccionesRutinarias).map((seccion, indice) => (
+                  <div
+                    key={seccion.id}
+                    className={`routine-print-section ${seccion.tipoContenido === 'speed_test' && indice > 0 ? 'routine-print-section-new-page' : ''}`}
+                  >
                     <div className="print-section-title">
                       <span>{seccion.titulo}</span>
                       {seccion.tipoContenido === 'speed_test' && (
@@ -2086,9 +2114,9 @@ export default function Tareas() {
                     </div>
                     <table className="routine-print-table w-full border-collapse border">
                       <colgroup>
-                        <col style={{ width: '20%' }} />
+                        <col style={{ width: '24%' }} />
                         {DIAS_SEMANA.map((dia) => (
-                          <col key={dia.clave} style={{ width: `${80 / DIAS_SEMANA.length}%` }} />
+                            <col key={dia.clave} style={{ width: `${76 / DIAS_SEMANA.length}%` }} />
                         ))}
                       </colgroup>
                       <thead>
@@ -2098,12 +2126,32 @@ export default function Tareas() {
                         </tr>
                       </thead>
                       <tbody>
-                        {seccion.tipoContenido !== 'mixed_backups' ? (
+                        {seccion.tipoContenido === 'speed_test' ? (
+                          seccion.items.map((item) => (
+                            <tr key={item.id}>
+                              <td className="p-1 text-left-print bg-gray-50">
+                                <div className="print-speed-device">{item.nombre}</div>
+                                <div className="print-speed-labels">
+                                  {plataformasRutina.map((plataforma) => (
+                                    <div key={plataforma} className="print-speed-label">
+                                      {abreviarPlataforma(plataforma)}
+                                    </div>
+                                  ))}
+                                </div>
+                              </td>
+                              {DIAS_SEMANA.map((dia) => (
+                                <td key={dia.clave} className="p-1 align-top whitespace-pre-wrap">
+                                  {renderDataImpresion(seccion, item, dia, null, reporteParaImprimir.datos)}
+                                </td>
+                              ))}
+                            </tr>
+                          ))
+                        ) : seccion.tipoContenido !== 'mixed_backups' ? (
                           seccion.items.map((item) => (
                             <tr key={item.id}>
                               <td className="p-1 font-bold text-left-print bg-gray-50">{item.nombre}</td>
                               {DIAS_SEMANA.map(dia => (
-                                <td key={dia.clave} className={`p-1 whitespace-pre-wrap ${seccion.tipoContenido === 'speed_test' ? 'print-speed-cell' : ''}`}>
+                                <td key={dia.clave} className="p-1 whitespace-pre-wrap">
                                   {renderDataImpresion(seccion, item, dia, null, reporteParaImprimir.datos)}
                                 </td>
                               ))}
@@ -2137,9 +2185,9 @@ export default function Tareas() {
                 ))}
                 <table className="routine-print-table routine-print-responsible w-full border-collapse border">
                   <colgroup>
-                    <col style={{ width: '20%' }} />
+                    <col style={{ width: '24%' }} />
                     {DIAS_SEMANA.map((dia) => (
-                      <col key={dia.clave} style={{ width: `${80 / DIAS_SEMANA.length}%` }} />
+                      <col key={dia.clave} style={{ width: `${76 / DIAS_SEMANA.length}%` }} />
                     ))}
                   </colgroup>
                   <tbody>
@@ -2186,12 +2234,14 @@ export default function Tareas() {
             )}
           </div>
 
-          <div className="print-footer">
-            <div>
-              <div className="firma-nombre">JONATHAN MORILLO</div>
-              <div className="firma-cargo">AUTORIZADO POR</div>
+          {reporteParaImprimir.tipoReporte !== 'rutinarias' && (
+            <div className="print-footer">
+              <div>
+                <div className="firma-nombre">JONATHAN MORILLO</div>
+                <div className="firma-cargo">AUTORIZADO POR</div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 
