@@ -1197,6 +1197,19 @@ export default function Tareas() {
     setValoresHistoricosEnEdicion(null);
   };
 
+  const renderEstadoImpresion = (estado, observacion) => {
+    if (!estado && !observacion) return '';
+
+    return (
+      <div className="print-status-values">
+        <div>{estado || '\u00a0'}</div>
+        {observacion && (
+          <div className="print-observation">Obs: {observacion}</div>
+        )}
+      </div>
+    );
+  };
+
   // Función auxiliar para renderizar los datos correctos en la vista de impresión
   const renderDataImpresion = (seccion, item, dia, sub, reporteDatos) => {
     const baseKey = `${item.id}_${dia.clave}`;
@@ -1208,20 +1221,26 @@ export default function Tareas() {
       return o || '';
     }
     if (tipo === 'status_check') {
-      let res = s === 'linea' ? 'LÍNEA' : s === 'offline' ? 'OFFLINE' : '';
-      if (o) res += res ? `\n(Obs: ${o})` : `(Obs: ${o})`;
-      return res;
+      const estado = s === 'linea' ? 'EN LÍNEA' : s === 'offline' ? 'OFFLINE' : '';
+      return renderEstadoImpresion(estado, o);
     }
     if (tipo === 'avpro_check') {
-      let res = s === 'correcto' ? 'CORRECTO' : s === 'fallido' ? 'FALLIDO' : '';
-      if (o) res += res ? `\n(Obs: ${o})` : `(Obs: ${o})`;
-      return res;
+      const estado = s === 'correcto' ? 'CORRECTO' : s === 'fallido' ? 'FALLIDO' : '';
+      return renderEstadoImpresion(estado, o);
     }
     if (tipo === 'disk_space') {
-      return item.discos.map(d => {
+      const discosConValor = item.discos.map(d => {
         const val = reporteDatos[`${baseKey}_disk_${d}`];
-        return val ? `${d}: ${val}` : '';
-      }).filter(Boolean).join('\n');
+        return val ? { disco: d, valor: val } : null;
+      }).filter(Boolean);
+
+      return discosConValor.length > 0 ? (
+        <div className="print-disk-lines">
+          {discosConValor.map(({ disco, valor }) => (
+            <div key={disco}>{disco}: {valor}</div>
+          ))}
+        </div>
+      ) : '';
     }
     if (tipo === 'speed_test') {
       const mediciones = plataformasRutina.map((plataforma) => {
@@ -1231,7 +1250,7 @@ export default function Tareas() {
         return (
           <div key={plataforma} className="print-speed-row">
             {bajada || subida || ping
-              ? `↓${bajada || '—'} ↑${subida || '—'}${ping ? ` · ${ping}ms` : ''}`
+              ? `↓ ${bajada || '—'} | ↑ ${subida || '—'} | ${ping || '—'} ms`
               : ''}
           </div>
         );
@@ -1872,13 +1891,17 @@ export default function Tareas() {
                 page-break-inside: auto;
               }
               .routine-print-section {
-                margin-bottom: 5px;
+                margin-bottom: 8px;
                 break-inside: avoid;
                 page-break-inside: avoid;
               }
               .routine-print-section-new-page {
                 break-before: page;
                 page-break-before: always;
+              }
+              .routine-print-section-speed-test {
+                break-after: page;
+                page-break-after: always;
               }
               .routine-print-table {
                 table-layout: fixed;
@@ -1888,9 +1911,13 @@ export default function Tareas() {
               .routine-print-table td {
                 border-color: #b8c5e0 !important;
                 overflow-wrap: anywhere;
-                padding: 2px 4px !important;
-                font-size: 8px !important;
-                line-height: 1.2;
+                padding: 4px 5px !important;
+                font-size: 9px !important;
+                line-height: 1.3;
+                vertical-align: middle;
+              }
+              .routine-print-table td.align-top {
+                vertical-align: top !important;
               }
               .routine-print-table thead th {
                 background-color: #e8edff !important;
@@ -1910,10 +1937,10 @@ export default function Tareas() {
                 text-align: right !important;
               }
               .print-speed-device {
-                margin-bottom: 1px;
-                font-size: 8px;
+                margin-bottom: 3px;
+                font-size: 10px;
                 font-weight: bold;
-                line-height: 1.2;
+                line-height: 1.5;
                 white-space: nowrap;
               }
               .print-speed-labels,
@@ -1922,21 +1949,55 @@ export default function Tareas() {
                 flex-direction: column;
                 gap: 1px;
                 text-transform: none;
-                line-height: 1.2;
+                line-height: 1.3;
               }
               .print-speed-labels {
                 color: #172f91;
                 font-weight: bold;
+                align-items: flex-start;
               }
               .print-speed-spacer,
-              .print-speed-label,
               .print-speed-row {
-                min-height: 1.2em;
-                line-height: 1.2;
+                min-height: 1.3em;
+                line-height: 1.3;
+              }
+              .print-speed-label {
+                display: flex;
+                width: max-content;
+                min-width: 30px;
+                height: 1.5em;
+                min-height: 1.5em;
+                box-sizing: border-box;
+                align-items: center;
+                padding: 0 5px;
+                border-left: 2px solid #172f91;
+                border-radius: 2px;
+                background-color: #e8edff;
+                color: #172f91;
+                font-size: 9px;
+                line-height: 1.5;
+                text-align: left;
               }
               .print-speed-row {
                 white-space: nowrap;
-                font-size: 7px !important;
+                font-size: 8px !important;
+              }
+              .print-status-values {
+                line-height: 1.3;
+              }
+              .print-observation {
+                margin-top: 1px;
+                font-size: 8px;
+                font-style: italic;
+                line-height: 1.2;
+                text-transform: none;
+                white-space: normal;
+              }
+              .print-disk-lines {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                line-height: 1.4;
               }
               .print-speed-legend {
                 display: flex;
@@ -1945,6 +2006,40 @@ export default function Tareas() {
                 color: #334a85;
                 font-size: 7px;
                 font-weight: 600;
+              }
+              .print-speed-units {
+                color: #334a85;
+                font-size: 8px;
+                font-weight: 700;
+              }
+              .routine-print-section-speed-test .routine-print-table th,
+              .routine-print-section-speed-test .routine-print-table td {
+                padding: 7px 5px !important;
+                font-size: 10px !important;
+              }
+              .routine-print-section-speed-test .print-section-title {
+                padding: 6px 8px;
+                font-size: 12px;
+              }
+              .routine-print-section-speed-test .print-speed-device {
+                font-size: 11px;
+              }
+              .routine-print-section-speed-test .print-speed-labels,
+              .routine-print-section-speed-test .print-speed-values {
+                gap: 3px;
+              }
+              .routine-print-section-speed-test .print-speed-spacer,
+              .routine-print-section-speed-test .print-speed-row {
+                min-height: 1.5em;
+                line-height: 1.5;
+              }
+              .routine-print-section-speed-test .print-speed-label {
+                height: 1.5em;
+                min-height: 1.5em;
+                font-size: 10px;
+              }
+              .routine-print-section-speed-test .print-speed-row {
+                font-size: 10px !important;
               }
               tr {
                 page-break-inside: avoid;
@@ -1979,13 +2074,17 @@ export default function Tareas() {
                 align-items: center;
                 justify-content: space-between;
                 border-bottom: 2px solid #172f91;
-                padding-bottom: 6px;
-                margin-bottom: 6px;
+                padding-bottom: 10px;
+                margin-bottom: 10px;
               }
               .print-header-left {
                 width: 20%;
                 display: flex;
                 justify-content: flex-start;
+              }
+              .print-header-left img {
+                max-height: 56px !important;
+                width: auto;
               }
               .print-header-center {
                 width: 60%;
@@ -1996,24 +2095,24 @@ export default function Tareas() {
                 text-align: right;
                 color: #172f91;
                 font-weight: bold;
-                font-size: 9px;
+                font-size: 10px;
               }
               .print-header-center h1 {
-                font-size: 12px;
+                font-size: 16px;
                 font-weight: bold;
                 margin: 0;
                 line-height: 1.2;
                 text-transform: uppercase;
               }
               .print-header-center h2 {
-                font-size: 10px;
+                font-size: 12px;
                 font-weight: bold;
                 margin: 0;
                 line-height: 1.2;
                 text-transform: uppercase;
               }
               .print-header-center h3 {
-                font-size: 9px;
+                font-size: 10px;
                 font-weight: bold;
                 margin: 0;
                 line-height: 1.2;
@@ -2026,7 +2125,7 @@ export default function Tareas() {
                 gap: 6px;
                 text-align: left;
                 font-weight: bold;
-                font-size: 9px;
+                font-size: 10px;
                 background-color: #172f91;
                 color: #fff;
                 padding: 3px 5px;
@@ -2035,6 +2134,7 @@ export default function Tareas() {
               }
               .print-content-main {
                 flex: 1;
+                padding-top: 2px;
               }
               .print-footer {
                 margin-top: auto !important;
@@ -2100,7 +2200,7 @@ export default function Tareas() {
                 {(reporteParaImprimir.seccionesSnapshot || seccionesRutinarias).map((seccion, indice) => (
                   <div
                     key={seccion.id}
-                    className={`routine-print-section ${seccion.tipoContenido === 'speed_test' && indice > 0 ? 'routine-print-section-new-page' : ''}`}
+                    className={`routine-print-section ${seccion.tipoContenido === 'speed_test' ? 'routine-print-section-speed-test' : ''} ${seccion.tipoContenido === 'speed_test' && indice > 0 ? 'routine-print-section-new-page' : ''}`}
                   >
                     <div className="print-section-title">
                       <span>{seccion.titulo}</span>
@@ -2109,6 +2209,7 @@ export default function Tareas() {
                           {plataformasRutina.map((plataforma) => {
                             return <span key={plataforma}>{abreviarPlataforma(plataforma)} = {plataforma}</span>;
                           })}
+                          <span className="print-speed-units">↓ BAJADA (Mbps) · ↑ SUBIDA (Mbps) · PING (ms)</span>
                         </span>
                       )}
                     </div>
@@ -2129,7 +2230,7 @@ export default function Tareas() {
                         {seccion.tipoContenido === 'speed_test' ? (
                           seccion.items.map((item) => (
                             <tr key={item.id}>
-                              <td className="p-1 text-left-print bg-gray-50">
+                              <td className="p-1 align-top text-left-print bg-gray-50">
                                 <div className="print-speed-device">{item.nombre}</div>
                                 <div className="print-speed-labels">
                                   {plataformasRutina.map((plataforma) => (
@@ -2140,7 +2241,7 @@ export default function Tareas() {
                                 </div>
                               </td>
                               {DIAS_SEMANA.map((dia) => (
-                                <td key={dia.clave} className="p-1 align-top whitespace-pre-wrap">
+                                <td key={dia.clave} className="p-1 align-top text-left-print whitespace-pre-wrap">
                                   {renderDataImpresion(seccion, item, dia, null, reporteParaImprimir.datos)}
                                 </td>
                               ))}
