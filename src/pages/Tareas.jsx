@@ -1,9 +1,226 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useData } from '../context/DataContext';
 import { Calendar, Clock, Plus, Edit2, Trash2, X } from 'lucide-react';
+import html2pdf from 'html2pdf.js';
 import ModalTarea from '../components/modals/ModalTarea';
 import ModalAgregarItem from '../components/modals/ModalAgregarItem';
 import logoEmpresa from '../assets/Logo Transmandu.png';
+
+const PDF_EXPORT_STYLES = `
+  .pdf-export {
+    display: block !important;
+    position: relative !important;
+    width: 277mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    background: #fff !important;
+    color: #111827 !important;
+    font: 9px Arial, sans-serif !important;
+  }
+  .pdf-export .print-header,
+  .pdf-export .routine-print-responsible {
+    display: none !important;
+  }
+  .pdf-export .print-content-main {
+    display: block;
+    width: 100%;
+    padding: 0;
+  }
+  .pdf-export .space-y-2 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 2mm;
+  }
+  .pdf-export table {
+    width: 100%;
+    margin: 1mm 0 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .pdf-export th,
+  .pdf-export td {
+    padding: 1.2mm 1.4mm;
+    border: 0.25mm solid #b8c5e0;
+    font-size: 9px;
+    line-height: 1.25;
+    text-align: center;
+    text-transform: uppercase;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+  .pdf-export .routine-print-section {
+    margin-bottom: 2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pdf-export .routine-print-section-new-page {
+    break-before: page;
+    page-break-before: always;
+  }
+  .pdf-export .pdf-page-break-after {
+    break-after: page;
+    page-break-after: always;
+  }
+  .pdf-export .routine-print-table th:first-child,
+  .pdf-export .routine-print-table td:first-child {
+    padding-left: 1.5mm;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .pdf-export .routine-print-table thead th {
+    background: #e8edff;
+    color: #172f91;
+  }
+  .pdf-export .routine-print-table .bg-gray-50 {
+    background: #f9fafb;
+  }
+  .pdf-export .routine-print-table .bg-gray-100 {
+    background: #f3f4f6;
+  }
+  .pdf-export .text-left-print {
+    text-align: left;
+  }
+  .pdf-export .routine-print-section-title,
+  .pdf-export .print-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2mm;
+    padding: 1.5mm 2mm;
+    border: 0.25mm solid #172f91;
+    background: #172f91;
+    color: #fff;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+  .pdf-export .print-speed-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 2mm;
+    color: #e8edff;
+    font-size: 7px;
+    font-weight: 600;
+  }
+  .pdf-export .print-speed-units {
+    color: #fff;
+    font-size: 8px;
+    font-weight: 700;
+  }
+  .pdf-export .routine-print-section-speed-test .routine-print-table th,
+  .pdf-export .routine-print-section-speed-test .routine-print-table td {
+    padding: 2mm 1.4mm;
+    font-size: 10px;
+  }
+  .pdf-export .routine-print-section-speed-test .print-section-title {
+    padding: 2mm 2.5mm;
+    font-size: 12px;
+  }
+  .pdf-export .print-speed-device {
+    margin-bottom: 0.8mm;
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .pdf-export .print-speed-labels,
+  .pdf-export .print-speed-values {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6mm;
+    line-height: 1.35;
+    text-transform: none;
+  }
+  .pdf-export .print-speed-label {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 8mm;
+    min-height: 5mm;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 0 1.2mm;
+    border-left: 0.6mm solid #172f91;
+    border-radius: 0.5mm;
+    background: #e8edff;
+    color: #172f91;
+    font-size: 9px;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .pdf-export .print-speed-spacer,
+  .pdf-export .print-speed-row {
+    min-height: 5mm;
+    line-height: 1.35;
+  }
+  .pdf-export .print-speed-row {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  .pdf-export .routine-print-section-speed-test .print-speed-device {
+    font-size: 11px;
+  }
+  .pdf-export .routine-print-section-speed-test .print-speed-labels,
+  .pdf-export .routine-print-section-speed-test .print-speed-values {
+    gap: 1mm;
+  }
+  .pdf-export .routine-print-section-speed-test .print-speed-row,
+  .pdf-export .routine-print-section-speed-test .print-speed-label {
+    min-height: 6mm;
+    line-height: 1.5;
+    font-size: 10px;
+  }
+  .pdf-export .routine-print-section-speed-test .print-speed-label {
+    height: 6mm;
+  }
+  .pdf-export .print-status-values {
+    line-height: 1.3;
+  }
+  .pdf-export .print-observation {
+    margin-top: 0.3mm;
+    font-size: 8px;
+    font-style: italic;
+    line-height: 1.2;
+    text-transform: none;
+    white-space: normal;
+  }
+  .pdf-export .print-disk-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6mm;
+    line-height: 1.4;
+  }
+  .pdf-export .nonroutine-print-table th:first-child,
+  .pdf-export .nonroutine-print-table td:first-child {
+    width: 28%;
+    text-align: left;
+  }
+  .pdf-export .print-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 3mm;
+    padding-top: 2mm;
+    border-top: 0.25mm solid #111;
+    page-break-inside: avoid;
+  }
+  .pdf-export .print-footer div {
+    width: 33.33%;
+    text-align: center;
+  }
+  .pdf-export .print-footer .firma-nombre {
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+  .pdf-export .print-footer .firma-cargo {
+    font-size: 8px;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+`;
 
 // IDs de las secciones fijas (solo para referencia)
 const IDS_FIJOS = [
@@ -360,6 +577,7 @@ export default function Tareas() {
   const [rutinasHidratadas, setRutinasHidratadas] = useState(false);
   const [intentoCargaRutinas, setIntentoCargaRutinas] = useState(0);
   const [reporteParaImprimir, setReporteParaImprimir] = useState(null);
+  const [pdfGenerando, setPdfGenerando] = useState(false);
   const [nodosDesplegados, setNodosDesplegados] = useState({});
   const [tareasNoRutinarias, setTareasNoRutinarias] = useState([]);
   const [nuevaTarea, setNuevaTarea] = useState({
@@ -1151,8 +1369,207 @@ export default function Tareas() {
   };
 
   const lanzarDescargaPDF = (reporte) => {
+    if (pdfGenerando) return;
+
+    setPdfGenerando(true);
     setReporteParaImprimir(reporte);
-    setTimeout(() => window.print(), 200);
+    window.setTimeout(async () => {
+      const element = document.querySelector('.print-content');
+      if (!element) {
+        setPdfGenerando(false);
+        setReporteParaImprimir(null);
+        alert('No se pudo preparar el reporte para generar el PDF.');
+        return;
+      }
+
+      const originalStyle = element.getAttribute('style');
+      const exportStyle = document.createElement('style');
+      const sectionsWithPageBreakAfter = [];
+      exportStyle.textContent = PDF_EXPORT_STYLES;
+
+      try {
+        document.head.appendChild(exportStyle);
+        element.classList.remove('hidden');
+        element.classList.add('pdf-export');
+        element.style.setProperty('display', 'block', 'important');
+        element.style.position = 'fixed';
+        element.style.top = '0';
+        element.style.left = '0';
+        element.style.zIndex = '-1';
+        element.style.setProperty('opacity', '0', 'important');
+
+        element.querySelectorAll('.routine-print-section-speed-test').forEach((section) => {
+          let nextSection = section.nextElementSibling;
+          while (nextSection && !nextSection.classList.contains('routine-print-section')) {
+            nextSection = nextSection.nextElementSibling;
+          }
+          if (nextSection) {
+            section.classList.add('pdf-page-break-after');
+            sectionsWithPageBreakAfter.push(section);
+          }
+        });
+
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const logo = element.querySelector('.print-header-left img');
+        if (!logo) throw new Error('No se encontró el logo del reporte.');
+        if (logo.decode) {
+          await logo.decode();
+        } else if (!logo.complete) {
+          await new Promise((resolve, reject) => {
+            logo.onload = resolve;
+            logo.onerror = () => reject(new Error('No se pudo cargar el logo del reporte.'));
+          });
+        }
+        if (!logo.naturalWidth || !logo.naturalHeight) {
+          throw new Error('El logo del reporte no está disponible.');
+        }
+
+        const logoCanvas = document.createElement('canvas');
+        logoCanvas.width = logo.naturalWidth;
+        logoCanvas.height = logo.naturalHeight;
+        const logoContext = logoCanvas.getContext('2d');
+        if (!logoContext) throw new Error('No se pudo preparar el logo del reporte.');
+        logoContext.drawImage(logo, 0, 0);
+        const logoData = logoCanvas.toDataURL('image/png');
+
+        const esRutinario = reporte.tipoReporte === 'rutinarias';
+        const titulo = esRutinario
+          ? 'REGISTRO DE TAREAS RUTINARIAS'
+          : 'CRONOGRAMA DE ACTIVIDADES NO RUTINARIAS';
+        const codigo = reporte.codigo || (esRutinario
+          ? 'TMD-DIP-TRU-D-00001'
+          : 'TMD-DIP-CRO-00001');
+        const nombreArchivo = `${String(codigo).replace(/[<>:"/\\|?*]/g, '-')}.pdf`;
+        const opciones = {
+          margin: [29, 10, 19, 10],
+          filename: nombreArchivo,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            onclone: (documentoClonado) => {
+              const contenidoClonado = documentoClonado.querySelector('.pdf-export');
+              if (contenidoClonado) {
+                contenidoClonado.style.setProperty('opacity', '1', 'important');
+                contenidoClonado.style.setProperty('position', 'relative', 'important');
+                contenidoClonado.style.removeProperty('z-index');
+                contenidoClonado.style.removeProperty('top');
+                contenidoClonado.style.removeProperty('left');
+              }
+            },
+          },
+          jsPDF: {
+            unit: 'mm',
+            format: 'a4',
+            orientation: 'landscape',
+            compress: true,
+          },
+          pagebreak: {
+            mode: ['css', 'legacy'],
+            before: '.routine-print-section-new-page',
+            after: '.pdf-page-break-after',
+            avoid: ['.routine-print-section'],
+          },
+        };
+
+        const pdf = await html2pdf().set(opciones).from(element).toPdf().get('pdf');
+        const anchoPagina = pdf.internal.pageSize.getWidth();
+        const altoPagina = pdf.internal.pageSize.getHeight();
+        const margen = 10;
+
+        pdf.setProperties({
+          title: titulo,
+          subject: reporte.semanaTexto || '',
+          author: 'Transmandu',
+          creator: 'Activum',
+        });
+
+        for (let pagina = 1; pagina <= pdf.internal.getNumberOfPages(); pagina += 1) {
+          pdf.setPage(pagina);
+          pdf.setFillColor(255, 255, 255);
+          pdf.rect(0, 0, anchoPagina, 27, 'F');
+          const proporcionLogo = logo.naturalWidth / logo.naturalHeight;
+          const anchoLogo = Math.min(25, 13 * proporcionLogo);
+          const altoLogo = anchoLogo / proporcionLogo;
+          pdf.addImage(logoData, 'PNG', margen, 6, anchoLogo, altoLogo);
+
+          pdf.setFont('helvetica', 'bold');
+          pdf.setTextColor(23, 47, 145);
+          pdf.setFontSize(11);
+          pdf.text(titulo, anchoPagina / 2, 9.5, { align: 'center' });
+          pdf.setFontSize(8);
+          pdf.text('JEFATURA DE SOPORTE TÉCNICO', anchoPagina / 2, 15, { align: 'center' });
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(8);
+          pdf.text(String(reporte.semanaTexto || ''), anchoPagina / 2, 20, { align: 'center' });
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(7.5);
+          pdf.text(String(codigo), anchoPagina - margen, 10, { align: 'right' });
+
+          pdf.setDrawColor(23, 47, 145);
+          pdf.setLineWidth(0.35);
+          pdf.line(margen, 25, anchoPagina - margen, 25);
+
+          if (esRutinario) {
+            const inicioFila = altoPagina - 12;
+            const altoFila = 8;
+            const anchosColumnas = [
+              anchoPagina - (margen * 2),
+            ];
+            anchosColumnas[0] *= 0.18;
+            const anchoDia = (anchoPagina - (margen * 2) - anchosColumnas[0]) / DIAS_SEMANA.length;
+            anchosColumnas.push(...DIAS_SEMANA.map(() => anchoDia));
+
+            pdf.setDrawColor(184, 197, 224);
+            pdf.setFillColor(232, 237, 255);
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(6.5);
+            pdf.setTextColor(23, 47, 145);
+
+            let x = margen;
+            const etiquetas = ['RESPONSABLE:', ...DIAS_SEMANA.map((dia) => (
+              obtenerResponsableRutinario(reporte.datos || {}, dia.clave) || '-'
+            ))];
+            etiquetas.forEach((etiqueta, indice) => {
+              const anchoCelda = anchosColumnas[indice];
+              pdf.rect(x, inicioFila, anchoCelda, altoFila, 'FD');
+              const lineas = pdf.splitTextToSize(
+                String(etiqueta),
+                Math.max(anchoCelda - 2, 1)
+              );
+              pdf.text(lineas, x + (anchoCelda / 2), inicioFila + 3, {
+                align: 'center',
+                maxWidth: anchoCelda - 2,
+              });
+              x += anchoCelda;
+            });
+          }
+        }
+
+        pdf.save(nombreArchivo);
+      } catch (error) {
+        console.error('Error al generar el PDF del reporte:', error);
+        alert('No se pudo generar el PDF. Intente de nuevo.');
+      } finally {
+        sectionsWithPageBreakAfter.forEach((section) => {
+          section.classList.remove('pdf-page-break-after');
+        });
+        exportStyle.remove();
+        if (originalStyle === null) {
+          element.removeAttribute('style');
+        } else {
+          element.setAttribute('style', originalStyle);
+        }
+        element.classList.remove('pdf-export');
+        element.classList.add('hidden');
+        setReporteParaImprimir(null);
+        setPdfGenerando(false);
+      }
+    }, 200);
   };
 
   const semanaActual = obtenerRangoSemana();
@@ -1199,7 +1616,7 @@ export default function Tareas() {
       <div className="print-status-values">
         <div>{estado || '\u00a0'}</div>
         {observacion && (
-          <div className="print-observation">Obs: {observacion}</div>
+          <div className="print-observation">{observacion}</div>
         )}
       </div>
     );
@@ -1216,7 +1633,7 @@ export default function Tareas() {
       return o || '';
     }
     if (tipo === 'status_check') {
-      const estado = s === 'linea' ? 'EN LÍNEA' : s === 'offline' ? 'OFFLINE' : '';
+      const estado = s === 'linea' ? 'EN LÍNEA' : s === 'offline' ? 'FUERA DE LÍNEA' : '';
       return renderEstadoImpresion(estado, o);
     }
     if (tipo === 'avpro_check') {
@@ -1511,7 +1928,7 @@ export default function Tareas() {
                                           </label>
                                           <label className="flex items-center space-x-2 text-rose-800 cursor-pointer">
                                             <input type="radio" name={cellKey} className="w-3.5 h-3.5 text-rose-600 focus:ring-rose-500" checked={valoresVisibles[`${cellKey}_status`] === 'offline'} onChange={() => toggleStatus(item.id, dia.clave, 'status', 'offline')} />
-                                            <span>Offline</span>
+                                            <span>Fuera de línea</span>
                                           </label>
                                           <input type="text" placeholder="Obs..." className="w-full mt-1 px-1.5 py-0.5 border border-slate-200 rounded text-[10px] focus:outline-none focus:border-blue-400 bg-white" value={valoresVisibles[`${cellKey}_obs`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, 'obs', e.target.value)} />
                                         </div>
@@ -1590,7 +2007,7 @@ export default function Tareas() {
                                               </label>
                                               <label className="flex items-center space-x-2 text-rose-800 cursor-pointer">
                                                 <input type="radio" name={cellKey} className="w-3.5 h-3.5 text-rose-600" checked={valoresVisibles[`${cellKey}_status`] === 'offline'} onChange={() => toggleStatus(item.id, dia.clave, 'status', 'offline')} />
-                                                <span>Offline</span>
+                                                <span>Fuera de línea</span>
                                               </label>
                                               <input type="text" placeholder="Obs..." className="w-full mt-1 px-1.5 py-0.5 border border-slate-200 rounded text-[10px] focus:outline-none bg-white" value={valoresVisibles[`${cellKey}_obs`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, 'obs', e.target.value)} />
                                             </div>
@@ -1826,8 +2243,14 @@ export default function Tareas() {
                       )}
                     </div>
                     <div className="flex items-center gap-2 self-start md:self-center">
-                      <button type="button" onClick={() => lanzarDescargaPDF(reporte)} className="page-action-button border border-blue-700 bg-blue-700 text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800">
-                        Descargar PDF
+                      <button
+                        type="button"
+                        onClick={() => lanzarDescargaPDF(reporte)}
+                        disabled={pdfGenerando}
+                        aria-busy={pdfGenerando}
+                        className="page-action-button border border-blue-700 bg-blue-700 text-white shadow-sm transition-colors hover:border-blue-800 hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60"
+                      >
+                        {pdfGenerando ? 'Generando PDF...' : 'Descargar PDF'}
                       </button>
                       {puedeEliminar && (
                         <button type="button" onClick={() => handleEliminarReporte(reporte.id)} disabled={loading} className="page-action-button border border-rose-600 bg-rose-600 text-white shadow-sm transition-colors hover:border-rose-700 hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50">
