@@ -713,6 +713,7 @@ export default function Tareas() {
     modo: 'agregar',
     itemId: null,
     permiteConfigurarDispositivo: false,
+    tiposDispositivoPermitidos: [],
   });
 
   const plataforma1 = configuracion?.test_plataforma_1 || 'speedtest';
@@ -1232,6 +1233,13 @@ export default function Tareas() {
               delete itemActualizado.almacenamientoUltimaLectura;
               delete itemActualizado.almacenamientoOrigen;
             }
+            if (
+              item.saiAutomatico &&
+              !configuracionDispositivo?.solicitar_mediciones_sai
+            ) {
+              delete itemActualizado.saiAutomatico;
+              delete itemActualizado.saiUltimaLectura;
+            }
             return itemActualizado;
           })
         };
@@ -1268,6 +1276,7 @@ export default function Tareas() {
       modo: 'agregar',
       itemId: null,
       permiteConfigurarDispositivo: seccion?.tipoContenido === 'disk_space',
+      tiposDispositivoPermitidos: seccion?.tipoContenido === 'disk_space' ? ['grabador'] : [],
     });
   };
 
@@ -1279,7 +1288,11 @@ export default function Tareas() {
       nombre: item.nombre,
       modo: 'editar',
       itemId: item.id,
-      permiteConfigurarDispositivo: seccion?.tipoContenido === 'disk_space',
+      permiteConfigurarDispositivo: seccion?.tipoContenido === 'disk_space' ||
+        (seccion?.tipoContenido === 'status_check' && item.id === 'revision-sai'),
+      tiposDispositivoPermitidos: seccion?.tipoContenido === 'disk_space'
+        ? ['grabador']
+        : seccion?.tipoContenido === 'status_check' && item.id === 'revision-sai' ? ['sai'] : [],
     });
   };
 
@@ -1289,14 +1302,31 @@ export default function Tareas() {
     else if (modo === 'editar' && itemId) {
       if (permiteConfigurarDispositivo) {
         if (configuracionDispositivo.tipo_dispositivo) {
-          await guardarDispositivoTareaRutinaria(itemId, {
-            tipo_dispositivo: configuracionDispositivo.tipo_dispositivo,
-            fabricante: configuracionDispositivo.fabricante,
-            base_url: configuracionDispositivo.base_url,
-            username: configuracionDispositivo.username,
-            password: configuracionDispositivo.password,
-            solicitar_almacenamiento: configuracionDispositivo.solicitar_almacenamiento,
-          });
+          const datosDispositivo = configuracionDispositivo.tipo_dispositivo === 'sai'
+            ? {
+              tipo_dispositivo: configuracionDispositivo.tipo_dispositivo,
+              fabricante: configuracionDispositivo.fabricante,
+              base_url: configuracionDispositivo.base_url,
+              snmp_version: configuracionDispositivo.snmp_version,
+              snmp_port: configuracionDispositivo.snmp_port,
+              snmp_community: configuracionDispositivo.snmp_community,
+              snmp_security_name: configuracionDispositivo.snmp_security_name,
+              snmp_security_level: configuracionDispositivo.snmp_security_level,
+              snmp_auth_protocol: configuracionDispositivo.snmp_auth_protocol,
+              snmp_auth_password: configuracionDispositivo.snmp_auth_password,
+              snmp_privacy_protocol: configuracionDispositivo.snmp_privacy_protocol,
+              snmp_privacy_password: configuracionDispositivo.snmp_privacy_password,
+              solicitar_mediciones_sai: configuracionDispositivo.solicitar_mediciones_sai,
+            }
+            : {
+              tipo_dispositivo: configuracionDispositivo.tipo_dispositivo,
+              fabricante: configuracionDispositivo.fabricante,
+              base_url: configuracionDispositivo.base_url,
+              username: configuracionDispositivo.username,
+              password: configuracionDispositivo.password,
+              solicitar_almacenamiento: configuracionDispositivo.solicitar_almacenamiento,
+            };
+          await guardarDispositivoTareaRutinaria(itemId, datosDispositivo);
         } else {
           await eliminarDispositivoTareaRutinaria(itemId);
         }
@@ -2389,11 +2419,11 @@ export default function Tareas() {
         const remoto = await cargarTareasRutinariasRef.current();
         if (cancelado) return;
 
-        const itemsAutomaticos = (remoto.secciones_rutinarias || [])
+        const todosLosItems = (remoto.secciones_rutinarias || [])
           .flatMap(seccion => seccion.items || [])
-          .filter(item => item.almacenamientoAutomatico);
-        const idsAutomaticos = new Set(itemsAutomaticos.map(item => item.id));
-        if (idsAutomaticos.size === 0) {
+        const itemsAutomaticos = todosLosItems.filter(item => item.almacenamientoAutomatico);
+        const itemsSaiAutomaticos = todosLosItems.filter(item => item.saiAutomatico);
+        if (itemsAutomaticos.length === 0 && itemsSaiAutomaticos.length === 0) {
           setErrorAlmacenamiento('');
           return;
         }
@@ -2403,36 +2433,50 @@ export default function Tareas() {
           || {};
         const prefijosAutomaticos = [
           ...new Set(
-            [...idsAutomaticos].flatMap(itemId => (
+            itemsAutomaticos.flatMap(({ id: itemId }) => (
               DIAS_SEMANA.map(dia => `${itemId}_${dia.clave}_disk_`)
             ))
           ),
         ];
-        const mediciones = Object.fromEntries(
-          Object.entries(valoresRemotos).filter(([clave]) => (
-            prefijosAutomaticos.some(prefijo => clave.startsWith(prefijo))
+        const clavesObservacionSai = new Set(
+          itemsSaiAutomaticos.flatMap(({ id: itemId }) => (
+            DIAS_SEMANA.map(dia => `${itemId}_${dia.clave}_obs`)
           ))
         );
-        if (Object.keys(mediciones).length === 0) {
-          setErrorAlmacenamiento('');
-          return;
-        }
+        const mediciones = Object.fromEntries(
+          Object.entries(valoresRemotos).filter(([clave]) => (
+            prefijosAutomaticos.some(prefijo => clave.startsWith(prefijo)) ||
+            clavesObservacionSai.has(clave)
+          ))
+        );
 
         const automaticosPorId = new Map(itemsAutomaticos.map(item => [item.id, item]));
+        const saisAutomaticosPorId = new Map(itemsSaiAutomaticos.map(item => [item.id, item]));
         setSeccionesRutinarias(actuales => {
           let seccionesActualizadas = false;
           const resultado = actuales.map(seccion => {
             let itemsActualizados = false;
             const items = (seccion.items || []).map(item => {
               const remotoAutomatico = automaticosPorId.get(item.id);
-              if (!remotoAutomatico) return item;
+              const remotoSai = saisAutomaticosPorId.get(item.id);
+              if (!remotoAutomatico && !remotoSai) return item;
 
-              const discos = [...new Set([...(item.discos || []), ...(remotoAutomatico.discos || [])])];
-              const mismaLista = discos.length === (item.discos || []).length &&
-                discos.every((disco, indice) => disco === item.discos[indice]);
+              const discos = remotoAutomatico
+                ? [...new Set([...(item.discos || []), ...(remotoAutomatico.discos || [])])]
+                : item.discos;
+              const mismaLista = !remotoAutomatico || (
+                discos.length === (item.discos || []).length &&
+                discos.every((disco, indice) => disco === item.discos[indice])
+              );
               if (
-                item.almacenamientoAutomatico &&
-                item.almacenamientoUltimaLectura === remotoAutomatico.almacenamientoUltimaLectura &&
+                (!remotoAutomatico || (
+                  item.almacenamientoAutomatico &&
+                  item.almacenamientoUltimaLectura === remotoAutomatico.almacenamientoUltimaLectura
+                )) &&
+                (!remotoSai || (
+                  item.saiAutomatico &&
+                  item.saiUltimaLectura === remotoSai.saiUltimaLectura
+                )) &&
                 mismaLista
               ) {
                 return item;
@@ -2441,9 +2485,15 @@ export default function Tareas() {
               itemsActualizados = true;
               return {
                 ...item,
-                almacenamientoAutomatico: true,
-                almacenamientoUltimaLectura: remotoAutomatico.almacenamientoUltimaLectura,
-                discos,
+                ...(remotoAutomatico ? {
+                  almacenamientoAutomatico: true,
+                  almacenamientoUltimaLectura: remotoAutomatico.almacenamientoUltimaLectura,
+                  discos,
+                } : {}),
+                ...(remotoSai ? {
+                  saiAutomatico: true,
+                  saiUltimaLectura: remotoSai.saiUltimaLectura,
+                } : {}),
               };
             });
             if (!itemsActualizados) return seccion;
@@ -2452,21 +2502,23 @@ export default function Tareas() {
           });
           return seccionesActualizadas ? resultado : actuales;
         });
-        setValores(actuales => {
-          const cambios = Object.fromEntries(
-            Object.entries(mediciones).filter(([clave, valor]) => actuales[clave] !== valor)
-          );
-          return Object.keys(cambios).length > 0 ? { ...actuales, ...cambios } : actuales;
-        });
-        setValoresPorSemana(actuales => {
-          const semanaGuardada = actuales[semanaActual] || {};
-          const cambios = Object.fromEntries(
-            Object.entries(mediciones).filter(([clave, valor]) => semanaGuardada[clave] !== valor)
-          );
-          return Object.keys(cambios).length > 0
-            ? { ...actuales, [semanaActual]: { ...semanaGuardada, ...cambios } }
-            : actuales;
-        });
+        if (Object.keys(mediciones).length > 0) {
+          setValores(actuales => {
+            const cambios = Object.fromEntries(
+              Object.entries(mediciones).filter(([clave, valor]) => actuales[clave] !== valor)
+            );
+            return Object.keys(cambios).length > 0 ? { ...actuales, ...cambios } : actuales;
+          });
+          setValoresPorSemana(actuales => {
+            const semanaGuardada = actuales[semanaActual] || {};
+            const cambios = Object.fromEntries(
+              Object.entries(mediciones).filter(([clave, valor]) => semanaGuardada[clave] !== valor)
+            );
+            return Object.keys(cambios).length > 0
+              ? { ...actuales, [semanaActual]: { ...semanaGuardada, ...cambios } }
+              : actuales;
+          });
+        }
         setErrorAlmacenamiento('');
       } catch (error) {
         if (cancelado) return;
@@ -3017,7 +3069,15 @@ export default function Tareas() {
                                               <span>{opcion.etiqueta}</span>
                                             </label>
                                           ))}
-                                          <input type="text" placeholder="Obs..." className="w-full mt-1 px-1.5 py-0.5 border border-slate-200 rounded text-[10px] focus:outline-none focus:border-blue-400 bg-white" value={valoresVisibles[`${cellKey}_obs`] || ''} onChange={(e) => handleInputChange(item.id, dia.clave, 'obs', e.target.value)} />
+                                          <input
+                                            type="text"
+                                            placeholder="Obs..."
+                                            readOnly={Boolean(item.saiAutomatico)}
+                                            title={item.saiAutomatico ? `Medición automática${item.saiUltimaLectura ? ` · ${item.saiUltimaLectura}` : ''}` : undefined}
+                                            className={`w-full mt-1 px-1.5 py-0.5 border border-slate-200 rounded text-[10px] focus:outline-none focus:border-blue-400 ${item.saiAutomatico ? 'bg-slate-50 text-slate-700' : 'bg-white'}`}
+                                            value={valoresVisibles[`${cellKey}_obs`] || ''}
+                                            onChange={(e) => handleInputChange(item.id, dia.clave, 'obs', e.target.value)}
+                                          />
                                         </div>
                                       ) : seccion.tipoContenido === 'disk_space' ? (
                                         <div className="space-y-1 text-[11px]">
@@ -4073,6 +4133,7 @@ export default function Tareas() {
         modo={modalAgregar.modo}
         itemId={modalAgregar.itemId}
         permiteConfigurarDispositivo={modalAgregar.permiteConfigurarDispositivo}
+        tiposDispositivoPermitidos={modalAgregar.tiposDispositivoPermitidos}
         cargarDispositivo={cargarDispositivoTareaRutinaria}
       />
       <ModalTarea isOpen={modalTareaOpen} onClose={() => { setModalTareaOpen(false); setTareaAEditar(null); setModalTareaSoloRutinaria(false); }} tareaAEditar={tareaAEditar} onGuardar={handleGuardarTarea} soloRutinaria={modalTareaSoloRutinaria} />
